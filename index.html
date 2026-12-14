@@ -28,6 +28,7 @@ small{color:var(--muted);font-size:12px}.stats{display:grid;grid-template-column
 .word{background:#f4f7ff;border-radius:14px;padding:13px}.word b{color:var(--purple);font-size:20px}
 .rank-row{display:flex;justify-content:space-between;align-items:center;padding:12px 10px;margin:7px 0;border:1px solid #eef0f8;border-radius:14px;background:#fff}.rank-left{display:flex;align-items:center;gap:10px;min-width:0}.rank-num{width:32px;height:32px;flex-shrink:0;border-radius:11px;background:#f0f2ff;display:grid;place-items:center;color:var(--purple);font-weight:bold}.rank-row.gold{background:linear-gradient(100deg,#fff8df,#fff);border-color:#f1d47a}.rank-row.silver{background:linear-gradient(100deg,#f1f4f8,#fff);border-color:#d5dce5}.rank-row.bronze{background:linear-gradient(100deg,#fff0e6,#fff);border-color:#e9c1a5}.rank-row.you-row{outline:2px solid #5146c8;outline-offset:1px}.rank-row.gold .rank-num{background:#f7d76b;color:#654900}.rank-row.silver .rank-num{background:#dce3eb;color:#455366}.rank-row.bronze .rank-num{background:#e9b894;color:#633b20}.you-tag{font-size:11px;background:#eeedff;color:var(--purple);padding:4px 7px;border-radius:20px;margin-right:4px;white-space:nowrap}
 .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 14px}.podium-card{border-radius:15px;padding:12px 5px;text-align:center;background:#f5f6fb;border:1px solid #e9ebf4;min-width:0}.podium-card.first{background:linear-gradient(160deg,#fff4c9,#fffdf5);border-color:#efd16b;transform:translateY(-4px)}.podium-card.second{background:linear-gradient(160deg,#edf1f6,#fff);border-color:#d3dce7}.podium-card.third{background:linear-gradient(160deg,#fff0e5,#fff);border-color:#e8c0a2}.podium-medal{font-size:25px}.podium-avatar{font-size:25px;margin:5px 0}.podium-name{font-size:12px;font-weight:bold;overflow-wrap:anywhere}.podium-score{font-size:12px;color:var(--purple);font-weight:bold;margin-top:5px}.rank-caption{font-size:12px;color:var(--muted);margin:12px 2px 6px}.note{font-size:12px;line-height:1.9;background:#fff8e9;border-radius:12px;padding:10px;color:#85631b}
+#syncStatus{font-size:12px;line-height:1.8;color:var(--muted);margin-top:10px}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}@media(max-width:360px){.badges{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
@@ -49,27 +50,49 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}@media(m
 <section class="card"><h2>🎯 مأموریت‌های امروز</h2><label class="task"><input type="checkbox" data-points="10"> ۱۵ دقیقه مطالعه یا یادگیری</label><label class="task"><input type="checkbox" data-points="10"> مرتب کردن میز یا اتاق</label><label class="task"><input type="checkbox" data-points="10"> ۱۰ دقیقه حرکت و ورزش</label><small>با انجام هر مأموریت ۱۰ امتیاز می‌گیری.</small></section>
 <section class="card"><h2>🧠 آزمون کوتاه</h2><p>کدام عدد ادامه این دنباله است؟ ۲، ۴، ۸، ۱۶، ؟</p><button class="option" data-answer="no" type="button">۱۸</button><button class="option" data-answer="yes" type="button">۳۲</button><button class="option" data-answer="no" type="button">۲۴</button><p id="feedback"></p><small>پاسخ درست ۲۰ امتیاز دارد.</small></section>
 <section class="card"><h2>📘 واژه انگلیسی امروز</h2><div class="word"><b>Improve</b><p>یعنی «بهتر کردن / پیشرفت کردن».</p><small>مثال: I want to improve. یعنی می‌خواهم پیشرفت کنم.</small></div></section>
-<section class="card"><h2>🏆 جدول رتبه‌بندی دوستان</h2><div id="leaderboard"></div><p class="note">این جدول فعلاً نمایشی و مخصوص همین گوشی است. برای جدول واقعی بین همه کاربران، باید حساب کاربری و سرور امن اضافه کنیم.</p></section>
+<section class="card"><h2>🏆 جدول رتبه‌بندی دوستان</h2><div id="leaderboard">در حال دریافت جدول...</div><p class="note">رتبه‌بندی بین کاربران رفیق‌یار نمایش داده می‌شود. برای ثبت امتیاز، اتصال اینترنت لازم است.</p><div id="syncStatus">در حال اتصال امن...</div></section>
 <footer>رفیق‌یار؛ هر روز یک قدم بهتر ✨</footer>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL='https://tkflqneseqyvrvogmeki.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_bqdW7xCrAzmirMchaLd_Kg_TwhiPeAv';
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 const boxes=[...document.querySelectorAll('input[type=checkbox]')];
 const scoreEl=document.getElementById('score');
 let quizDone=localStorage.getItem('ryQuiz')==='yes';
 let avatar=localStorage.getItem('ryAvatar')||'😎';
+let user=null, syncTimer=null;
 const nameInput=document.getElementById('name');
 nameInput.value=localStorage.getItem('ryName')||'';
 function fa(n){return new Intl.NumberFormat('fa-IR').format(n)}
 function safeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function getScore(){return boxes.reduce((s,b)=>s+(b.checked?Number(b.dataset.points):0),0)+(quizDone?20:0)}
 function levelFor(n){if(n>=500)return {name:'قهرمان 🏆',base:500,next:1000};if(n>=250)return {name:'حرفه‌ای 🚀',base:250,next:500};if(n>=100)return {name:'کوشا ⭐',base:100,next:250};return {name:'تازه‌کار 🌱',base:0,next:100}}
-function renderLeaderboard(n){
- const entries=[{name:nameInput.value.trim()||'تو',score:n,avatar,you:true},{name:'آرین',score:120,avatar:'🚀'},{name:'هلیا',score:90,avatar:'🦊'},{name:'پارسا',score:60,avatar:'🐼'}].sort((a,b)=>b.score-a.score);
+function renderLeaderboard(entries){
  const medals=['🥇','🥈','🥉'];const top=entries.slice(0,3);
- const podium=top.map((e,i)=>`<div class="podium-card ${['first','second','third'][i]}"><div class="podium-medal">${medals[i]}</div><div class="podium-avatar">${e.avatar}</div><div class="podium-name">${safeText(e.name)}${e.you?' (تو)':''}</div><div class="podium-score">${fa(e.score)} امتیاز</div></div>`).join('');
- const rows=entries.map((e,i)=>`<div class="rank-row ${['gold','silver','bronze'][i]||''} ${e.you?'you-row':''}"><div class="rank-left"><span class="rank-num">${medals[i]||fa(i+1)}</span><span>${e.avatar} ${safeText(e.name)}${e.you?'<span class="you-tag">جایگاه تو</span>':''}</span></div><strong>${fa(e.score)} ⭐</strong></div>`).join('');
- const myRank=entries.findIndex(e=>e.you)+1;
- document.getElementById('leaderboard').innerHTML=`<div class="podium">${podium}</div><div class="rank-caption">رتبه‌بندی دوستان</div>${rows}<div class="rank-caption">📍 جایگاه فعلی تو: رتبه ${fa(myRank)} از ${fa(entries.length)} نفر</div>`;
+ const podium=top.map((e,i)=>`<div class="podium-card ${['first','second','third'][i]}"><div class="podium-medal">${medals[i]}</div><div class="podium-avatar">${safeText(e.avatar||'😎')}</div><div class="podium-name">${safeText(e.username)}${e.user_id===user?.id?' (تو)':''}</div><div class="podium-score">${fa(e.score)} امتیاز</div></div>`).join('');
+ const rows=entries.map((e,i)=>`<div class="rank-row ${['gold','silver','bronze'][i]||''} ${e.user_id===user?.id?'you-row':''}"><div class="rank-left"><span class="rank-num">${medals[i]||fa(i+1)}</span><span>${safeText(e.avatar||'😎')} ${safeText(e.username)}${e.user_id===user?.id?'<span class="you-tag">جایگاه تو</span>':''}</span></div><strong>${fa(e.score)} ⭐</strong></div>`).join('');
+ const myRank=entries.findIndex(e=>e.user_id===user?.id)+1;
+ document.getElementById('leaderboard').innerHTML=entries.length?`<div class="podium">${podium}</div><div class="rank-caption">رتبه‌بندی دوستان</div>${rows}${myRank?`<div class="rank-caption">📍 جایگاه فعلی تو: رتبه ${fa(myRank)} از ${fa(entries.length)} نفر</div>`:''}`:'هنوز کسی در جدول ثبت نشده است.';
+}
+async function loadLeaderboard(){
+ const {data,error}=await supabaseClient.from('players').select('user_id,username,score,avatar').order('score',{ascending:false}).limit(50);
+ if(error) throw error;
+ renderLeaderboard(data||[]);
+}
+async function saveMyScore(){
+ if(!user) return;
+ const username=(nameInput.value.trim()||'رفیق').slice(0,20);
+ const {error}=await supabaseClient.rpc('save_my_score',{p_username:username,p_score:getScore(),p_avatar:avatar});
+ if(error) throw error;
+ await loadLeaderboard();
+ document.getElementById('syncStatus').textContent='امتیاز تو با موفقیت همگام شد. ✓';
+}
+function queueSave(){
+ if(!user) return;
+ clearTimeout(syncTimer);
+ syncTimer=setTimeout(()=>saveMyScore().catch(e=>{document.getElementById('syncStatus').textContent='خطا در ثبت امتیاز: '+e.message}),900);
 }
 function update(){
  const n=getScore(),completed=boxes.filter(b=>b.checked).length,lv=levelFor(n);scoreEl.textContent=fa(n);
@@ -80,7 +103,20 @@ function update(){
  document.getElementById('taskCount').textContent=fa(completed)+' از ۳';document.getElementById('quizStatus').textContent=quizDone?'انجام شد ✓':'در انتظار';
  const earned={'badge-first':completed>=1,'badge-three':completed===3,'badge-quiz':quizDone,'badge-100':n>=100,'badge-250':n>=250,'badge-500':n>=500};Object.entries(earned).forEach(([id,ok])=>document.getElementById(id).classList.toggle('earned',ok));
  document.querySelectorAll('[data-avatar]').forEach(btn=>btn.classList.toggle('selected',btn.dataset.avatar===avatar));
- localStorage.setItem('ryTasks',JSON.stringify(boxes.map(b=>b.checked)));renderLeaderboard(n);
+ localStorage.setItem('ryTasks',JSON.stringify(boxes.map(b=>b.checked)));queueSave();
+}
+async function start(){
+ try{
+  const {data,error}=await supabaseClient.auth.signInAnonymously();
+  if(error) throw error;
+  user=data.user;
+  document.getElementById('syncStatus').textContent='اتصال برقرار شد؛ در حال دریافت جدول...';
+  await loadLeaderboard();
+  await saveMyScore();
+ }catch(e){
+  document.getElementById('syncStatus').textContent='اتصال کامل نشد: '+e.message+' — تنظیمات Supabase را بررسی کنید.';
+  document.getElementById('leaderboard').textContent='جدول آنلاین فعلاً در دسترس نیست.';
+ }
 }
 try{const saved=JSON.parse(localStorage.getItem('ryTasks')||'[]');boxes.forEach((b,i)=>b.checked=!!saved[i]);}catch(e){}
 document.getElementById('feedback').textContent=quizDone?'آفرین! پاسخ درست را قبلاً پیدا کردی.':'';
@@ -88,6 +124,7 @@ boxes.forEach(b=>b.addEventListener('change',update));
 nameInput.addEventListener('input',()=>{localStorage.setItem('ryName',nameInput.value);update()});
 document.querySelectorAll('[data-avatar]').forEach(btn=>btn.addEventListener('click',()=>{avatar=btn.dataset.avatar;localStorage.setItem('ryAvatar',avatar);update()}));
 document.querySelectorAll('[data-answer]').forEach(btn=>btn.addEventListener('click',()=>{if(btn.dataset.answer==='yes'){if(!quizDone){quizDone=true;localStorage.setItem('ryQuiz','yes')}document.getElementById('feedback').textContent='آفرین! پاسخ درست بود؛ ۲۰ امتیاز گرفتی 🎉'}else{document.getElementById('feedback').textContent='یک بار دیگر فکر کن!'}update()}));
-update();if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js');
+update();start();
 </script>
-</body></html>
+</body>
+</html>
