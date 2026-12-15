@@ -362,9 +362,9 @@ function recordBeginnerMistake(language,index){
 function recordBeginnerReviewSuccess(language,index){
  const queue=getBeginnerReview(language),item=queue.find(x=>x.index===index);if(!item)return;
  item.streak=Number(item.streak||0)+1;
- if(item.streak>=3){saveBeginnerReview(language,queue.filter(x=>x.index!==index));return true;}
+ if(item.streak>=4){saveBeginnerReview(language,queue.filter(x=>x.index!==index));return true;}
  const intervals=[1,3,7];
- item.dueAt=Date.now()+intervals[item.streak-1]*24*60*60*1000;
+ item.dueAt=Date.now()+intervals[Math.min(item.streak-1,2)]*24*60*60*1000;
  saveBeginnerReview(language,queue);return false;
 }
 function appendBeginnerReviewButton(language){
@@ -372,7 +372,7 @@ function appendBeginnerReviewButton(language){
  const queue=getBeginnerReview(language);if(!target||!queue.length)return;
  const due=queue.filter(x=>Number(x.dueAt||0)<=Date.now()),later=queue.length-due.length;
  const box=document.createElement('div');box.className='lang-panel';
- box.innerHTML='<b>🧠 مرور هوشمند و تسلط</b><p>موارد نیازمند مرور: '+fa(queue.length)+' · آماده مرور امروز: '+fa(due.length)+'</p><p class="lang-muted">برای تثبیت هر درس، باید آن را در سه نوبت با فاصله زمانی درست پاسخ بدهی.</p><button type="button" class="lang-option" id="'+(language==='tr'?'tr':'en')+'ReviewMistakes" '+(!due.length?'disabled':'')+'>'+(due.length?'شروع مرور امروز':'هنوز زمان مرور نرسیده')+'</button>'+(later?'<p class="lang-muted">درس‌های بعدی طبق برنامه مرور زمان‌بندی شده‌اند.</p>':'');
+ box.innerHTML='<b>🧠 مرور هوشمند و تسلط</b><p>موارد نیازمند مرور: '+fa(queue.length)+' · آماده مرور امروز: '+fa(due.length)+'</p><p class="lang-muted">برای تثبیت هر درس، آن را در فاصله‌های ۱، ۳ و ۷ روزه مرور می‌کنی؛ سپس یک مرور نهایی تسلط را تأیید می‌کند.</p><button type="button" class="lang-option" id="'+(language==='tr'?'tr':'en')+'ReviewMistakes" '+(!due.length?'disabled':'')+'>'+(due.length?'شروع مرور امروز':'هنوز زمان مرور نرسیده')+'</button>'+(later?'<p class="lang-muted">درس‌های بعدی طبق برنامه مرور زمان‌بندی شده‌اند.</p>':'');
  target.appendChild(box);
  const button=box.querySelector('button');button.addEventListener('click',()=>startBeginnerReview(language));
 }
