@@ -354,21 +354,24 @@ function startLessonQuiz(language){
  const prefix=isTr?'tr':'en',quizId=prefix+'LessonQuiz';
  const target=isTr?trEl('turkishLessonContent'):langEl('languageLessonContent');
  document.getElementById(quizId)?.remove();
- target.insertAdjacentHTML('beforeend','<div class="lang-panel" id="'+quizId+'"><b>📝 آزمون کوتاه درس</b><p>معنی واژهٔ درس چیست؟</p>'+options.map((o,i)=>'<button type="button" class="lang-option" data-lesson-choice="'+i+'">'+safeText(o)+'</button>').join('')+'<p class="lang-muted" id="'+prefix+'LessonQuizStatus">فقط یک فرصت داری؛ پاسخ درست ۱۰+ و پاسخ اشتباه ۵- امتیاز دارد.</p></div>');
+ const translation=target.querySelector('.lang-word p');
+ if(translation)translation.hidden=true;
+ target.insertAdjacentHTML('beforeend','<div class="lang-panel" id="'+quizId+'"><b>📝 آزمون کوتاه درس</b><p>معنی واژهٔ نمایش‌داده‌شده در درس چیست؟</p>'+options.map((o,i)=>'<button type="button" class="lang-option" data-lesson-choice="'+i+'">'+safeText(o)+'</button>').join('')+'<p class="lang-muted" id="'+prefix+'LessonQuizStatus">فقط یک فرصت داری؛ پاسخ درست ۱۰+ و پاسخ اشتباه ۵- امتیاز دارد.</p></div>');
  const panel=document.getElementById(quizId),status=document.getElementById(prefix+'LessonQuizStatus');
  let answered=false;
  panel.querySelectorAll('[data-lesson-choice]').forEach(btn=>btn.addEventListener('click',async()=>{
   if(answered)return;
   answered=true;
   panel.querySelectorAll('[data-lesson-choice]').forEach(b=>b.disabled=true);
+  if(translation)translation.hidden=false;
   if(options[Number(btn.dataset.lessonChoice)]!==correct){
-   status.textContent='❌ پاسخ اشتباه بود؛ ۵ امتیاز ازت کم می‌شود. این آزمون تمام شد.';
+   status.textContent='❌ پاسخ اشتباه بود؛ پاسخ درست: '+correct+'. ۵ امتیاز ازت کم می‌شود. این آزمون تمام شد.';
    const current=isTr?turkishProfile:languageProfile;
-   const nextXp=Number(current?.xp||0)-5;
+   const nextXp=Math.max(0,Number(current?.xp||0)-5);
    const {data,error}=await supabaseClient.from('language_profiles').update({xp:nextXp,updated_at:new Date().toISOString()}).eq('user_id',user.id).eq('language',language).select().single();
    if(error){status.textContent='پاسخ اشتباه بود؛ ثبت کسر ۵ امتیاز انجام نشد: '+error.message;return;}
-   if(isTr){turkishProfile=data;renderTurkish();trEl('turkishStatus').textContent='پاسخ اشتباه بود؛ ۵ امتیاز ترکی کم شد.';}
-   else{languageProfile=data;renderLanguage();langEl('languageStatus').textContent='پاسخ اشتباه بود؛ ۵ امتیاز انگلیسی کم شد.';}
+   if(isTr){turkishProfile=data;renderTurkish();trEl('turkishStatus').textContent='پاسخ اشتباه بود؛ ۵ امتیاز ترکی کم شد (امتیاز کمتر از صفر نمی‌شود).';}
+   else{languageProfile=data;renderLanguage();langEl('languageStatus').textContent='پاسخ اشتباه بود؛ ۵ امتیاز انگلیسی کم شد (امتیاز کمتر از صفر نمی‌شود).';}
    return;
   }
   lessonProof[language]=idx;
