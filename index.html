@@ -68,24 +68,58 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}@media(m
 .conversation-feedback{background:#eef8f6;border-radius:13px;padding:13px;margin-top:12px;line-height:2}
 .tr-metric{margin:10px 0;text-align:right}.tr-metric>div:first-child{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px}.tr-metric strong{color:var(--purple)}.tr-metric small{display:block;color:var(--muted);margin-top:4px;line-height:1.7}.conversation-feedback h3{margin:8px 0;color:var(--purple);font-size:1.7rem}.conversation-model{background:#fff8e9;border-radius:13px;padding:13px;margin-top:10px;line-height:2}
 
+
+/* بازطراحی رابط کاربری رفیق‌یار؛ نسخه ۳۰ */
+:root{--purple:#5546d7;--blue:#347fe0;--teal:#17a99d;--ink:#202642;--muted:#747b98;--line:#e9ecf7}
+html{scroll-behavior:smooth;scroll-padding-top:82px}
+body{background:radial-gradient(ellipse at 10% 0%,#e9eaff 0,transparent 36%),linear-gradient(180deg,#f5f6ff 0%,#f7f9fc 55%,#f2f6fb 100%);min-height:100vh}
+header{position:relative;overflow:hidden;padding:30px 20px 48px;background:linear-gradient(118deg,#4438b9 0%,#5546d7 43%,#287fd0 78%,#16a99f 120%);box-shadow:0 12px 35px #343b8a25}
+header:after{content:"";position:absolute;width:220px;height:220px;border:1px solid #ffffff24;border-radius:50%;left:-65px;top:-120px;box-shadow:0 0 0 24px #ffffff0b,0 0 0 48px #ffffff08}
+header h1{font-size:29px;letter-spacing:-.5px}header p{max-width:560px;line-height:1.9}
+.quick-nav{position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;white-space:nowrap;padding:10px max(15px,calc((100vw - 680px)/2 + 15px));background:#f7f8fff0;border-bottom:1px solid #e8eaf5;backdrop-filter:blur(14px);scrollbar-width:none}
+.quick-nav::-webkit-scrollbar{display:none}.quick-nav a{flex:0 0 auto;text-decoration:none;color:#555d7b;background:#fff;border:1px solid #e7e9f4;border-radius:30px;padding:9px 13px;font-size:12px;font-weight:bold;box-shadow:0 2px 7px #252d6010;transition:.2s}
+.quick-nav a:active,.quick-nav a:focus{color:var(--purple);border-color:#bcb5fa;background:#f0efff;outline:none}
+main{margin:-22px auto 34px}.card{position:relative;border:1px solid #e9ecf6;border-radius:22px;padding:19px;margin:15px 0;box-shadow:0 7px 24px #26345b0c;transition:box-shadow .2s,border-color .2s}
+.card h2{display:flex;align-items:center;gap:8px;font-size:17px;letter-spacing:-.2px;margin-bottom:15px}
+button{min-height:44px;box-shadow:0 3px 9px #5146c81c;transition:transform .15s,filter .15s,box-shadow .15s}
+button:active{transform:scale(.98);filter:brightness(.96)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8e85f5;outline-offset:2px}
+button:disabled{opacity:.55;box-shadow:none;cursor:not-allowed}
+input[type=text],.friend-actions input{background:#fbfcff;border-color:#e2e6f2;min-height:45px}
+.profile-top{padding:4px 0 8px}.avatar{box-shadow:inset 0 0 0 1px #ffffff,0 5px 14px #5546d71a}
+.points{background:linear-gradient(110deg,#f0efff,#edf7ff);border:1px solid #e4e6ff}
+.stat{background:linear-gradient(145deg,#fafaff,#f5f8ff)}
+.lang-panel{background:linear-gradient(135deg,#f5f3ff,#f0f9ff);border-color:#e5e7fb}
+.lang-word{box-shadow:0 3px 12px #29345b0a}
+.lang-option,.option{border-radius:13px;min-height:46px}
+.lang-option:hover,.option:hover{background:#eeedff;border-color:#c9c4fa}
+.conversation-feedback{border:1px solid #dcefe9}.conversation-model{border:1px solid #f2e8d0}
+#languageStatus,#turkishStatus{padding:8px 10px;border-radius:10px;background:#f7f8fc}
+#languageAcademy,#turkishAcademy{scroll-margin-top:75px}
+#languageAcademy>h2{color:#3c55b8}#turkishAcademy>h2{color:#168477}
+#languageAcademy .language-level{background:#edf1ff;color:#4358b9}
+#turkishAcademy .language-level{background:#e9f8f4;color:#087d70}
+footer{padding:24px 12px 35px}
+@media(min-width:700px){main{max-width:720px}.card{padding:22px;margin:17px 0}.quick-nav{justify-content:center}}
+@media(max-width:420px){header{padding:25px 17px 42px}header h1{font-size:25px}.card{padding:16px;border-radius:19px}.quick-nav{gap:6px;padding-top:8px;padding-bottom:8px}.quick-nav a{padding:8px 11px;font-size:11px}.lang-actions button{min-width:100%}}
 </style>
 </head>
 <body>
 <header><h1>رفیق‌یار ✨</h1><p>هر روز یک قدم بهتر؛ برنامه‌ریزی، یادگیری و سرگرمی</p></header>
-<main>
+<nav class="quick-nav" aria-label="دسترسی سریع"><a href="#profileCard">👤 پروفایل</a><a href="#progressCard">⭐ پیشرفت</a><a href="#tasksCard">🎯 مأموریت‌ها</a><a href="#languageAcademy">🇬🇧 انگلیسی</a><a href="#turkishAcademy">🇹🇷 ترکی</a><a href="#friendsCard">🤝 دوستان</a></nav><main>
 <section class="card">
- <h2>👤 پروفایل من</h2>
+ <h2 id="profileCard">👤 پروفایل من</h2>
  <div class="profile-top"><div class="avatar" id="avatar">😎</div><div class="profile-info"><b id="welcome">سلام رفیق!</b><div><span class="mini-label" id="level">سطح: تازه‌کار</span></div></div></div>
  <input id="name" type="text" maxlength="20" placeholder="اسم خودت را بنویس">
  <div class="avatars" aria-label="انتخاب شکلک"><button type="button" data-avatar="😎">😎</button><button type="button" data-avatar="🚀">🚀</button><button type="button" data-avatar="🦊">🦊</button><button type="button" data-avatar="🐼">🐼</button><button type="button" data-avatar="⭐">⭐</button></div>
 </section>
-<section class="card"><h2>⭐ پیشرفت من</h2><div class="points"><span>امتیازهای تو</span><span class="score-number" id="score">۰</span></div>
+<section class="card"><h2 id="progressCard">⭐ پیشرفت من</h2><div class="points"><span>امتیازهای تو</span><span class="score-number" id="score">۰</span></div>
  <div class="level-line"><b id="levelName">تازه‌کار</b><small id="progressText">۱۰۰ امتیاز تا سطح بعدی</small></div><div class="progress"><div id="progressBar"></div></div>
  <div class="stats"><div class="stat"><strong id="taskCount">۰ از ۳</strong><span>مأموریت انجام‌شده</span></div><div class="stat"><strong id="quizStatus">در انتظار</strong><span>وضعیت آزمون امروز</span></div></div></section>
 <section class="card"><h2>🏅 نشان‌های افتخار</h2><div class="badges">
  <div class="badge-item" id="badge-first"><span class="medal">🌱</span><b>شروع خوب</b><small>اولین مأموریت</small></div><div class="badge-item" id="badge-three"><span class="medal">🔥</span><b>پرتلاش</b><small>سه مأموریت</small></div><div class="badge-item" id="badge-quiz"><span class="medal">🧠</span><b>ذهن آماده</b><small>پاسخ درست آزمون</small></div><div class="badge-item" id="badge-100"><span class="medal">⭐</span><b>کوشا</b><small>۱۰۰ امتیاز</small></div><div class="badge-item" id="badge-250"><span class="medal">🏆</span><b>حرفه‌ای</b><small>۲۵۰ امتیاز</small></div><div class="badge-item" id="badge-500"><span class="medal">👑</span><b>قهرمان</b><small>۵۰۰ امتیاز</small></div>
 </div></section>
-<section class="card"><h2>🎯 مأموریت‌های امروز</h2><label class="task"><input type="checkbox" data-points="10"> ۱۵ دقیقه مطالعه یا یادگیری</label><label class="task"><input type="checkbox" data-points="10"> مرتب کردن میز یا اتاق</label><label class="task"><input type="checkbox" data-points="10"> ۱۰ دقیقه حرکت و ورزش</label><small>با انجام هر مأموریت ۱۰ امتیاز می‌گیری.</small></section>
+<section class="card"><h2 id="tasksCard">🎯 مأموریت‌های امروز</h2><label class="task"><input type="checkbox" data-points="10"> ۱۵ دقیقه مطالعه یا یادگیری</label><label class="task"><input type="checkbox" data-points="10"> مرتب کردن میز یا اتاق</label><label class="task"><input type="checkbox" data-points="10"> ۱۰ دقیقه حرکت و ورزش</label><small>با انجام هر مأموریت ۱۰ امتیاز می‌گیری.</small></section>
 <section class="card"><h2>🧠 آزمون کوتاه</h2><p>کدام عدد ادامه این دنباله است؟ ۲، ۴، ۸، ۱۶، ؟</p><button class="option" data-answer="no" type="button">۱۸</button><button class="option" data-answer="yes" type="button">۳۲</button><button class="option" data-answer="no" type="button">۲۴</button><p id="feedback"></p><small>پاسخ درست ۲۰ امتیاز دارد.</small></section>
 <section class="card"><h2>📘 واژه انگلیسی امروز</h2><div class="word"><b>Improve</b><p>یعنی «بهتر کردن / پیشرفت کردن».</p><small>مثال: I want to improve. یعنی می‌خواهم پیشرفت کنم.</small></div></section>
 
@@ -134,7 +168,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}@media(m
 </section>
 
 <section class="card">
- <h2>🤝 دوستان من</h2>
+ <h2 id="friendsCard">🤝 دوستان من</h2>
  <p class="note">کد اختصاصی‌ات را برای دوستت بفرست. او می‌تواند با وارد کردن این کد، به فهرست دوستانت اضافه شود.</p>
  <div class="friend-code"><span>کد من:</span><strong id="myFriendCode">...</strong><button id="copyFriendCode" type="button">کپی کد</button></div>
  <div class="friend-actions"><input id="friendCodeInput" type="text" maxlength="8" placeholder="کد دوستت را وارد کن"><button id="addFriendBtn" type="button">افزودن دوست</button></div>
