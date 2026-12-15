@@ -313,6 +313,7 @@ function renderLanguage(){
  langEl('languageLessonContent').innerHTML=`${level==='A0'?'<div class="lang-panel"><b>🌱 مسیر صفر مطلق انگلیسی</b><p class="lang-muted">آرام و قدم‌به‌قدم: اول گوش بده، بعد تکرار کن، معنی را یاد بگیر و در پایان تمرین کن. اشتباه کردن در این سطح امتیاز کم نمی‌کند.</p></div>':''}<h3>درس ${fa(idx+1)} از ${fa(lessons.length)} · واژه و جمله</h3><div class="lang-word"><b>${safeText(lesson[0])}</b><p>${safeText(lesson[1])}</p><small>${safeText(lesson[2])}<br>${safeText(lesson[3])}</small><div class="lang-actions"><button type="button" id="speakEnglishLesson">🔊 شنیدن تلفظ</button></div></div><p class="lang-muted">${level==='A0'?'اول تلفظ را گوش بده، سپس سه بار با صدای بلند تکرار کن. هر وقت آماده بودی تمرین را شروع کن.':'واژه را با صدای بلند بخوان و جمله را دو بار تکرار کن.'}</p>`;document.getElementById('speakEnglishLesson').addEventListener('click',()=>speakLesson(lesson[0]+'. '+lesson[2],'en-US'));
  if(level==='A0')appendBeginnerReviewButton('en');
  renderChapterTestGate('en');
+ configureEnDialogue(level);
 }
 function beginPlacement(){
  placementState={step:0,tier:0,best:0,score:0,asked:[],current:null};
@@ -548,12 +549,23 @@ function startPronunciationCheck(language,target,status){
 }
 
 // ===== کارگاه گفتاری و شنیداری انگلیسی =====
-const enDialogues=[
+let enDialogues=[
  {title:'معرفی حرفه‌ای',scene:'You are meeting a new colleague. Introduce yourself and describe your work experience.',prompt:'Introduce yourself in 4–6 sentences. Mention your experience, strengths and current goals.',hints:['experience','responsible for','improve','goal'],model:'It is a pleasure to meet you. I have several years of experience in my field, and I enjoy solving practical problems. I am responsible for planning my work, coordinating tasks and finding ways to improve results. One of my main goals is to keep developing my professional and communication skills.',note:'از I am responsible for برای توضیح مسئولیت‌ها و از One of my main goals برای بیان هدف استفاده کن.'},
  {title:'مکالمه روزمره؛ برنامه‌ریزی',scene:'A friend asks you to meet this weekend, but you are busy. Suggest another time politely.',prompt:'Reply naturally. Explain that you are busy and suggest a different day or time.',hints:['I would love to','unfortunately','how about','that works'],model:'I would love to meet up. Unfortunately, I already have plans for Saturday. How about Sunday afternoon instead? If that works for you, we could grab a coffee and catch up.',note:'I would love to لحن دوستانه و مؤدبانه دارد؛ How about برای پیشنهاد زمان جایگزین کاربردی است.'},
  {title:'بیان نظر و استدلال',scene:'Your team is discussing whether online learning is effective. Share a balanced opinion.',prompt:'Give your opinion, mention one advantage and one challenge, then reach a conclusion.',hints:['in my opinion','on the other hand','for instance','it depends on'],model:'In my opinion, online learning can be highly effective because it gives people more flexibility. On the other hand, it requires self-discipline and reliable access to technology. For instance, learners who follow a clear schedule often make steady progress. Ultimately, its success depends on the learner and the quality of the course.',note:'برای پاسخ متعادل از On the other hand استفاده کن و با Ultimately نتیجه‌گیری کن.'}
 ];
-let enDialogueIndex=0;
+const enAdvancedDialogues=enDialogues;
+const enBeginnerDialogues=[
+ {beginner:true,title:'سلام و معرفی خود',scene:'You meet someone for the first time.',prompt:'Say hello and tell the person your name. Write 2 short sentences.',hints:['hello','my name is'],model:'Hello! My name is Sara. Nice to meet you.',note:'Hello یعنی سلام. My name is برای گفتن اسم استفاده می‌شود.'},
+ {beginner:true,title:'در کافه',scene:'You are in a café and want to order water.',prompt:'Ask politely for a glass of water.',hints:['please','water'],model:'Can I have a glass of water, please?',note:'Please جمله را مؤدبانه می‌کند. Can I have…? برای درخواست کاربرد دارد.'},
+ {beginner:true,title:'حال و احوال',scene:'A friend asks how you are.',prompt:'Say how you feel and ask your friend the same question.',hints:['I am','how are you'],model:'I am fine, thank you. How are you?',note:'I am fine یعنی حالم خوب است. How are you یعنی تو چطوری؟'}
+];
+let enDialogueIndex=0,activeEnConversationLevel=null;
+function configureEnDialogue(level){
+ const group=['A0','A1','A2'].includes(level)?'beginner':'advanced';
+ if(activeEnConversationLevel===group)return;
+ activeEnConversationLevel=group;enDialogues=group==='beginner'?enBeginnerDialogues:enAdvancedDialogues;enDialogueIndex=0;renderEnDialogue();
+}
 function renderEnDialogue(){
  const d=enDialogues[enDialogueIndex];
  langEl('enConversationBody').innerHTML='<div class="level-line"><b>'+safeText(d.title)+'</b><small>Practice '+fa(enDialogueIndex+1)+' of '+fa(enDialogues.length)+'</small></div><div class="conversation-prompt"><b>Situation:</b><br>'+safeText(d.scene)+'<p><b>Your turn:</b><br>'+safeText(d.prompt)+'</p><small>Useful phrases: '+d.hints.map(safeText).join(' · ')+'</small></div><textarea id="enDialogueAnswer" dir="ltr" lang="en" placeholder="Type your answer or use the microphone..."></textarea><div class="lang-actions"><button type="button" id="enStartVoice">🎙️ Speak English</button><button type="button" id="enCheckDialogue">Check my answer</button></div><p id="enVoiceStatus" class="lang-muted">Tap the microphone and speak in English. Speech recognition depends on browser support.</p><div id="enDialogueFeedback"></div>';
@@ -569,16 +581,16 @@ function renderEnDialogue(){
  });
  langEl('enCheckDialogue').addEventListener('click',()=>{
   const answer=langEl('enDialogueAnswer').value.trim();
-  if(answer.length<20){langEl('enDialogueFeedback').innerHTML='<p class="lang-muted">Please write or say at least one or two complete sentences.</p>';return;}
-  const lower=answer.toLowerCase(),words=answer.split(/\\s+/).filter(Boolean),used=d.hints.filter(h=>lower.includes(h.toLowerCase()));
+  if(answer.trim().split(/\\s+/).filter(Boolean).length<(d.beginner?2:4)){langEl('enDialogueFeedback').innerHTML='<p class="lang-muted">Please add a little more: at least two short sentences.</p>';return;}
+  const lower=answer.toLowerCase(),words=answer.split(/\\s+/).filter(Boolean),used=d.hints.filter(h=>lower.includes(h.toLowerCase())),isBeginner=!!d.beginner;
   const connectors=['however','therefore','for example','on the other hand','although','because','ultimately','moreover','in addition'];
   const links=connectors.filter(x=>lower.includes(x));
   const sentences=(answer.match(/[.!?]/g)||[]).length;
   const metrics=[
-   {name:'Answer development',score:Math.min(20,Math.round(words.length/40*20)),tip:words.length>=40?'Your answer is well developed.':'Add a reason or an example to develop your answer.'},
-   {name:'Fluency and linking',score:Math.min(20,links.length*7),tip:links.length?'Good use of linking expressions.':'Try connectors such as however, because or therefore.'},
+   {name:'Answer development',score:Math.min(20,Math.round(words.length/(isBeginner?8:40)*20)),tip:words.length>=(isBeginner?6:40)?'Your answer is well developed.':'Add a little more detail.'},
+   {name:'Fluency and linking',score:Math.min(20,links.length*7+(isBeginner?8:0)),tip:links.length?'Good use of linking expressions.':(isBeginner?'Try joining your ideas with and.':'Try connectors such as however, because or therefore.')},
    {name:'Useful vocabulary',score:Math.min(20,used.length*6),tip:used.length+' suggested expressions used.'},
-   {name:'Sentence variety',score:Math.min(20,Math.max(0,sentences-1)*7+(words.length>=30?6:0)),tip:sentences>=2?'You used more than one sentence.':'Try combining short and longer sentences.'},
+   {name:'Sentence variety',score:Math.min(20,Math.max(0,sentences-1)*7+(words.length>=(isBeginner?5:30)?6:0)),tip:sentences>=2?'You used more than one sentence.':'Try writing two complete sentences.'},
    {name:'Clarity and punctuation',score:Math.min(20,sentences*7+(/[,:;]/.test(answer)?6:0)),tip:sentences?'Basic punctuation is present.':'Use punctuation to make your ideas easier to follow.'}
   ];
   const total=metrics.reduce((n,m)=>n+m.score,0),progress=(()=>{try{return JSON.parse(localStorage.getItem('rafighyar-en-speaking-'+(user?.id||'guest'))||'{}')}catch(e){return {}}})();
@@ -648,6 +660,7 @@ function renderTurkish(){
  trEl('turkishLessonContent').innerHTML=(level==='A0'?'<div class="lang-panel"><b>🌱 مسیر صفر مطلق ترکی استانبولی</b><p class="lang-muted">از الفبا و تلفظ شروع می‌کنیم؛ اول گوش بده، بعد تکرار کن و سپس تمرین کن. اشتباه کردن در این سطح امتیاز کم نمی‌کند.</p></div>':'')+'<h3>درس '+fa(idx+1)+' از '+fa(lessons.length)+' · واژه و جمله ترکی</h3><div class="lang-word"><b>'+safeText(lesson[0])+'</b><p>'+safeText(lesson[1])+'</p><small>'+safeText(lesson[2])+'<br>'+safeText(lesson[3])+'</small><div class="lang-actions"><button type="button" id="speakTurkishLesson">🔊 شنیدن تلفظ</button></div></div><p class="lang-muted">'+(level==='A0'?'اول تلفظ را گوش بده، سپس سه بار با صدای بلند تکرار کن. هر وقت آماده بودی تمرین را شروع کن.':'واژه و جمله را با صدای بلند تکرار کن.')+'</p>';document.getElementById('speakTurkishLesson').addEventListener('click',()=>speakLesson(lesson[0]+'. '+lesson[2],'tr-TR'));
  if(level==='A0')appendBeginnerReviewButton('tr');
  renderChapterTestGate('tr');
+ configureTrDialogue(level);
 }
 function beginTurkishPlacement(){
  turkishPlacementState={step:0,tier:0,best:0,score:0,asked:[],current:null};
@@ -694,7 +707,7 @@ async function resetTurkishAssessment(){
 }
 
 // ===== کارگاه مکالمه هدایت‌شده ترکی C1 =====
-const trDialogues=[
+let trDialogues=[
  {title:'جلسه کاری؛ مخالفت محترمانه',scene:'همکارت پیشنهاد داده پروژه را بدون بررسی هزینه‌ها شروع کنید. تو مخالفی و می‌خواهی دلیل بیاوری، اما لحن حرفه‌ای و محترمانه داشته باشی.',prompt:'به همکارت پاسخ بده: چرا بهتر است قبل از شروع، هزینه‌ها و ریسک‌ها را بررسی کنیم؟',hints:['öncelikle','bunun yanı sıra','göz önünde bulundurmak','kanaatindeyim'],model:'Önerinizi anlıyorum; ancak harekete geçmeden önce maliyetleri ve olası riskleri ayrıntılı biçimde değerlendirmemizin daha sağlıklı olacağı kanaatindeyim. Aksi takdirde, ileride telafisi güç sorunlarla karşılaşabiliriz.',note:'«... olacağı kanaatindeyim» برای بیان نظر رسمی و سنجیده مناسب است. «telafisi güç» یعنی دشوار برای جبران.'},
  {title:'بیان انتقاد سازنده',scene:'یک شرکت خدماتی کاری را با تأخیر تحویل داده و توضیح روشنی هم نداده است. می‌خواهی اعتراض کنی، بدون اینکه مکالمه تهاجمی شود.',prompt:'یک پیام رسمی بنویس و ضمن اشاره به تأخیر، درخواست توضیح و زمان‌بندی دقیق کن.',hints:['gecikme','tatmin edici','ivedilikle','takvim'],model:'Teslimat sürecinde yaşanan gecikmenin yanı sıra, tarafımıza yeterli bilgilendirme yapılmamış olması da endişe verici. Konuya ilişkin açıklamanızı ve güncellenmiş teslimat takvimini ivedilikle paylaşmanızı rica ederim.',note:'«... yanı sıra» برای افزودن نکته، «ivedilikle» برای درخواست فوری و رسمی به کار می‌رود.'},
  {title:'بحث و استدلال؛ بررسی یک ادعا',scene:'در جمع دوستان، کسی می‌گوید کار از راه دور همیشه بهره‌وری را کاهش می‌دهد. تو می‌خواهی با دیدی متعادل با او مخالفت کنی.',prompt:'با یک استدلال متعادل پاسخ بده؛ هم محدودیت‌ها را بپذیر و هم بگو نتیجه به چه عواملی بستگی دارد.',hints:['her ne kadar','bununla birlikte','koşullara bağlı','verimlilik'],model:'Her ne kadar uzaktan çalışmanın iletişim ve ekip koordinasyonu açısından bazı zorlukları olsa da, bunun verimliliği her durumda düşürdüğünü söylemek doğru olmaz. Sonuç büyük ölçüde işin niteliğine, kullanılan araçlara ve yönetim biçimine bağlıdır.',note:'ساختار «Her ne kadar ... olsa da» برای پذیرش بخشی از حرف مقابل و سپس ارائه دیدگاه خودت بسیار طبیعی است.'},
@@ -702,7 +715,18 @@ const trDialogues=[
  {title:'مصاحبه شغلی؛ پاسخ سنجیده',scene:'مصاحبه‌کننده می‌پرسد بزرگ‌ترین نقطه ضعف حرفه‌ای تو چیست و برای بهبود آن چه کرده‌ای.',prompt:'صادقانه اما حرفه‌ای پاسخ بده؛ یک ضعف واقعی را با اقدام مشخص برای بهبود توضیح بده.',hints:['farkına vardım','önceliklendirmek','geri bildirim','gelişim süreci'],model:'Geçmişte aynı anda çok fazla sorumluluk üstlenme eğiliminde olduğumun farkına vardım. Bu nedenle işlerimi daha iyi önceliklendirmeye ve düzenli geri bildirim almaya başladım. Bunun hâlâ devam eden bir gelişim süreci olduğunu düşünüyorum.',note:'«... eğiliminde olmak» برای بیان گرایش رفتاری و «farkına varmak» برای آگاه شدن از یک موضوع مناسب است.'},
  {title:'ارائه دیدگاه درباره یک مسئله اجتماعی',scene:'در یک گفت‌وگوی گروهی، درباره تأثیر شبکه‌های اجتماعی بر روابط انسانی بحث می‌کنید. می‌خواهی از پاسخ‌های صفر و صدی دوری کنی.',prompt:'دیدگاهی متعادل ارائه بده و توضیح بده اثر شبکه‌های اجتماعی به چه نحوه استفاده‌ای بستگی دارد.',hints:['bir açıdan bakıldığında','öte yandan','belirleyici olan','bilinçli kullanım'],model:'Bir açıdan bakıldığında sosyal medya insanların iletişim kurmasını kolaylaştırıyor. Öte yandan, yüz yüze etkileşimin yerini tamamen alması bazı sorunlara yol açabilir. Bana kalırsa belirleyici olan, bu platformların ne ölçüde ve ne kadar bilinçli kullanıldığıdır.',note:'«Bana kalırsa» برای بیان نظر شخصی طبیعی است؛ «belirleyici olan» یعنی عامل تعیین‌کننده.'}
 ];
-let trDialogueIndex=0;
+const trAdvancedDialogues=trDialogues;
+const trBeginnerDialogues=[
+ {beginner:true,title:'سلام و معرفی',scene:'Yeni biriyle tanışıyorsun.',prompt:'Selam ver ve adını söyle. İki kısa cümle yaz.',hints:['Merhaba','Benim adım'],model:'Merhaba! Benim adım Ali. Memnun oldum.',note:'Merhaba یعنی سلام. Benim adım یعنی اسم من است.'},
+ {beginner:true,title:'در فروشگاه',scene:'Bir mağazadasın ve fiyatı öğrenmek istiyorsun.',prompt:'Bir ürünün fiyatını kibarca sor.',hints:['Ne kadar','lütfen'],model:'Merhaba, bu ne kadar? Teşekkür ederim.',note:'Bu ne kadar? یعنی این چنده؟ برای پرسیدن قیمت کاربردی است.'},
+ {beginner:true,title:'درخواست کمک',scene:'Bir yerde yardıma ihtiyacın var.',prompt:'Nazikçe yardım iste.',hints:['yardım','lütfen'],model:'Affedersiniz, bana yardım eder misiniz lütfen?',note:'Affedersiniz برای جلب توجه مؤدبانه و yardım eder misiniz برای درخواست کمک است.'}
+];
+let trDialogueIndex=0,activeTrConversationLevel=null;
+function configureTrDialogue(level){
+ const group=['A0','A1','A2'].includes(level)?'beginner':'advanced';
+ if(activeTrConversationLevel===group)return;
+ activeTrConversationLevel=group;trDialogues=group==='beginner'?trBeginnerDialogues:trAdvancedDialogues;trDialogueIndex=0;renderTrDialogue();
+}
 function trProgressKey(){return 'rafighyar-tr-speaking-'+(user?.id||'guest');}
 function getTrSpeakingProgress(){
  try{return JSON.parse(localStorage.getItem(trProgressKey())||'{}');}catch(e){return {};}
@@ -712,16 +736,16 @@ function saveTrSpeakingProgress(progress){
 }
 function scoreTrResponse(answer,d){
  const lower=answer.toLocaleLowerCase('tr-TR');
- const words=answer.trim().split(/\\s+/).filter(Boolean);
+ const words=answer.trim().split(/\\s+/).filter(Boolean),isBeginner=!!d.beginner;
  const connectors=['ancak','bununla birlikte','öte yandan','dolayısıyla','üstelik','her ne kadar','bu nedenle','buna rağmen','sonuç olarak','zira'];
  const usedHints=d.hints.filter(h=>lower.includes(h.toLocaleLowerCase('tr-TR')));
  const usedConnectors=connectors.filter(h=>lower.includes(h));
  const sentenceCount=(answer.match(/[.!?]/g)||[]).length;
  const metrics=[
-  {name:'بسط و تکمیل پاسخ',score:Math.min(20,Math.round(words.length/45*20)),detail:words.length>=45?'پاسخ به اندازه کافی بسط داده شده.':'برای توضیح دلیل و مثال، پاسخ را کمی گسترش بده.'},
-  {name:'انسجام و پیوند جمله‌ها',score:Math.min(20,usedConnectors.length*7),detail:usedConnectors.length?'از پیونددهنده‌هایی مثل '+usedConnectors.slice(0,2).join('، ')+' استفاده کرده‌ای.':'از واژه‌هایی مثل ancak، dolayısıyla یا bununla birlikte کمک بگیر.'},
+  {name:'بسط و تکمیل پاسخ',score:Math.min(20,Math.round(words.length/(isBeginner?8:45)*20)),detail:words.length>=(isBeginner?6:45)?'پاسخ به اندازه کافی بسط داده شده.':'برای توضیح دلیل و مثال، پاسخ را کمی گسترش بده.'},
+  {name:'انسجام و پیوند جمله‌ها',score:Math.min(20,usedConnectors.length*7+(isBeginner?8:0)),detail:usedConnectors.length?'از پیونددهنده‌هایی مثل '+usedConnectors.slice(0,2).join('، ')+' استفاده کرده‌ای.':(isBeginner?'از پیوند ساده ve کمک بگیر.':'از واژه‌هایی مثل ancak، dolayısıyla یا bununla birlikte کمک بگیر.')},
   {name:'واژگان موضوعی پیشرفته',score:Math.min(20,usedHints.length*6),detail:usedHints.length+' عبارت از '+d.hints.length+' عبارت پیشنهادی را به کار بردی.'},
-  {name:'ساختار و تنوع جمله',score:Math.min(20,Math.max(0,sentenceCount-1)*7+(words.length>=35?6:0)),detail:sentenceCount>=2?'چند جمله مستقل ساخته‌ای؛ تنوع ساختارها را بیشتر کن.':'دست‌کم دو جمله کامل با ساختار متفاوت بنویس.'},
+  {name:'ساختار و تنوع جمله',score:Math.min(20,Math.max(0,sentenceCount-1)*7+(words.length>=(isBeginner?5:35)?6:0)),detail:sentenceCount>=2?'چند جمله مستقل ساخته‌ای؛ تنوع ساختارها را بیشتر کن.':'دست‌کم دو جمله کامل با ساختار متفاوت بنویس.'},
   {name:'نشانه‌گذاری و خوانایی',score:Math.min(20,sentenceCount*7+(/[,:;]/.test(answer)?6:0)),detail:sentenceCount?'نشانه‌گذاری پایه در پاسخ دیده می‌شود.':'با نقطه‌گذاری، مرز جمله‌ها را روشن کن.'}
  ];
  return {score:metrics.reduce((n,m)=>n+m.score,0),metrics,words:words.length,usedHints:usedHints.length};
@@ -741,7 +765,7 @@ function renderTrDialogue(){
  });
  trEl('trCheckDialogue').addEventListener('click',async()=>{
   const answer=trEl('trDialogueAnswer').value.trim();
-  if(answer.length<25){trEl('trDialogueFeedback').innerHTML='<p class="lang-muted">برای بررسی بهتر، لطفاً دست‌کم یک یا دو جمله کامل به ترکی بنویس.</p>';return;}
+  if(answer.trim().split(/\\s+/).filter(Boolean).length<(d.beginner?2:5)){trEl('trDialogueFeedback').innerHTML='<p class="lang-muted">برای بررسی بهتر، لطفاً دست‌کم دو جمله کوتاه به ترکی بنویس.</p>';return;}
   const result=scoreTrResponse(answer,d);
   const progress=getTrSpeakingProgress(),key=String(trDialogueIndex),previous=progress[key]||{attempts:0,best:0};
   let xpMessage='';
