@@ -170,7 +170,7 @@ footer{padding:24px 12px 35px}
 <section class="card">
  <h2 id="friendsCard">🤝 دوستان من</h2>
  <p class="note">کد اختصاصی‌ات را برای دوستت بفرست. او می‌تواند با وارد کردن این کد، به فهرست دوستانت اضافه شود.</p>
- <div class="friend-code"><span>کد من:</span><strong id="myFriendCode">...</strong><button id="copyFriendCode" type="button">کپی کد</button></div>
+ <div class="friend-code"><span>کد من:</span><strong id="myFriendCode">...</strong><button id="copyFriendCode" type="button">کپی کد</button><button id="shareFriendInvite" type="button">دعوت از دوستان</button></div>
  <div class="friend-actions"><input id="friendCodeInput" type="text" maxlength="8" placeholder="کد دوستت را وارد کن"><button id="addFriendBtn" type="button">افزودن دوست</button></div>
  <div id="friendStatus">در حال آماده‌سازی کد دوستی...</div>
  <h2 style="margin-top:18px">🏅 رتبه‌بندی دوستان من</h2>
@@ -288,6 +288,19 @@ nameInput.addEventListener('input',()=>{localStorage.setItem('ryName',nameInput.
 document.querySelectorAll('[data-avatar]').forEach(btn=>btn.addEventListener('click',()=>{avatar=btn.dataset.avatar;localStorage.setItem('ryAvatar',avatar);update()}));
 document.querySelectorAll('[data-answer]').forEach(btn=>btn.addEventListener('click',()=>{if(btn.dataset.answer==='yes'){if(!quizDone){quizDone=true;localStorage.setItem('ryQuiz','yes')}document.getElementById('feedback').textContent='آفرین! پاسخ درست بود؛ ۲۰ امتیاز گرفتی 🎉'}else{document.getElementById('feedback').textContent='یک بار دیگر فکر کن!'}update()}));
 document.getElementById('addFriendBtn').addEventListener('click',()=>addFriend().catch(e=>document.getElementById('friendStatus').textContent='خطا: '+e.message));
+document.getElementById('shareFriendInvite').addEventListener('click',async()=>{
+ const code=document.getElementById('myFriendCode').textContent.trim();
+ if(!code||code==='...'){document.getElementById('friendStatus').textContent='کد دوستی هنوز آماده نشده است؛ کمی بعد دوباره تلاش کن.';return;}
+ const invite='من از رفیق‌یار برای یادگیری انگلیسی و ترکی استفاده می‌کنم. تو هم رایگان امتحانش کن!\nکد دوستی من: '+code+'\nورود به رفیق‌یار: https://sorayyabangasem-ui.github.io/rafighyar/';
+ try{
+  if(navigator.share){await navigator.share({title:'دعوت به رفیق‌یار',text:invite});document.getElementById('friendStatus').textContent='دعوت‌نامه آماده ارسال شد؛ ممنون که رفیق‌یار را معرفی می‌کنی.';}
+  else{await navigator.clipboard.writeText(invite);document.getElementById('friendStatus').textContent='متن دعوت کپی شد؛ آن را برای دوستانت بفرست.';}
+ }catch(e){
+  if(e?.name==='AbortError')return;
+  try{await navigator.clipboard.writeText(invite);document.getElementById('friendStatus').textContent='متن دعوت کپی شد؛ آن را برای دوستانت بفرست.';}
+  catch(_){document.getElementById('friendStatus').textContent='متن دعوت: '+invite;}
+ }
+});
 document.getElementById('copyFriendCode').addEventListener('click',async()=>{
  const code=document.getElementById('myFriendCode').textContent;
  try{await navigator.clipboard.writeText(code);document.getElementById('friendStatus').textContent='کد دوستی کپی شد؛ برای دوستت بفرست.';}
