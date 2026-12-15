@@ -400,6 +400,7 @@ function startBeginnerPractice(language,lesson,lessons,idx,isReview=false){
   if(!panel){target.insertAdjacentHTML('beforeend','<div class="lang-panel" id="'+quizId+'"></div>');panel=document.getElementById(quizId);}
   panel.innerHTML='<b>🌱 '+(isReview?'مرور هوشمند · ':'تمرین بدون استرس · ')+q.title+'</b><p>'+q.prompt+'</p>'+(q.visual?'<div style="font-size:48px;text-align:center;padding:12px" role="img" aria-label="نشانه تصویری">'+q.visual+'</div>':'')+(q.listen?'<button type="button" id="'+prefix+'BeginnerListen">🔊 شنیدن واژه</button>':'')+'<div class="lang-options">'+choices.map((v,i)=>'<button type="button" class="lang-option" data-beginner-choice="'+i+'">'+safeText(v)+'</button>').join('')+'</div><p class="lang-muted" id="'+prefix+'BeginnerFeedback">برای هر تمرین فقط یک انتخاب داری؛ اگر اشتباه شد، پاسخ را یاد می‌گیری و دوباره همان تمرین را انجام می‌دهی. امتیازی کم نمی‌شود.</p>';
   if(q.listen)document.getElementById(prefix+'BeginnerListen').addEventListener('click',()=>speakLesson(q.spoken,isTr?'tr-TR':'en-US'));
+  try{panel.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
   panel.querySelectorAll('[data-beginner-choice]').forEach(btn=>btn.addEventListener('click',()=>{
    panel.querySelectorAll('[data-beginner-choice]').forEach(b=>b.disabled=true);
    const feedback=document.getElementById(prefix+'BeginnerFeedback');
@@ -457,6 +458,7 @@ function startLessonQuiz(language){
   let panel=document.getElementById(quizId);
   if(!panel){target.insertAdjacentHTML('beforeend','<div class="lang-panel" id="'+quizId+'"></div>');panel=document.getElementById(quizId);}
   panel.innerHTML='<b>📝 آزمون سنجش یادگیری · سؤال '+fa(step+1)+' از ۳</b><div class="lang-progress"><div style="width:'+Math.round(step/3*100)+'%"></div></div><p class="lang-question">'+safeText(q.prompt)+'</p><div class="lang-word"><b>'+safeText(q.display)+'</b></div>'+choices.map((v,i)=>'<button type="button" class="lang-option" data-lesson-choice="'+i+'">'+safeText(v)+'</button>').join('')+'<p class="lang-muted" id="'+prefix+'LessonQuizStatus">برای هر سؤال فقط یک انتخاب داری. برای عبور از آزمون باید دست‌کم ۲ پاسخ از ۳ پاسخ درست باشد.</p>';
+  try{panel.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
   panel.querySelectorAll('[data-lesson-choice]').forEach(btn=>btn.addEventListener('click',()=>{
    if(locked)return;locked=true;
    panel.querySelectorAll('[data-lesson-choice]').forEach(b=>b.disabled=true);
@@ -470,6 +472,7 @@ function startLessonQuiz(language){
  async function finish(){
   const passed=score>=2;
   target.innerHTML='<div class="lang-panel"><b>📊 نتیجه آزمون درس</b><h2>'+fa(score)+' از ۳ پاسخ درست</h2><h3>'+(passed?'🎉 آفرین! درس را یاد گرفتی.':'🌱 هنوز به مرور بیشتری نیاز داری.')+'</h3><p>'+(passed?'با ثبت نتیجه، ۱۰ امتیاز دریافت می‌کنی و درس بعدی باز می‌شود.':'برای قبولی دست‌کم ۲ پاسخ درست لازم است. درس را مرور کن و دوباره آزمون بده؛ امتیازی کم نمی‌شود.')+'</p><button type="button" class="lang-option" id="'+prefix+'LessonQuizFinish">'+(passed?'ثبت نتیجه و رفتن به درس بعدی':'مرور درس و آزمون دوباره')+'</button></div>';
+  try{target.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
   target.querySelector('#'+prefix+'LessonQuizFinish').addEventListener('click',async()=>{
    if(!passed){isTr?renderTurkish():renderLanguage();return;}
    lessonProof[language]=idx;
@@ -480,6 +483,7 @@ function startLessonQuiz(language){
   });
  }
  draw();
+ statusEl.textContent='آزمون آماده شد؛ سؤال اول را پاسخ بده.';
 }
 function chapterTestKey(language){return 'rafighyar-chapter-test-'+(user?.id||'guest')+'-'+language;}
 function getChapterTest(language){try{return JSON.parse(localStorage.getItem(chapterTestKey(language))||'null');}catch(e){return null;}}
