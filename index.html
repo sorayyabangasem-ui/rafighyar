@@ -265,7 +265,7 @@ const languageLevels=['A0','A1','A2','B1','B2','C1'];
 const languageLevelNames={A0:'صفر مطلق',A1:'مبتدی',A2:'مقدماتی',B1:'متوسط',B2:'بالاتر از متوسط',C1:'پیشرفته'};
 const languageDescriptions={A0:'از حروف، واژه‌های پایه و جمله‌های بسیار ساده شروع می‌کنی.',A1:'واژه‌ها و جمله‌های روزمره و معرفی خودت.',A2:'مکالمه‌های کوتاه درباره خرید، خانواده و کارهای روزانه.',B1:'درک متن و مکالمه در موقعیت‌های آشنا و توضیح تجربه‌ها.',B2:'مکالمه روان‌تر، متن‌های متنوع و ساختارهای گرامری پیشرفته‌تر.',C1:'متن‌ها و مکالمه‌های پیچیده، بیان دقیق نظر و درک جزئیات.'};
 const languageLessons={
- A0:[['Hello','سلام','Hello! My name is Ali.','سلام! اسم من علی است.'],['Book','کتاب','This is a book.','این یک کتاب است.'],['Thank you','متشکرم','Thank you very much.','خیلی متشکرم.']],
+ A0:[['A, B, C','الفبا','A, B, C.','اِی، بی، سی؛ سه حرف اول الفبای انگلیسی.'],['Hello','سلام','Hello!','هِلو؛ سلام!'],['My name','اسم من','My name is Sara.','مای نِیم ایز سارا؛ اسم من سارا است.'],['One, two, three','یک، دو، سه','One, two, three.','وان، تو، ثری؛ یک، دو، سه.'],['Yes / No','بله / نه','Yes, please. No, thank you.','یِس، پلیز. نو، ثَنک یو.'],['Please','لطفاً','Water, please.','واتِر، پلیز؛ آب لطفاً.'],['Thank you','متشکرم','Thank you very much.','ثَنک یو وِری ماچ؛ خیلی متشکرم.'],['Good morning','صبح بخیر','Good morning! How are you?','گود مورنینگ؛ صبح بخیر! حالت چطور است؟'],['Water','آب','I want water.','آی وانت واتِر؛ من آب می‌خواهم.'],['Goodbye','خداحافظ','Goodbye! See you.','گودبای؛ خداحافظ، می‌بینمت.']],
  A1:[['Usually','معمولاً','I usually get up at seven.','من معمولاً ساعت هفت بیدار می‌شوم.'],['Breakfast','صبحانه','I have breakfast at home.','من در خانه صبحانه می‌خورم.'],['Can','توانستن','Can you help me?','می‌توانی به من کمک کنی؟']],
  A2:[['Appointment','قرار ملاقات','I have a doctor’s appointment.','من وقت ملاقات با پزشک دارم.'],['Enough','کافی','We have enough time.','ما وقت کافی داریم.'],['Decide','تصمیم گرفتن','I decided to learn English.','تصمیم گرفتم انگلیسی یاد بگیرم.']],
  B1:[['Although','اگرچه','Although it was late, we continued.','اگرچه دیر بود، ادامه دادیم.'],['Improve','بهبود دادن','Practice will improve your speaking.','تمرین، مکالمه‌ات را بهتر می‌کند.'],['Experience','تجربه','It was a useful experience.','تجربه مفیدی بود.']],
@@ -310,7 +310,7 @@ function renderLanguage(){
  const level=languageProfile.level||'A0',xp=Number(languageProfile.xp||0),idx=Number(languageProfile.lesson_index||0),lessons=languageLessons[level]||languageLessons.A0,lesson=lessons[idx%lessons.length];
  langEl('languageLevel').textContent=level+' · '+languageLevelNames[level];langEl('languageXp').textContent=fa(xp);langEl('languageProgress').style.width=(xp%100)+'%';
  langEl('languageLevelDescription').textContent=languageDescriptions[level];
- langEl('languageLessonContent').innerHTML=`<h3>درس ${fa(idx+1)} · واژه و جمله</h3><div class="lang-word"><b>${safeText(lesson[0])}</b><p>${safeText(lesson[1])}</p><small>${safeText(lesson[2])}<br>${safeText(lesson[3])}</small></div><p class="lang-muted">واژه را با صدای بلند بخوان و جمله را دو بار تکرار کن. با تکمیل درس، ۱۰ امتیاز زبان می‌گیری.</p>`;
+ langEl('languageLessonContent').innerHTML=`${level==='A0'?'<div class="lang-panel"><b>🌱 مسیر صفر مطلق انگلیسی</b><p class="lang-muted">آرام و قدم‌به‌قدم: اول گوش بده، بعد تکرار کن، معنی را یاد بگیر و در پایان تمرین کن. اشتباه کردن در این سطح امتیاز کم نمی‌کند.</p></div>':''}<h3>درس ${fa(idx+1)} از ${fa(lessons.length)} · واژه و جمله</h3><div class="lang-word"><b>${safeText(lesson[0])}</b><p>${safeText(lesson[1])}</p><small>${safeText(lesson[2])}<br>${safeText(lesson[3])}</small><div class="lang-actions"><button type="button" id="speakEnglishLesson">🔊 شنیدن تلفظ</button></div></div><p class="lang-muted">${level==='A0'?'اول تلفظ را گوش بده، سپس سه بار با صدای بلند تکرار کن. هر وقت آماده بودی تمرین را شروع کن.':'واژه را با صدای بلند بخوان و جمله را دو بار تکرار کن.'}</p>`;document.getElementById('speakEnglishLesson').addEventListener('click',()=>speakLesson(lesson[0]+'. '+lesson[2],'en-US'));
 }
 function beginPlacement(){
  placementState={step:0,tier:0,best:0,score:0,asked:[],current:null};
@@ -343,6 +343,7 @@ async function finishPlacement(){
  languageProfile=data;langEl('languageAssessment').hidden=true;renderLanguage();langEl('languageStatus').textContent=`تعیین سطح تمام شد؛ سطح تو ${level} (${languageLevelNames[level]}) است. آموزش مخصوص تو آماده است.`;
 }
 const lessonProof={en:null,tr:null};
+function speakLesson(text,lang){if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){alert('پخش صدا در این مرورگر پشتیبانی نمی‌شود.');return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=0.78;window.speechSynthesis.speak(u);}
 function startLessonQuiz(language){
  const isTr=language==='tr',profile=isTr?turkishProfile:languageProfile;
  if(!profile?.assessment_completed)return;
@@ -365,6 +366,7 @@ function startLessonQuiz(language){
   panel.querySelectorAll('[data-lesson-choice]').forEach(b=>b.disabled=true);
   if(translation)translation.hidden=false;
   if(options[Number(btn.dataset.lessonChoice)]!==correct){
+   if(level==='A0'){status.innerHTML='🌱 اشکالی ندارد! پاسخ درست «'+safeText(correct)+'» است. دوباره تلفظ و معنی را مرور کن؛ در سطح صفر امتیازی کم نمی‌شود.<br><button type="button" id="retryBeginnerQuiz">دوباره تمرین می‌کنم</button>';document.getElementById('retryBeginnerQuiz').addEventListener('click',()=>startLessonQuiz(language));return;}
    status.textContent='❌ پاسخ اشتباه بود؛ پاسخ درست: '+correct+'. ۵ امتیاز ازت کم می‌شود. این آزمون تمام شد.';
    const current=isTr?turkishProfile:languageProfile;
    const nextXp=Math.max(0,Number(current?.xp||0)-5);
@@ -447,7 +449,7 @@ renderEnDialogue();
 
 // ===== آکادمی مستقل زبان ترکی استانبولی =====
 const turkishLessons={
- A0:[['Merhaba','سلام','Merhaba, nasılsın?','سلام، حالت چطوره؟'],['Teşekkürler','ممنون','Çok teşekkürler.','خیلی ممنون.'],['Su','آب','Bir bardak su, lütfen.','یک لیوان آب لطفاً.']],
+ A0:[['A, B, C','الفبا','A, B, C.','آ، بِ، جِ؛ سه حرف اول الفبای ترکی.'],['Merhaba','سلام','Merhaba!','مِرحَبا؛ سلام!'],['Benim adım','اسم من','Benim adım Ali.','بِنیم آدِم علی؛ اسم من علی است.'],['Bir, iki, üç','یک، دو، سه','Bir, iki, üç.','بیر، ایکی، اوچ؛ یک، دو، سه.'],['Evet / Hayır','بله / نه','Evet, teşekkürler.','اِوِت، تشکّورلر؛ بله، ممنون.'],['Lütfen','لطفاً','Bir su, lütfen.','بیر سو، لوتفِن؛ یک آب لطفاً.'],['Teşekkürler','ممنون','Çok teşekkürler.','چوک تشکّورلر؛ خیلی ممنون.'],['Günaydın','صبح بخیر','Günaydın! Nasılsın?','گونایدِن؛ صبح بخیر! حالت چطور است؟'],['Su','آب','Bir bardak su istiyorum.','بیر بارداق سو ایستی‌یوروم؛ یک لیوان آب می‌خواهم.'],['Güle güle','خداحافظ','Güle güle!','گوله گوله؛ خداحافظ!']],
  A1:[['Bugün','امروز','Bugün işe gidiyorum.','امروز به سر کار می‌روم.'],['İhtiyacım var','نیاز دارم','Yardıma ihtiyacım var.','به کمک نیاز دارم.'],['Ne kadar?','چقدر؟','Bu ne kadar?','این چنده؟']],
  A2:[['Geç kaldım','دیر کردم','Trafik yüzünden geç kaldım.','به خاطر ترافیک دیر کردم.'],['Karar vermek','تصمیم گرفتن','Henüz karar vermedim.','هنوز تصمیم نگرفته‌ام.'],['Müsait misiniz?','وقت دارید؟','Yarın müsait misiniz?','فردا وقت دارید؟']],
  B1:[['Rağmen','با وجودِ','Yağmura rağmen dışarı çıktık.','با وجود باران بیرون رفتیم.'],['Fark etmek','متوجه شدن','Aradaki farkı hemen fark ettim.','تفاوت را فوراً متوجه شدم.'],['Deneyim','تجربه','Bu benim için güzel bir deneyimdi.','این برای من تجربه خوبی بود.']],
@@ -492,7 +494,7 @@ function renderTurkish(){
  const level=turkishProfile.level||'A0',xp=Number(turkishProfile.xp||0),idx=Number(turkishProfile.lesson_index||0),lessons=turkishLessons[level]||turkishLessons.A0,lesson=lessons[idx%lessons.length];
  trEl('turkishLevel').textContent=level+' · '+languageLevelNames[level];trEl('turkishXp').textContent=fa(xp);trEl('turkishProgress').style.width=(xp%100)+'%';
  trEl('turkishLevelDescription').textContent=languageDescriptions[level];
- trEl('turkishLessonContent').innerHTML='<h3>درس '+fa(idx+1)+' · واژه و جمله ترکی</h3><div class="lang-word"><b>'+safeText(lesson[0])+'</b><p>'+safeText(lesson[1])+'</p><small>'+safeText(lesson[2])+'<br>'+safeText(lesson[3])+'</small></div><p class="lang-muted">واژه و جمله را با صدای بلند تکرار کن. با تکمیل درس، ۱۰ امتیاز مستقل ترکی می‌گیری.</p>';
+ trEl('turkishLessonContent').innerHTML=(level==='A0'?'<div class="lang-panel"><b>🌱 مسیر صفر مطلق ترکی استانبولی</b><p class="lang-muted">از الفبا و تلفظ شروع می‌کنیم؛ اول گوش بده، بعد تکرار کن و سپس تمرین کن. اشتباه کردن در این سطح امتیاز کم نمی‌کند.</p></div>':'')+'<h3>درس '+fa(idx+1)+' از '+fa(lessons.length)+' · واژه و جمله ترکی</h3><div class="lang-word"><b>'+safeText(lesson[0])+'</b><p>'+safeText(lesson[1])+'</p><small>'+safeText(lesson[2])+'<br>'+safeText(lesson[3])+'</small><div class="lang-actions"><button type="button" id="speakTurkishLesson">🔊 شنیدن تلفظ</button></div></div><p class="lang-muted">'+(level==='A0'?'اول تلفظ را گوش بده، سپس سه بار با صدای بلند تکرار کن. هر وقت آماده بودی تمرین را شروع کن.':'واژه و جمله را با صدای بلند تکرار کن.')+'</p>';document.getElementById('speakTurkishLesson').addEventListener('click',()=>speakLesson(lesson[0]+'. '+lesson[2],'tr-TR'));
 }
 function beginTurkishPlacement(){
  turkishPlacementState={step:0,tier:0,best:0,score:0,asked:[],current:null};
