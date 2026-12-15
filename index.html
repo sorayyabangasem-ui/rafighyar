@@ -241,17 +241,17 @@ function renderLeaderboard(entries){
  document.getElementById('leaderboard').innerHTML=entries.length?`<div class="podium">${podium}</div><div class="rank-caption">رتبه‌بندی دوستان</div>${rows}${myRank?`<div class="rank-caption">📍 جایگاه فعلی تو: رتبه ${fa(myRank)} از ${fa(entries.length)} نفر</div>`:''}`:'هنوز کسی در جدول ثبت نشده است.';
 }
 async function loadLeaderboard(){
- const {data,error}=await supabaseClient.from('players').select('user_id,username,score,avatar').order('score',{ascending:false}).limit(50);
+ const {data,error}=await withTimeout(supabaseClient.from('players').select('user_id,username,score,avatar').order('score',{ascending:false}).limit(50),'دریافت جدول رتبه‌بندی');
  if(error) throw error;
  renderLeaderboard(data||[]);
 }
 async function saveMyScore(){
  if(!user) return;
  const username=(nameInput.value.trim()||'رفیق').slice(0,20);
- const {data:stored,error:readError}=await supabaseClient.from('players').select('score').eq('user_id',user.id).maybeSingle();
+ const {data:stored,error:readError}=await withTimeout(supabaseClient.from('players').select('score').eq('user_id',user.id).maybeSingle(),'دریافت امتیاز');
  if(!readError && stored) serverBestScore=Math.max(serverBestScore,Number(stored.score)||0);
  const safeScore=Math.max(getScore(),serverBestScore);
- const {error}=await supabaseClient.rpc('save_my_score',{p_username:username,p_score:safeScore,p_avatar:avatar});
+ const {error}=await withTimeout(supabaseClient.rpc('save_my_score',{p_username:username,p_score:safeScore,p_avatar:avatar}),'ذخیره امتیاز');
  if(error) throw error;
  serverBestScore=Math.max(serverBestScore,safeScore);
  document.getElementById('syncStatus').textContent='امتیاز تو با موفقیت همگام شد. ✓';
@@ -267,12 +267,12 @@ async function refreshFriends(){
  const codeEl=document.getElementById('myFriendCode');
  let inviteCode='';
  try{
-  const codeResult=await supabaseClient.rpc('get_my_friend_code');
+  const codeResult=await withTimeout(supabaseClient.rpc('get_my_friend_code'),'دریافت کد دعوت');
   if(!codeResult.error) inviteCode=String(codeResult.data||'').trim();
  }catch(e){}
  if(!inviteCode){
   try{
-   const ownProfile=await supabaseClient.from('players').select('friend_code').eq('user_id',user.id).maybeSingle();
+   const ownProfile=await withTimeout(supabaseClient.from('players').select('friend_code').eq('user_id',user.id).maybeSingle(),'دریافت پروفایل');
    if(!ownProfile.error) inviteCode=String(ownProfile.data?.friend_code||'').trim();
   }catch(e){}
  }
@@ -280,7 +280,7 @@ async function refreshFriends(){
  let friendRows=[];
  let friendsError='';
  try{
-  const friendsResult=await supabaseClient.rpc('get_my_friends');
+  const friendsResult=await withTimeout(supabaseClient.rpc('get_my_friends'),'دریافت فهرست دوستان');
   if(friendsResult.error) friendsError=friendsResult.error.message;
   else friendRows=friendsResult.data||[];
  }catch(e){friendsError=e.message||'خطا در دریافت دوستان';}
@@ -289,7 +289,7 @@ async function refreshFriends(){
  document.getElementById('friendsBoard').innerHTML=people.map((p,i)=>`<div class="friend-entry"><span><b>${fa(i+1)}.</b> ${safeText(p.avatar||'😎')} ${safeText(p.username)}${p.user_id===user.id?' <span class="you-tag">حساب من</span>':''}</span><strong>${fa(p.score)} ⭐</strong></div>`).join('');
  document.getElementById('friendStatus').textContent=friendsError?'جدول حساب تو نمایش داده شد؛ دریافت دوستان با خطا روبه‌رو شد.':`${fa(friendRows.length)} دوست در فهرست تو`;
  try{
-  const referralResult=await supabaseClient.rpc('get_my_referral_summary');
+  const referralResult=await withTimeout(supabaseClient.rpc('get_my_referral_summary'),'دریافت آمار دعوت');
   if(!referralResult.error){
    const row=Array.isArray(referralResult.data)?referralResult.data[0]:referralResult.data;
    document.getElementById('referralCount').textContent=fa(Number(row?.total_referrals||0));
@@ -326,15 +326,18 @@ function update(){
  document.querySelectorAll('[data-avatar]').forEach(btn=>btn.classList.toggle('selected',btn.dataset.avatar===avatar));
  localStorage.setItem('ryTasks',JSON.stringify(boxes.map(b=>b.checked)));localStorage.setItem('ryTasksDate',missionDayKey());renderDailyMissions();queueSave();
 }
+async function withTimeout(task,label,ms=12000){
+ return await Promise.race([Promise.resolve(task),new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' بیش از ۱۲ ثانیه طول کشید؛ اتصال اینترنت یا پاسخ سرور را بررسی کن.')),ms))]);
+}
 async function start(){
  try{
   // اول نشست قبلی را بازیابی کن؛ فقط در نبود نشست، حساب ناشناس بساز.
-  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+  const {data:sessionData,error:sessionError}=await withTimeout(supabaseClient.auth.getSession(),'بازیابی نشست حساب');
   if(sessionError) throw sessionError;
   if(sessionData.session && sessionData.session.user){
    user=sessionData.session.user;
   }else{
-   const {data,error}=await supabaseClient.auth.signInAnonymously();
+   const {data,error}=await withTimeout(supabaseClient.auth.signInAnonymously(),'ورود به حساب');
    if(error) throw error;
    user=data.user;
   }
@@ -349,7 +352,7 @@ async function start(){
    }
   }
   document.getElementById('syncStatus').textContent='اتصال برقرار شد؛ در حال بازیابی امتیاز قبلی...';
-  const {data:stored,error:readError}=await supabaseClient.from('players').select('score').eq('user_id',user.id).maybeSingle();
+  const {data:stored,error:readError}=await withTimeout(supabaseClient.from('players').select('score').eq('user_id',user.id).maybeSingle(),'خواندن امتیاز قبلی');
   if(!readError && stored) serverBestScore=Math.max(0,Number(stored.score)||0);
   // همگام‌سازی امتیاز و بارگذاری بخش‌های اجتماعی مستقل باشند؛ خطای یک سرویس نباید بخش دیگر را در انتظار نگه دارد.
   try{
