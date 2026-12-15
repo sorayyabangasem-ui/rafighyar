@@ -425,7 +425,11 @@ function startLessonQuiz(language){
  // پروفایل هنگام بازشدن آکادمی از پایگاه داده بارگذاری شده است؛
  // برای نمایش آزمون، درخواست شبکهٔ دوم لازم نیست و نباید رابط را معطل کند.
  const profile=isTr?turkishProfile:languageProfile;
- if(getChapterTest(language)){statusEl.textContent='ابتدا آزمون پایان فصل را با موفقیت بگذران تا درس بعدی باز شود.';renderChapterTestGate(language);return;}
+ if(getChapterTest(language)){
+  statusEl.textContent='آزمون پایان فصل آماده شد؛ سؤال اول را پاسخ بده.';
+  startChapterTest(language);
+  return;
+ }
  if(!profile||profile.assessment_completed!==true){
   statusEl.textContent='نتیجه تعیین سطح هنوز در این صفحه بارگذاری نشده است. صفحه را تازه‌سازی کن و دوباره امتحان کن.';
   return;
@@ -433,7 +437,11 @@ function startLessonQuiz(language){
  const level=profile.level||'A0',idx=Number(profile.lesson_index||0);
  const levels=isTr?turkishLessons:languageLessons,lessons=levels[level]||levels.A0;
  const lesson=lessons[idx%lessons.length];
- if(level==='A0'){startBeginnerPractice(language,lesson,lessons,idx);return;}
+ if(level==='A0'){
+  try{startBeginnerPractice(language,lesson,lessons,idx);statusEl.textContent='تمرین سه‌مرحله‌ای آماده شد؛ از سؤال اول شروع کن.';const panel=document.getElementById((isTr?'tr':'en')+'LessonQuiz');panel?.scrollIntoView({behavior:'smooth',block:'center'});}
+  catch(e){console.error('Beginner practice error:',e);statusEl.textContent='تمرین باز نشد: '+(e?.message||String(e));}
+  return;
+ }
  const prefix=isTr?'tr':'en',quizId=prefix+'LessonQuiz';
  const target=isTr?trEl('turkishLessonContent'):langEl('languageLessonContent');
  if(!target){statusEl.textContent='بخش نمایش آزمون پیدا نشد؛ صفحه را تازه‌سازی کن.';return;}
@@ -483,7 +491,8 @@ function startLessonQuiz(language){
   });
  }
  draw();
- statusEl.textContent='آزمون آماده شد؛ سؤال اول را پاسخ بده.';
+ statusEl.textContent='آزمون آماده است؛ سؤال اول را پاسخ بده.';
+ try{document.getElementById(quizId)?.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
 }
 function chapterTestKey(language){return 'rafighyar-chapter-test-'+(user?.id||'guest')+'-'+language;}
 function getChapterTest(language){try{return JSON.parse(localStorage.getItem(chapterTestKey(language))||'null');}catch(e){return null;}}
@@ -538,6 +547,7 @@ function startChapterTest(language){
   });
  }
  draw();
+ try{target.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
 }
 async function completeLanguageLesson(){
  if(!languageProfile?.assessment_completed||lessonProof.en!==Number(languageProfile.lesson_index||0))return;
