@@ -475,11 +475,12 @@ function startChapterTest(language){
  const isTr=language==='tr',profile=isTr?turkishProfile:languageProfile,pending=getChapterTest(language);
  if(!pending||!profile)return;
  const levels=isTr?turkishLessons:languageLessons,lessons=levels[pending.level]||levels.A0,size=chapterSize(pending.level);
- const chapter=Array.from({length:size},(_,i)=>lessons[(pending.start-size+i)%lessons.length]);
+ const chapter=Array.from({length:size},(_,i)=>lessons[(pending.start+i)%lessons.length]);
  const candidates=[];
- chapter.forEach((lesson,i)=>{candidates.push({key:i+'w',prompt:'معنی این واژه چیست؟',question:lesson[0],correct:lesson[1],field:1});candidates.push({key:i+'s',prompt:'معنی این جمله چیست؟',question:lesson[2],correct:lesson[3],field:3});});
- for(let i=candidates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
- const questions=candidates.slice(0,5);let current=0,score=0,locked=false;
+ chapter.forEach((lesson,i)=>{candidates.push({key:i+'w',prompt:'معنی این واژه چیست؟',question:lesson[0],correct:lesson[1],field:1});candidates.push({key:i+'wr',prompt:'معادل این معنی در زبان مقصد چیست؟',question:lesson[1],correct:lesson[0],field:0});candidates.push({key:i+'s',prompt:'معنی این جمله چیست؟',question:lesson[2],correct:lesson[3],field:3});candidates.push({key:i+'sr',prompt:'این جمله به زبان مقصد چگونه گفته می‌شود؟',question:lesson[3],correct:lesson[2],field:2});});
+ let unseen=candidates.filter(q=>!(pending.seen||[]).includes(q.key));if(unseen.length<5){pending.seen=[];setChapterTest(language,pending);unseen=candidates;}
+ for(let i=unseen.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[unseen[i],unseen[j]]=[unseen[j],unseen[i]];}
+ const questions=unseen.slice(0,5);let current=0,score=0,locked=false;
  const target=isTr?trEl('turkishLessonContent'):langEl('languageLessonContent'),prefix=isTr?'tr':'en';
  function draw(){
   if(current>=questions.length){finish();return;}
@@ -497,6 +498,7 @@ function startChapterTest(language){
  }
  async function finish(){
   const passed=score>=4;
+  if(!passed){pending.seen=[...new Set([...(pending.seen||[]),...questions.map(q=>q.key)])];setChapterTest(language,pending);}
   target.innerHTML='<div class="lang-panel"><b>📊 نتیجه آزمون فصل</b><h2>'+fa(score)+' از ۵ پاسخ درست</h2><h3>'+(passed?'🏆 فصل را با موفقیت یاد گرفتی!':'🌱 هنوز به کمی تمرین بیشتر نیاز داری.')+'</h3><p>'+(passed?'۲۰ امتیاز پاداش تسلط دریافت می‌کنی و مسیر ادامه پیدا می‌کند.':'برای یادگیری بهتر، درس‌های این فصل را مرور کن و دوباره آزمون بده. هیچ امتیازی کم نمی‌شود.')+'</p><button type="button" class="lang-option" id="'+prefix+'ChapterFinish">'+(passed?'ثبت نتیجه و ادامه':'مرور و آزمون دوباره')+'</button></div>';
   target.querySelector('#'+prefix+'ChapterFinish').addEventListener('click',async()=>{
    if(!passed){startChapterTest(language);return;}
