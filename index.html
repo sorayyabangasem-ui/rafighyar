@@ -121,15 +121,15 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}@media(m
   <div class="lang-progress"><div id="turkishProgress"></div></div>
   <p id="turkishLevelDescription" class="lang-muted"></p>
   <div id="turkishLessonContent"></div>
+  <div id="turkishConversation" class="lang-panel">
+   <h3 id="trConversationTitle">🗣️ کارگاه مکالمه ترکی</h3>
+   <p id="trConversationIntro" class="lang-muted">در موقعیت‌های واقعی ترکی جواب بده؛ بعد پاسخ نمونه و نکته‌های طبیعی‌تر صحبت‌کردن را ببین.</p>
+   <div id="trConversationBody"></div>
+  </div>
   <div class="lang-actions"><button type="button" id="completeTurkishLesson">درس را یاد گرفتم +۱۰ امتیاز</button><button type="button" id="turkishRetest" style="background:#2879d0">تعیین سطح مجدد</button></div>
  </div>
  <div id="turkishStatus">برای ورود به آموزش ترکی، تعیین سطح اولیه را انجام بده.</div>
 
- <div id="turkishConversation" class="lang-panel">
-  <h3>🗣️ کارگاه مکالمهٔ پیشرفته C1</h3>
-  <p class="lang-muted">در موقعیت‌های واقعی ترکی جواب بده؛ بعد پاسخ نمونه و نکته‌های طبیعی‌تر صحبت‌کردن را ببین.</p>
-  <div id="trConversationBody"></div>
- </div>
 
 </section>
 
@@ -656,6 +656,8 @@ function renderTurkish(){
  if(!turkishProfile.assessment_completed){showTurkishGate('برای اینکه آموزش متناسب با دانش ترکی تو باشد، ابتدا آزمون کوتاه تعیین سطح را انجام بده.');return;}
  trEl('turkishGate').hidden=true;trEl('turkishLessons').hidden=false;
  const level=turkishProfile.level||'A0',xp=Number(turkishProfile.xp||0),idx=Number(turkishProfile.lesson_index||0),lessons=turkishLessons[level]||turkishLessons.A0,lesson=lessons[idx%lessons.length];
+ trEl('trConversationTitle').textContent=['A0','A1','A2'].includes(level)?'🗣️ کارگاه مکالمه مقدماتی ترکی':'🗣️ کارگاه مکالمه پیشرفته ترکی';
+ trEl('trConversationIntro').textContent=['A0','A1','A2'].includes(level)?'با جمله‌های کوتاه و موقعیت‌های روزمره شروع کن؛ پاسخ نمونه و معنی عبارت‌ها را هم ببین.':'در موقعیت‌های واقعی و پیچیده ترکی جواب بده؛ پاسخ نمونه و نکته‌های طبیعی‌تر صحبت‌کردن را ببین.';
  trEl('turkishLevel').textContent=level+' · '+languageLevelNames[level];trEl('turkishXp').textContent=fa(xp);trEl('turkishProgress').style.width=(xp%100)+'%';
  trEl('turkishLevelDescription').textContent=languageDescriptions[level];
  trEl('turkishLessonContent').innerHTML=(level==='A0'?'<div class="lang-panel"><b>🌱 مسیر صفر مطلق ترکی استانبولی</b><p class="lang-muted">از الفبا و تلفظ شروع می‌کنیم؛ اول گوش بده، بعد تکرار کن و سپس تمرین کن. اشتباه کردن در این سطح امتیاز کم نمی‌کند.</p></div>':'')+'<h3>درس '+fa(idx+1)+' از '+fa(lessons.length)+' · واژه و جمله ترکی</h3><div class="lang-word"><b>'+safeText(lesson[0])+'</b><p>'+safeText(lesson[1])+'</p><small>'+safeText(lesson[2])+'<br>'+safeText(lesson[3])+'</small><div class="lang-actions"><button type="button" id="speakTurkishLesson">🔊 شنیدن تلفظ</button></div></div><p class="lang-muted">'+(level==='A0'?'اول تلفظ را گوش بده، سپس سه بار با صدای بلند تکرار کن. هر وقت آماده بودی تمرین را شروع کن.':'واژه و جمله را با صدای بلند تکرار کن.')+'</p>';document.getElementById('speakTurkishLesson').addEventListener('click',()=>speakLesson(lesson[0]+'. '+lesson[2],'tr-TR'));
@@ -745,7 +747,7 @@ function scoreTrResponse(answer,d){
  const metrics=[
   {name:'بسط و تکمیل پاسخ',score:Math.min(20,Math.round(words.length/(isBeginner?8:45)*20)),detail:words.length>=(isBeginner?6:45)?'پاسخ به اندازه کافی بسط داده شده.':'برای توضیح دلیل و مثال، پاسخ را کمی گسترش بده.'},
   {name:'انسجام و پیوند جمله‌ها',score:Math.min(20,usedConnectors.length*7+(isBeginner?8:0)),detail:usedConnectors.length?'از پیونددهنده‌هایی مثل '+usedConnectors.slice(0,2).join('، ')+' استفاده کرده‌ای.':(isBeginner?'از پیوند ساده ve کمک بگیر.':'از واژه‌هایی مثل ancak، dolayısıyla یا bununla birlikte کمک بگیر.')},
-  {name:'واژگان موضوعی پیشرفته',score:Math.min(20,usedHints.length*6),detail:usedHints.length+' عبارت از '+d.hints.length+' عبارت پیشنهادی را به کار بردی.'},
+  {name:isBeginner?'واژگان پایه و کاربردی':'واژگان موضوعی پیشرفته',score:Math.min(20,usedHints.length*6),detail:usedHints.length+' عبارت از '+d.hints.length+' عبارت پیشنهادی را به کار بردی.'},
   {name:'ساختار و تنوع جمله',score:Math.min(20,Math.max(0,sentenceCount-1)*7+(words.length>=(isBeginner?5:35)?6:0)),detail:sentenceCount>=2?'چند جمله مستقل ساخته‌ای؛ تنوع ساختارها را بیشتر کن.':'دست‌کم دو جمله کامل با ساختار متفاوت بنویس.'},
   {name:'نشانه‌گذاری و خوانایی',score:Math.min(20,sentenceCount*7+(/[,:;]/.test(answer)?6:0)),detail:sentenceCount?'نشانه‌گذاری پایه در پاسخ دیده می‌شود.':'با نقطه‌گذاری، مرز جمله‌ها را روشن کن.'}
  ];
