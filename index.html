@@ -254,9 +254,13 @@ async function saveMyScore(){
  const {error}=await supabaseClient.rpc('save_my_score',{p_username:username,p_score:safeScore,p_avatar:avatar});
  if(error) throw error;
  serverBestScore=Math.max(serverBestScore,safeScore);
- await loadLeaderboard();
- await refreshFriends();
  document.getElementById('syncStatus').textContent='امتیاز تو با موفقیت همگام شد. ✓';
+ try{await loadLeaderboard();}catch(e){document.getElementById('leaderboard').textContent='جدول آنلاین فعلاً بارگذاری نشد؛ اتصال را بررسی کن.';}
+ try{await refreshFriends();}catch(e){
+  document.getElementById('myFriendCode').textContent='فعلاً در دسترس نیست';
+  document.getElementById('friendStatus').textContent='بارگذاری دوستان ناموفق بود؛ اتصال را بررسی کن.';
+  document.getElementById('friendsBoard').textContent='فهرست دوستان فعلاً در دسترس نیست.';
+ }
 }
 async function refreshFriends(){
  if(!user) return;
@@ -272,7 +276,7 @@ async function refreshFriends(){
    if(!ownProfile.error) inviteCode=String(ownProfile.data?.friend_code||'').trim();
   }catch(e){}
  }
- codeEl.textContent=inviteCode||'در حال ساخت...';
+ codeEl.textContent=inviteCode||'کد هنوز ساخته نشده';
  let friendRows=[];
  let friendsError='';
  try{
@@ -347,7 +351,7 @@ async function start(){
   document.getElementById('syncStatus').textContent='اتصال برقرار شد؛ در حال بازیابی امتیاز قبلی...';
   const {data:stored,error:readError}=await supabaseClient.from('players').select('score').eq('user_id',user.id).maybeSingle();
   if(!readError && stored) serverBestScore=Math.max(0,Number(stored.score)||0);
-  await loadLeaderboard();
+  // پروفایل ابتدا ذخیره شود؛ خطای جدول رتبه‌بندی نباید ساخت کد دعوت را متوقف کند.
   await saveMyScore();
  }catch(e){
   document.getElementById('syncStatus').textContent='اتصال کامل نشد: '+e.message+' — تنظیمات Supabase را بررسی کنید.';
