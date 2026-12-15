@@ -418,9 +418,21 @@ function startBeginnerPractice(language,lesson,lessons,idx,isReview=false){
  }
  draw();
 }
-function startLessonQuiz(language){
- const isTr=language==='tr',profile=isTr?turkishProfile:languageProfile;
- if(!profile?.assessment_completed)return;
+async function startLessonQuiz(language){
+ const isTr=language==='tr',profileKey=isTr?'turkish':'english';
+ const statusEl=isTr?trEl('turkishStatus'):langEl('languageStatus');
+ // پیش از شروع آزمون، وضعیت تعیین سطح را مستقیماً از پایگاه داده تازه‌خوانی کن؛
+ // این کار جلوی استفاده از وضعیت قدیمی حافظه صفحه را می‌گیرد.
+ if(!user){statusEl.textContent='هنوز حساب کاربری بارگذاری نشده؛ صفحه را یک‌بار تازه‌سازی کن.';return;}
+ const {data:latest,error:profileError}=await supabaseClient.from('language_profiles').select('*').eq('user_id',user.id).eq('language',language).maybeSingle();
+ if(profileError){statusEl.textContent='وضعیت تعیین سطح خوانده نشد: '+profileError.message;return;}
+ if(isTr)turkishProfile=latest;else languageProfile=latest;
+ const profile=latest;
+ if(!profile||profile.assessment_completed!==true){
+  statusEl.textContent='نتیجه تعیین سطح برای همین حساب پیدا نشد. لطفاً وضعیت حساب را بررسی کن؛ آزمون درس شروع نشد.';
+  if(isTr)showTurkishGate('نتیجه تعیین سطح برای این حساب ثبت نشده است.');else showLanguageGate('نتیجه تعیین سطح برای این حساب ثبت نشده است.');
+  return;
+ }
  const level=profile.level||'A0',idx=Number(profile.lesson_index||0);
  const levels=isTr?turkishLessons:languageLessons,lessons=levels[level]||levels.A0;
  const lesson=lessons[idx%lessons.length];
