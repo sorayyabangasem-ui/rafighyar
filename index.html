@@ -57,6 +57,10 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}@media(m
 #languageStatus{font-size:12px;color:var(--muted);line-height:1.9;margin-top:8px}
 
 
+/* تمرین گفتاری انگلیسی */
+#englishConversation .conversation-prompt{background:#f4f7ff;border:1px solid #e3e8fa;border-radius:14px;padding:14px;line-height:2;margin:12px 0}
+#englishConversation textarea{width:100%;min-height:125px;padding:12px;border:1px solid #dfe2f2;border-radius:12px;font:inherit;line-height:1.7;direction:ltr;text-align:left}
+#englishConversation textarea:focus{outline:2px solid var(--purple);border-color:var(--purple)}
 /* تمرین مکالمه پیشرفته ترکی */
 #turkishConversation .conversation-prompt{background:#f4f7ff;border:1px solid #e3e8fa;border-radius:14px;padding:14px;line-height:2;margin:12px 0}
 #turkishConversation textarea{width:100%;min-height:105px;resize:vertical;border:1px solid #dfe2f2;border-radius:12px;padding:12px;font:inherit;line-height:1.9}
@@ -96,6 +100,11 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}@media(m
   <div class="lang-progress"><div id="languageProgress"></div></div>
   <p id="languageLevelDescription" class="lang-muted"></p>
   <div id="languageLessonContent"></div>
+  <div id="englishConversation" class="lang-panel">
+   <h3>🗣️ کارگاه مکالمه و شنیدار انگلیسی</h3>
+   <p class="lang-muted">به انگلیسی صحبت کن، گفتارت را به متن تبدیل کن و پاسخ نمونه را با صدا بشنو.</p>
+   <div id="enConversationBody"></div>
+  </div>
   <div class="lang-actions"><button type="button" id="completeLanguageLesson">درس را یاد گرفتم +۱۰ امتیاز</button><button type="button" id="languageRetest" style="background:#2879d0">تعیین سطح مجدد</button></div>
  </div>
  <div id="languageStatus">برای ورود به آموزش، تعیین سطح اولیه اجباری است.</div>
@@ -346,6 +355,56 @@ async function resetLanguageAssessment(){
  if(error){langEl('languageStatus').textContent='خطا: '+error.message;return;}
  languageProfile=data;showLanguageGate('برای تعیین سطح مجدد آماده‌ای؟ پس از آزمون، مسیر آموزشی با سطح جدید تنظیم می‌شود.');
 }
+
+// ===== کارگاه گفتاری و شنیداری انگلیسی =====
+const enDialogues=[
+ {title:'معرفی حرفه‌ای',scene:'You are meeting a new colleague. Introduce yourself and describe your work experience.',prompt:'Introduce yourself in 4–6 sentences. Mention your experience, strengths and current goals.',hints:['experience','responsible for','improve','goal'],model:'It is a pleasure to meet you. I have several years of experience in my field, and I enjoy solving practical problems. I am responsible for planning my work, coordinating tasks and finding ways to improve results. One of my main goals is to keep developing my professional and communication skills.',note:'از I am responsible for برای توضیح مسئولیت‌ها و از One of my main goals برای بیان هدف استفاده کن.'},
+ {title:'مکالمه روزمره؛ برنامه‌ریزی',scene:'A friend asks you to meet this weekend, but you are busy. Suggest another time politely.',prompt:'Reply naturally. Explain that you are busy and suggest a different day or time.',hints:['I would love to','unfortunately','how about','that works'],model:'I would love to meet up. Unfortunately, I already have plans for Saturday. How about Sunday afternoon instead? If that works for you, we could grab a coffee and catch up.',note:'I would love to لحن دوستانه و مؤدبانه دارد؛ How about برای پیشنهاد زمان جایگزین کاربردی است.'},
+ {title:'بیان نظر و استدلال',scene:'Your team is discussing whether online learning is effective. Share a balanced opinion.',prompt:'Give your opinion, mention one advantage and one challenge, then reach a conclusion.',hints:['in my opinion','on the other hand','for instance','it depends on'],model:'In my opinion, online learning can be highly effective because it gives people more flexibility. On the other hand, it requires self-discipline and reliable access to technology. For instance, learners who follow a clear schedule often make steady progress. Ultimately, its success depends on the learner and the quality of the course.',note:'برای پاسخ متعادل از On the other hand استفاده کن و با Ultimately نتیجه‌گیری کن.'}
+];
+let enDialogueIndex=0;
+function renderEnDialogue(){
+ const d=enDialogues[enDialogueIndex];
+ langEl('enConversationBody').innerHTML='<div class="level-line"><b>'+safeText(d.title)+'</b><small>Practice '+fa(enDialogueIndex+1)+' of '+fa(enDialogues.length)+'</small></div><div class="conversation-prompt"><b>Situation:</b><br>'+safeText(d.scene)+'<p><b>Your turn:</b><br>'+safeText(d.prompt)+'</p><small>Useful phrases: '+d.hints.map(safeText).join(' · ')+'</small></div><textarea id="enDialogueAnswer" dir="ltr" lang="en" placeholder="Type your answer or use the microphone..."></textarea><div class="lang-actions"><button type="button" id="enStartVoice">🎙️ Speak English</button><button type="button" id="enCheckDialogue">Check my answer</button></div><p id="enVoiceStatus" class="lang-muted">Tap the microphone and speak in English. Speech recognition depends on browser support.</p><div id="enDialogueFeedback"></div>';
+ langEl('enStartVoice').addEventListener('click',()=>{
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Recognition){langEl('enVoiceStatus').textContent='Speech recognition is not supported in this browser. You can type your answer or try Chrome.';return;}
+  const recognition=new Recognition();recognition.lang='en-US';recognition.interimResults=false;recognition.maxAlternatives=1;
+  langEl('enVoiceStatus').textContent='🎙️ Listening… speak in English.';langEl('enStartVoice').disabled=true;
+  recognition.onresult=event=>{const spoken=event.results?.[0]?.[0]?.transcript||'';const box=langEl('enDialogueAnswer');box.value=(box.value?box.value+' ':'')+spoken;langEl('enVoiceStatus').textContent='Speech converted to text. You can edit it before checking.';};
+  recognition.onerror=event=>{langEl('enVoiceStatus').textContent='Speech recognition failed ('+event.error+'). Check microphone permission and connection.';};
+  recognition.onend=()=>{langEl('enStartVoice').disabled=false;};
+  try{recognition.start();}catch(e){langEl('enVoiceStatus').textContent='Could not start the microphone. Please try again.';langEl('enStartVoice').disabled=false;}
+ });
+ langEl('enCheckDialogue').addEventListener('click',()=>{
+  const answer=langEl('enDialogueAnswer').value.trim();
+  if(answer.length<20){langEl('enDialogueFeedback').innerHTML='<p class="lang-muted">Please write or say at least one or two complete sentences.</p>';return;}
+  const lower=answer.toLowerCase(),words=answer.split(/\\s+/).filter(Boolean),used=d.hints.filter(h=>lower.includes(h.toLowerCase()));
+  const connectors=['however','therefore','for example','on the other hand','although','because','ultimately','moreover','in addition'];
+  const links=connectors.filter(x=>lower.includes(x));
+  const sentences=(answer.match(/[.!?]/g)||[]).length;
+  const metrics=[
+   {name:'Answer development',score:Math.min(20,Math.round(words.length/40*20)),tip:words.length>=40?'Your answer is well developed.':'Add a reason or an example to develop your answer.'},
+   {name:'Fluency and linking',score:Math.min(20,links.length*7),tip:links.length?'Good use of linking expressions.':'Try connectors such as however, because or therefore.'},
+   {name:'Useful vocabulary',score:Math.min(20,used.length*6),tip:used.length+' suggested expressions used.'},
+   {name:'Sentence variety',score:Math.min(20,Math.max(0,sentences-1)*7+(words.length>=30?6:0)),tip:sentences>=2?'You used more than one sentence.':'Try combining short and longer sentences.'},
+   {name:'Clarity and punctuation',score:Math.min(20,sentences*7+(/[,:;]/.test(answer)?6:0)),tip:sentences?'Basic punctuation is present.':'Use punctuation to make your ideas easier to follow.'}
+  ];
+  const total=metrics.reduce((n,m)=>n+m.score,0),progress=(()=>{try{return JSON.parse(localStorage.getItem('rafighyar-en-speaking-'+(user?.id||'guest'))||'{}')}catch(e){return {}}})();
+  const prev=progress[String(enDialogueIndex)]||{attempts:0,best:0};progress[String(enDialogueIndex)]={attempts:prev.attempts+1,best:Math.max(prev.best,total),last:total};
+  try{localStorage.setItem('rafighyar-en-speaking-'+(user?.id||'guest'),JSON.stringify(progress))}catch(e){}
+  const metricHtml=metrics.map(m=>'<div class="tr-metric"><div><b>'+safeText(m.name)+'</b><strong>'+m.score+'/20</strong></div><div class="lang-progress"><div style="width:'+m.score*5+'%"></div></div><small>'+safeText(m.tip)+'</small></div>').join('');
+  langEl('enDialogueFeedback').innerHTML='<div class="conversation-feedback"><b>Practice score</b><h3>'+total+'/100</h3><p>'+words.length+' words · '+used.length+' useful phrases · '+(prev.attempts+1)+' attempts on this topic</p>'+metricHtml+'<small>This is a practice estimate based on text features, not a full grammar or pronunciation assessment.</small></div><div class="conversation-model"><b>Example answer</b><p dir="ltr" lang="en">'+safeText(d.model)+'</p><button type="button" id="enSpeakModel">🔊 Listen to the English example</button><b>Language tip</b><p>'+safeText(d.note)+'</p></div><div class="lang-actions"><button type="button" id="enNextDialogue">'+(enDialogueIndex===enDialogues.length-1?'Review again':'Next practice')+'</button></div>';
+  langEl('enSpeakModel').addEventListener('click',()=>{
+   if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){langEl('enVoiceStatus').textContent='Speech playback is not supported in this browser.';return;}
+   window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(d.model);utterance.lang='en-US';utterance.rate=.9;
+   const voices=window.speechSynthesis.getVoices(),voice=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith('en'));if(voice)utterance.voice=voice;
+   window.speechSynthesis.speak(utterance);langEl('enVoiceStatus').textContent='Playing the English example…';
+  });
+  langEl('enNextDialogue').addEventListener('click',()=>{enDialogueIndex=(enDialogueIndex+1)%enDialogues.length;renderEnDialogue();});
+ });
+}
+renderEnDialogue();
 
 // ===== آکادمی مستقل زبان ترکی استانبولی =====
 const turkishLessons={
