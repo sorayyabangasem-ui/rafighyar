@@ -311,6 +311,7 @@ function renderLanguage(){
  langEl('languageLevel').textContent=level+' · '+languageLevelNames[level];langEl('languageXp').textContent=fa(xp);langEl('languageProgress').style.width=(xp%100)+'%';
  langEl('languageLevelDescription').textContent=languageDescriptions[level];
  langEl('languageLessonContent').innerHTML=`${level==='A0'?'<div class="lang-panel"><b>🌱 مسیر صفر مطلق انگلیسی</b><p class="lang-muted">آرام و قدم‌به‌قدم: اول گوش بده، بعد تکرار کن، معنی را یاد بگیر و در پایان تمرین کن. اشتباه کردن در این سطح امتیاز کم نمی‌کند.</p></div>':''}<h3>درس ${fa(idx+1)} از ${fa(lessons.length)} · واژه و جمله</h3><div class="lang-word"><b>${safeText(lesson[0])}</b><p>${safeText(lesson[1])}</p><small>${safeText(lesson[2])}<br>${safeText(lesson[3])}</small><div class="lang-actions"><button type="button" id="speakEnglishLesson">🔊 شنیدن تلفظ</button></div></div><p class="lang-muted">${level==='A0'?'اول تلفظ را گوش بده، سپس سه بار با صدای بلند تکرار کن. هر وقت آماده بودی تمرین را شروع کن.':'واژه را با صدای بلند بخوان و جمله را دو بار تکرار کن.'}</p>`;document.getElementById('speakEnglishLesson').addEventListener('click',()=>speakLesson(lesson[0]+'. '+lesson[2],'en-US'));
+ if(level==='A0')appendBeginnerReviewButton('en');
 }
 function beginPlacement(){
  placementState={step:0,tier:0,best:0,score:0,asked:[],current:null};
@@ -344,11 +345,25 @@ async function finishPlacement(){
 }
 const lessonProof={en:null,tr:null};
 function speakLesson(text,lang){if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){alert('پخش صدا در این مرورگر پشتیبانی نمی‌شود.');return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=0.78;window.speechSynthesis.speak(u);}
-function startBeginnerPractice(language,lesson,lessons,idx){
+function beginnerReviewKey(language){return 'rafighyar-review-'+(user?.id||'guest')+'-'+language;}
+function getBeginnerReview(language){try{return JSON.parse(localStorage.getItem(beginnerReviewKey(language))||'[]').filter(Number.isInteger);}catch(e){return [];}}
+function saveBeginnerReview(language,items){try{localStorage.setItem(beginnerReviewKey(language),JSON.stringify([...new Set(items)].slice(0,30)));}catch(e){}}
+function appendBeginnerReviewButton(language){
+ const target=language==='tr'?trEl('turkishLessonContent'):langEl('languageLessonContent');
+ const queue=getBeginnerReview(language);if(!target||!queue.length)return;
+ const box=document.createElement('div');box.className='lang-panel';box.innerHTML='<b>🧠 مرور هوشمند</b><p>تعداد '+fa(queue.length)+' درس که نیاز به مرور دوباره دارند.</p><button type="button" class="lang-option" id="'+(language==='tr'?'tr':'en')+'ReviewMistakes">مرور اشتباهات من</button>';
+ target.appendChild(box);box.querySelector('button').addEventListener('click',()=>startBeginnerReview(language));
+}
+function startBeginnerReview(language){
+ const queue=getBeginnerReview(language);if(!queue.length)return;
+ const lessons=(language==='tr'?turkishLessons:languageLessons).A0,index=queue[0]%lessons.length;
+ startBeginnerPractice(language,lessons[index],lessons,index,true);
+}
+function startBeginnerPractice(language,lesson,lessons,idx,isReview=false){
  const isTr=language==='tr',prefix=isTr?'tr':'en',target=isTr?trEl('turkishLessonContent'):langEl('languageLessonContent');
  const quizId=prefix+'LessonQuiz';document.getElementById(quizId)?.remove();
  const steps=[
-  {title:'تمرین ۱ از ۳ · معنی واژه',prompt:'معنی این واژه چیست؟',spoken:lesson[0],correct:lesson[1],pool:lessons.map(x=>x[1])},
+  {title:'تمرین ۱ از ۳ · تصویر و معنی',prompt:'به نشانه تصویری نگاه کن و معنی واژه را انتخاب کن.',visual:['🔤','👋','🙋','🔢','👍👎','🙏','🌟','🌅','💧','👋'][idx%10],spoken:lesson[0],correct:lesson[1],pool:lessons.map(x=>x[1])},
   {title:'تمرین ۲ از ۳ · گوش کن و انتخاب کن',prompt:'اول روی دکمه شنیدن بزن؛ بعد معنی واژه‌ای را که شنیدی انتخاب کن.',spoken:lesson[0],correct:lesson[1],pool:lessons.map(x=>x[1]),listen:true},
   {title:'تمرین ۳ از ۳ · معنی جمله',prompt:'این جمله چه معنی می‌دهد؟',spoken:lesson[2],correct:lesson[3],pool:lessons.map(x=>x[3])}
  ];
@@ -358,21 +373,22 @@ function startBeginnerPractice(language,lesson,lessons,idx){
   target.querySelector('.lang-word p')?.setAttribute('hidden','');
   let panel=document.getElementById(quizId);
   if(!panel){target.insertAdjacentHTML('beforeend','<div class="lang-panel" id="'+quizId+'"></div>');panel=document.getElementById(quizId);}
-  panel.innerHTML='<b>🌱 تمرین بدون استرس · '+q.title+'</b><p>'+q.prompt+'</p>'+(q.listen?'<button type="button" id="'+prefix+'BeginnerListen">🔊 شنیدن واژه</button>':'')+'<div class="lang-options">'+choices.map((v,i)=>'<button type="button" class="lang-option" data-beginner-choice="'+i+'">'+safeText(v)+'</button>').join('')+'</div><p class="lang-muted" id="'+prefix+'BeginnerFeedback">برای هر تمرین فقط یک انتخاب داری؛ اگر اشتباه شد، پاسخ را یاد می‌گیری و دوباره همان تمرین را انجام می‌دهی. امتیازی کم نمی‌شود.</p>';
+  panel.innerHTML='<b>🌱 '+(isReview?'مرور هوشمند · ':'تمرین بدون استرس · ')+q.title+'</b><p>'+q.prompt+'</p>'+(q.visual?'<div style="font-size:48px;text-align:center;padding:12px" role="img" aria-label="نشانه تصویری">'+q.visual+'</div>':'')+(q.listen?'<button type="button" id="'+prefix+'BeginnerListen">🔊 شنیدن واژه</button>':'')+'<div class="lang-options">'+choices.map((v,i)=>'<button type="button" class="lang-option" data-beginner-choice="'+i+'">'+safeText(v)+'</button>').join('')+'</div><p class="lang-muted" id="'+prefix+'BeginnerFeedback">برای هر تمرین فقط یک انتخاب داری؛ اگر اشتباه شد، پاسخ را یاد می‌گیری و دوباره همان تمرین را انجام می‌دهی. امتیازی کم نمی‌شود.</p>';
   if(q.listen)document.getElementById(prefix+'BeginnerListen').addEventListener('click',()=>speakLesson(q.spoken,isTr?'tr-TR':'en-US'));
   panel.querySelectorAll('[data-beginner-choice]').forEach(btn=>btn.addEventListener('click',()=>{
    panel.querySelectorAll('[data-beginner-choice]').forEach(b=>b.disabled=true);
    const feedback=document.getElementById(prefix+'BeginnerFeedback');
    if(choices[Number(btn.dataset.beginnerChoice)]!==q.correct){
+    saveBeginnerReview(language,[...getBeginnerReview(language),idx]);
     feedback.innerHTML='🌱 پاسخ درست: <b>'+safeText(q.correct)+'</b>. حالا یک بار دیگر مرور کن.<br><button type="button" id="'+prefix+'BeginnerRetry">تلاش دوباره</button>';
     document.getElementById(prefix+'BeginnerRetry').addEventListener('click',draw);return;
    }
    step++;
    if(step<steps.length){feedback.innerHTML='✅ آفرین! درست بود. <button type="button" id="'+prefix+'BeginnerNext">تمرین بعدی</button>';document.getElementById(prefix+'BeginnerNext').addEventListener('click',draw);}
    else{
-    feedback.textContent='🎉 هر سه تمرین را با موفقیت انجام دادی؛ ۱۰ امتیاز ثبت می‌شود.';
-    lessonProof[language]=idx;
-    (isTr?completeTurkishLesson():completeLanguageLesson());
+    saveBeginnerReview(language,getBeginnerReview(language).filter(x=>x!==idx));
+    if(isReview){feedback.innerHTML='🎉 این درس را دوباره یاد گرفتی! <button type="button" id="'+prefix+'BackToLesson">بازگشت به درس اصلی</button>';document.getElementById(prefix+'BackToLesson').addEventListener('click',()=>isTr?renderTurkish():renderLanguage());}
+    else{feedback.textContent='🎉 هر سه تمرین را با موفقیت انجام دادی؛ ۱۰ امتیاز ثبت می‌شود.';lessonProof[language]=idx;(isTr?completeTurkishLesson():completeLanguageLesson());}
    }
   }));
  }
@@ -530,6 +546,7 @@ function renderTurkish(){
  trEl('turkishLevel').textContent=level+' · '+languageLevelNames[level];trEl('turkishXp').textContent=fa(xp);trEl('turkishProgress').style.width=(xp%100)+'%';
  trEl('turkishLevelDescription').textContent=languageDescriptions[level];
  trEl('turkishLessonContent').innerHTML=(level==='A0'?'<div class="lang-panel"><b>🌱 مسیر صفر مطلق ترکی استانبولی</b><p class="lang-muted">از الفبا و تلفظ شروع می‌کنیم؛ اول گوش بده، بعد تکرار کن و سپس تمرین کن. اشتباه کردن در این سطح امتیاز کم نمی‌کند.</p></div>':'')+'<h3>درس '+fa(idx+1)+' از '+fa(lessons.length)+' · واژه و جمله ترکی</h3><div class="lang-word"><b>'+safeText(lesson[0])+'</b><p>'+safeText(lesson[1])+'</p><small>'+safeText(lesson[2])+'<br>'+safeText(lesson[3])+'</small><div class="lang-actions"><button type="button" id="speakTurkishLesson">🔊 شنیدن تلفظ</button></div></div><p class="lang-muted">'+(level==='A0'?'اول تلفظ را گوش بده، سپس سه بار با صدای بلند تکرار کن. هر وقت آماده بودی تمرین را شروع کن.':'واژه و جمله را با صدای بلند تکرار کن.')+'</p>';document.getElementById('speakTurkishLesson').addEventListener('click',()=>speakLesson(lesson[0]+'. '+lesson[2],'tr-TR'));
+ if(level==='A0')appendBeginnerReviewButton('tr');
 }
 function beginTurkishPlacement(){
  turkishPlacementState={step:0,tier:0,best:0,score:0,asked:[],current:null};
