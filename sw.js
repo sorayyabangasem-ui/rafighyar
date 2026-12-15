@@ -1,4 +1,4 @@
-const CACHE='rafighyar-v41';;
+const CACHE='rafighyar-v42';
 const FILES=['./','./index.html','./manifest.webmanifest'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));
