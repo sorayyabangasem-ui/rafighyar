@@ -106,6 +106,9 @@ footer{padding:24px 12px 35px}
 .mission-list{display:grid;gap:10px;margin:14px 0}.mission-row{display:flex;align-items:center;gap:11px;padding:12px;border:1px solid var(--border,#e5e7eb);border-radius:14px;background:rgba(255,255,255,.55)}.mission-icon{font-size:24px}.mission-copy{display:flex;flex:1;flex-direction:column;gap:3px}.mission-copy small{color:var(--muted,#64748b)}.mission-row>strong{font-size:12px;color:#9a6b20;white-space:nowrap}.mission-row.done{border-color:#65b98d;background:rgba(22,163,106,.07)}.mission-row.done>strong{color:#16834f}.mission-total{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px;border-radius:12px;background:rgba(22,163,106,.08)}.mission-total span{font-size:12px;color:var(--muted,#64748b)}
 
 .quiz-question{font-size:17px;font-weight:700;line-height:1.9;margin:16px 0}.badge-item{position:relative;transition:opacity .2s,filter .2s,transform .2s}.badge-item.earned{transform:translateY(-1px)}.badge-item.earned:after{content:'✓ دریافت شد';display:block;color:#16834f;font-size:10px;margin-top:5px}
+
+.avatar-store{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.store-avatar{border:1px solid #e8eaf5;border-radius:15px;padding:12px;text-align:center;background:#fbfcff}.store-avatar .store-emoji{font-size:34px}.store-avatar b{display:block;font-size:13px;margin:5px 0}.store-avatar small{display:block;line-height:1.8}.store-avatar button{width:100%;margin-top:8px;padding:9px;font-size:12px}.store-avatar.owned{border-color:#b9e4d1;background:#f4fcf7}.store-avatar.locked{opacity:.8}
+@media(max-width:360px){.avatar-store{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -116,6 +119,15 @@ footer{padding:24px 12px 35px}
  <div class="profile-top"><div class="avatar" id="avatar">😎</div><div class="profile-info"><b id="welcome">سلام رفیق!</b><div><span class="mini-label" id="level">سطح: تازه‌کار</span></div></div></div>
  <input id="name" type="text" maxlength="20" placeholder="اسم خودت را بنویس">
  <div class="avatars" aria-label="انتخاب شکلک"><button type="button" data-avatar="😎">😎</button><button type="button" data-avatar="🚀">🚀</button><button type="button" data-avatar="🦊">🦊</button><button type="button" data-avatar="🐼">🐼</button><button type="button" data-avatar="⭐">⭐</button></div>
+</section>
+<section class="card" id="coinWalletCard">
+ <h2>🪙 کیف پول و فروشگاه آواتار</h2>
+ <div class="points"><span>موجودی سکه تو</span><span class="score-number" id="coinBalance">۰</span></div>
+ <p class="note">با یادگیری و انجام مأموریت‌ها سکه بگیر و آواتارهای تازه باز کن. خرید با سکه واقعی نیست و فعلاً هیچ پرداخت پولی فعال نشده است.</p>
+ <div class="lang-actions"><button type="button" id="claimDailyCoin">🎁 دریافت پاداش ورود روزانه · ۵ سکه</button></div>
+ <div id="coinStatus" class="lang-muted">در حال آماده‌سازی کیف پول...</div>
+ <h3 style="font-size:15px;margin:18px 0 10px">🛍️ فروشگاه آواتار</h3>
+ <div id="avatarStore" class="avatar-store">در حال بارگذاری فروشگاه...</div>
 </section>
 <section class="card"><h2 id="progressCard">⭐ پیشرفت من</h2><div class="points"><span>امتیازهای تو</span><span class="score-number" id="score">۰</span></div>
  <div class="level-line"><b id="levelName">تازه‌کار</b><small id="progressText">۱۰۰ امتیاز تا سطح بعدی</small></div><div class="progress"><div id="progressBar"></div></div>
@@ -327,6 +339,62 @@ function update(){
 async function withTimeout(task,label,ms=12000){
  return await Promise.race([Promise.resolve(task),new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' بیش از ۱۲ ثانیه طول کشید؛ اتصال اینترنت یا پاسخ سرور را بررسی کن.')),ms))]);
 }
+
+let coinBalance=0;
+async function refreshWalletAndStore(){
+ if(!user)return;
+ const [walletResult,catalogResult,inventoryResult]=await Promise.all([
+  withTimeout(supabaseClient.from('coin_wallets').select('balance').eq('user_id',user.id).maybeSingle(),'دریافت کیف پول'),
+  withTimeout(supabaseClient.from('avatar_catalog').select('avatar_key,display_name,emoji,style,price,min_score').eq('is_active',true).order('sort_order'),'دریافت فروشگاه'),
+  withTimeout(supabaseClient.from('user_avatar_inventory').select('avatar_key').eq('user_id',user.id),'دریافت آواتارها')
+ ]);
+ if(walletResult.error)throw walletResult.error;
+ if(catalogResult.error)throw catalogResult.error;
+ if(inventoryResult.error)throw inventoryResult.error;
+ coinBalance=Number(walletResult.data?.balance||0);
+ document.getElementById('coinBalance').textContent=fa(coinBalance);
+ const owned=new Set((inventoryResult.data||[]).map(x=>x.avatar_key));
+ const score=serverBestScore;
+ document.getElementById('avatarStore').innerHTML=(catalogResult.data||[]).map(item=>{
+  const has=owned.has(item.avatar_key),locked=score<Number(item.min_score||0);
+  const action=has
+   ? '<button type="button" data-equip-avatar="'+safeText(item.avatar_key)+'">استفاده از آواتار</button>'
+   : '<button type="button" data-buy-avatar="'+safeText(item.avatar_key)+'" '+(locked||coinBalance<Number(item.price)?'disabled':'')+'>'+(locked?'نیازمند '+fa(item.min_score)+' امتیاز': 'خرید · '+fa(item.price)+' 🪙')+'</button>';
+  return '<div class="store-avatar '+(has?'owned':locked?'locked':'')+'"><div class="store-emoji">'+safeText(item.emoji)+'</div><b>'+safeText(item.display_name)+'</b><small>'+(has?'در مجموعه تو ✓':locked?'باز شدن با '+fa(item.min_score)+' امتیاز':'قیمت: '+fa(item.price)+' سکه')+'</small>'+action+'</div>';
+ }).join('')||'فعلاً آواتاری در فروشگاه نیست.';
+}
+async function claimCoinReward(code){
+ if(!user)return;
+ const status=document.getElementById('coinStatus');
+ try{
+  const {data,error}=await withTimeout(supabaseClient.rpc('claim_coin_reward',{p_reward_code:code}),'دریافت پاداش سکه');
+  if(error)throw error;
+  if(data?.message)status.textContent=data.message;
+  await refreshWalletAndStore();
+ }catch(e){status.textContent='دریافت سکه انجام نشد: '+(e?.message||String(e));}
+}
+document.getElementById('claimDailyCoin').addEventListener('click',()=>claimCoinReward('daily_login'));
+document.getElementById('avatarStore').addEventListener('click',async event=>{
+ const buy=event.target.closest('[data-buy-avatar]');
+ const equip=event.target.closest('[data-equip-avatar]');
+ if(!buy&&!equip)return;
+ const button=buy||equip, key=button.dataset.buyAvatar||button.dataset.equipAvatar;
+ button.disabled=true;
+ try{
+  const fn=buy?'purchase_avatar':'equip_avatar';
+  const {data,error}=await withTimeout(supabaseClient.rpc(fn,{p_avatar_key:key}),'عملیات آواتار');
+  if(error)throw error;
+  if(equip&&data?.emoji){
+   avatar=data.emoji;localStorage.setItem('ryAvatar',avatar);update();await saveMyScore();
+  }
+  document.getElementById('coinStatus').textContent=buy?(data?.message||'خرید انجام شد.'): 'آواتار جدید روی پروفایلت قرار گرفت.';
+  await refreshWalletAndStore();
+ }catch(e){
+  document.getElementById('coinStatus').textContent='عملیات انجام نشد: '+(e?.message||String(e));
+  button.disabled=false;
+ }
+});
+
 async function start(){
  try{
   // اول نشست قبلی را بازیابی کن؛ فقط در نبود نشست، حساب ناشناس بساز.
@@ -340,6 +408,8 @@ async function start(){
    user=data.user;
   }
   update();renderDailyQuiz();
+  await refreshWalletAndStore().catch(e=>{document.getElementById('coinStatus').textContent='کیف پول بارگذاری نشد: '+e.message;});
+  await claimCoinReward('daily_login');
   document.getElementById('syncStatus').textContent='اتصال برقرار شد؛ در حال بازیابی امتیاز قبلی...';
   const {data:stored,error:readError}=await withTimeout(supabaseClient.from('players').select('score').eq('user_id',user.id).maybeSingle(),'خواندن امتیاز قبلی');
   if(!readError && stored) serverBestScore=Math.max(0,Number(stored.score)||0);
@@ -378,6 +448,9 @@ function recordMissionDayIfComplete(){const ids=['missionLessonProof','missionTa
 function completeDailyMission(id){
  const el=document.getElementById(id);if(!el||el.checked)return;
  el.checked=true;recordMissionDayIfComplete();update();renderDailyMissions();
+ if(id==='missionLessonProof')claimCoinReward('lesson_complete');
+ if(id==='missionQuizProof')claimCoinReward('quiz_pass');
+ if(['missionLessonProof','missionTalkProof','missionQuizProof'].every(key=>document.getElementById(key)?.checked))claimCoinReward('daily_missions');
 }
 try{
  const today=missionDayKey(),savedDate=localStorage.getItem('ryTasksDate');
