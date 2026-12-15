@@ -448,7 +448,17 @@ const trDialogues=[
 let trDialogueIndex=0;
 function renderTrDialogue(){
  const d=trDialogues[trDialogueIndex];
- trEl('trConversationBody').innerHTML='<div class="level-line"><b>'+safeText(d.title)+'</b><small>تمرین '+fa(trDialogueIndex+1)+' از '+fa(trDialogues.length)+'</small></div><div class="conversation-prompt"><b>موقعیت:</b><br>'+safeText(d.scene)+'<p><b>نوبت تو:</b><br>'+safeText(d.prompt)+'</p><small>عبارت‌های پیشنهادی: '+d.hints.map(safeText).join(' · ')+'</small></div><textarea id="trDialogueAnswer" placeholder="پاسخت را به ترکی بنویس..."></textarea><div class="lang-actions"><button type="button" id="trCheckDialogue">بررسی پاسخ من</button></div><div id="trDialogueFeedback"></div>';
+ trEl('trConversationBody').innerHTML='<div class="level-line"><b>'+safeText(d.title)+'</b><small>تمرین '+fa(trDialogueIndex+1)+' از '+fa(trDialogues.length)+'</small></div><div class="conversation-prompt"><b>موقعیت:</b><br>'+safeText(d.scene)+'<p><b>نوبت تو:</b><br>'+safeText(d.prompt)+'</p><small>عبارت‌های پیشنهادی: '+d.hints.map(safeText).join(' · ')+'</small></div><textarea id="trDialogueAnswer" placeholder="پاسخت را به ترکی بنویس یا با میکروفون صحبت کن..."></textarea><div class="lang-actions"><button type="button" id="trStartVoice">🎙️ صحبت کن</button><button type="button" id="trCheckDialogue">بررسی پاسخ من</button></div><p id="trVoiceStatus" class="lang-muted">برای تمرین گفتاری، دکمهٔ میکروفون را بزن. در صورت پشتیبانی مرورگر، گفتارت به متن ترکی تبدیل می‌شود.</p><div id="trDialogueFeedback"></div>';
+ trEl('trStartVoice').addEventListener('click',()=>{
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Recognition){trEl('trVoiceStatus').textContent='تشخیص گفتار در این مرورگر فعال نیست؛ می‌توانی پاسخ را تایپ کنی یا از Chrome استفاده کنی.';return;}
+  const recognition=new Recognition();recognition.lang='tr-TR';recognition.interimResults=false;recognition.maxAlternatives=1;
+  trEl('trVoiceStatus').textContent='🎙️ گوش می‌دهم؛ به ترکی صحبت کن…';trEl('trStartVoice').disabled=true;
+  recognition.onresult=event=>{const spoken=event.results?.[0]?.[0]?.transcript||'';const box=trEl('trDialogueAnswer');box.value=(box.value?box.value+' ':'')+spoken;trEl('trVoiceStatus').textContent='گفتارت به متن تبدیل شد؛ قبل از بررسی می‌توانی آن را ویرایش کنی.';};
+  recognition.onerror=event=>{trEl('trVoiceStatus').textContent='تشخیص گفتار انجام نشد ('+event.error+'). اجازهٔ میکروفون و اتصال اینترنت را بررسی کن.';};
+  recognition.onend=()=>{trEl('trStartVoice').disabled=false;};
+  try{recognition.start();}catch(e){trEl('trVoiceStatus').textContent='میکروفون آماده نشد؛ دوباره تلاش کن.';trEl('trStartVoice').disabled=false;}
+ });
  trEl('trCheckDialogue').addEventListener('click',()=>{
   const answer=trEl('trDialogueAnswer').value.trim();
   if(answer.length<25){trEl('trDialogueFeedback').innerHTML='<p class="lang-muted">برای بررسی بهتر، لطفاً دست‌کم یک یا دو جمله کامل به ترکی بنویس.</p>';return;}
@@ -456,7 +466,14 @@ function renderTrDialogue(){
   const used=d.hints.filter(h=>lower.includes(h.toLocaleLowerCase('tr-TR')));
   const sentences=(answer.match(/[.!?]/g)||[]).length;
   const feedback=used.length>=2?'خوب است؛ چند عبارت پیشرفته را طبیعی به کار برده‌ای.':used.length===1?'شروع خوبی است؛ می‌توانی از عبارت‌های پیشنهادی بیشتری استفاده کنی.':'پاسخت را با یکی از عبارت‌های پیشنهادی غنی‌تر کن.';
-  trEl('trDialogueFeedback').innerHTML='<div class="conversation-feedback"><b>بازخورد اولیه</b><p>'+feedback+'</p><p>طول پاسخ: '+fa(answer.length)+' نویسه · عبارت‌های پیشنهادی استفاده‌شده: '+fa(used.length)+' از '+fa(d.hints.length)+' · نشانه‌گذاری جمله‌ها: '+fa(sentences)+'</p><small>این بررسی خودکار و مبتنی بر واژه‌های کلیدی است؛ نمره‌دهی کامل دستور زبان یا تلفظ نیست.</small></div><div class="conversation-model"><b>پاسخ نمونهٔ طبیعی در سطح پیشرفته:</b><p dir="ltr">'+safeText(d.model)+'</p><b>نکتهٔ زبانی:</b><p>'+safeText(d.note)+'</p></div><div class="lang-actions"><button type="button" id="trNextDialogue">'+(trDialogueIndex===trDialogues.length-1?'پایان و مرور دوباره':'تمرین بعدی')+'</button></div>';
+  trEl('trDialogueFeedback').innerHTML='<div class="conversation-feedback"><b>بازخورد اولیه</b><p>'+feedback+'</p><p>طول پاسخ: '+fa(answer.length)+' نویسه · عبارت‌های پیشنهادی استفاده‌شده: '+fa(used.length)+' از '+fa(d.hints.length)+' · نشانه‌گذاری جمله‌ها: '+fa(sentences)+'</p><small>این بررسی خودکار و مبتنی بر واژه‌های کلیدی است؛ نمره‌دهی کامل دستور زبان یا تلفظ نیست.</small></div><div class="conversation-model"><b>پاسخ نمونهٔ طبیعی در سطح پیشرفته:</b><p dir="ltr">'+safeText(d.model)+'</p><button type="button" id="trSpeakModel">🔊 شنیدن تلفظ پاسخ نمونه</button><b>نکتهٔ زبانی:</b><p>'+safeText(d.note)+'</p></div><div class="lang-actions"><button type="button" id="trNextDialogue">'+(trDialogueIndex===trDialogues.length-1?'پایان و مرور دوباره':'تمرین بعدی')+'</button></div>';
+  trEl('trSpeakModel').addEventListener('click',()=>{
+   if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){trEl('trVoiceStatus').textContent='پخش صوت در این مرورگر پشتیبانی نمی‌شود.';return;}
+   window.speechSynthesis.cancel();
+   const utterance=new SpeechSynthesisUtterance(d.model);utterance.lang='tr-TR';utterance.rate=0.88;
+   const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith('tr'));if(voice)utterance.voice=voice;
+   window.speechSynthesis.speak(utterance);trEl('trVoiceStatus').textContent='در حال پخش پاسخ نمونه با صدای ترکی…';
+  });
   trEl('trNextDialogue').addEventListener('click',()=>{trDialogueIndex=(trDialogueIndex+1)%trDialogues.length;renderTrDialogue();});
  });
 }
