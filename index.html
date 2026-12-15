@@ -183,9 +183,16 @@ function update(){
 }
 async function start(){
  try{
-  const {data,error}=await supabaseClient.auth.signInAnonymously();
-  if(error) throw error;
-  user=data.user;
+  // اول نشست قبلی را بازیابی کن؛ فقط در نبود نشست، حساب ناشناس بساز.
+  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError) throw sessionError;
+  if(sessionData.session && sessionData.session.user){
+   user=sessionData.session.user;
+  }else{
+   const {data,error}=await supabaseClient.auth.signInAnonymously();
+   if(error) throw error;
+   user=data.user;
+  }
   document.getElementById('syncStatus').textContent='اتصال برقرار شد؛ در حال دریافت جدول...';
   await loadLeaderboard();
   await saveMyScore();
