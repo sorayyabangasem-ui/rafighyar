@@ -825,10 +825,16 @@ function renderTrDialogue(){
 }
 renderTrDialogue();
 
-trEl('completeTurkishLesson').addEventListener('click',()=>startLessonQuiz('tr'))
+trEl('completeTurkishLesson').addEventListener('click',()=>{
+ trEl('turkishStatus').textContent='در حال آماده‌سازی آزمون درس ترکی...';
+ startLessonQuiz('tr').catch(e=>{console.error('Turkish lesson quiz error:',e);trEl('turkishStatus').textContent='آزمون ترکی باز نشد: '+(e?.message||String(e));});
+});
 trEl('turkishRetest').addEventListener('click',()=>resetTurkishAssessment().catch(e=>trEl('turkishStatus').textContent='خطا: '+e.message));
 
-langEl('completeLanguageLesson').addEventListener('click',()=>startLessonQuiz('en'))
+langEl('completeLanguageLesson').addEventListener('click',()=>{
+ langEl('languageStatus').textContent='در حال آماده‌سازی آزمون درس انگلیسی...';
+ startLessonQuiz('en').catch(e=>{console.error('English lesson quiz error:',e);langEl('languageStatus').textContent='آزمون انگلیسی باز نشد: '+(e?.message||String(e));});
+});
 langEl('languageRetest').addEventListener('click',()=>resetLanguageAssessment().catch(e=>langEl('languageStatus').textContent='خطا: '+e.message));
 
 update();start().then(async()=>{
