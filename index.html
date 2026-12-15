@@ -342,8 +342,33 @@ async function finishPlacement(){
  if(error){langEl('languageAssessment').innerHTML=`<p>ذخیره نتیجه انجام نشد: ${safeText(error.message)}</p><button id="retrySavePlacement">تلاش دوباره</button>`;langEl('retrySavePlacement').addEventListener('click',finishPlacement);return;}
  languageProfile=data;langEl('languageAssessment').hidden=true;renderLanguage();langEl('languageStatus').textContent=`تعیین سطح تمام شد؛ سطح تو ${level} (${languageLevelNames[level]}) است. آموزش مخصوص تو آماده است.`;
 }
+const lessonProof={en:null,tr:null};
+function startLessonQuiz(language){
+ const isTr=language==='tr',profile=isTr?turkishProfile:languageProfile;
+ if(!profile?.assessment_completed)return;
+ const level=profile.level||'A0',idx=Number(profile.lesson_index||0);
+ const lessons=(isTr?turkishLessons:languageLessons)[level]||(isTr?turkishLessons:languageLessons).A0;
+ const lesson=lessons[idx%lessons.length],correct=lesson[1];
+ const alternatives=[...new Set(lessons.filter((item,i)=>i!==idx%lessons.length).map(item=>item[1]).filter(x=>x&&x!==correct))].slice(0,2);
+ const options=[correct,...alternatives].sort(()=>Math.random()-.5);
+ const target=isTr?trEl('turkishLessonContent'):langEl('languageLessonContent');
+ target.insertAdjacentHTML('beforeend','<div class="lang-panel" id="'+(isTr?'tr':'en')+'LessonQuiz"><b>📝 آزمون کوتاه درس</b><p>معنی واژهٔ بالا چیست؟</p>'+options.map((o,i)=>'<button type="button" class="lang-option" data-lesson-choice="'+i+'">'+safeText(o)+'</button>').join('')+'<p class="lang-muted" id="'+(isTr?'tr':'en')+'LessonQuizStatus">برای دریافت ۱۰ امتیاز، پاسخ درست بده.</p></div>');
+ const panel=document.getElementById((isTr?'tr':'en')+'LessonQuiz');
+ panel.querySelectorAll('[data-lesson-choice]').forEach(btn=>btn.addEventListener('click',async()=>{
+  if(options[Number(btn.dataset.lessonChoice)]!==correct){
+   document.getElementById((isTr?'tr':'en')+'LessonQuizStatus').textContent='این پاسخ درست نیست؛ درس را دوباره بخوان و تلاش کن.';
+   return;
+  }
+  lessonProof[language]=idx;
+  document.getElementById((isTr?'tr':'en')+'LessonQuizStatus').textContent='آفرین! پاسخ درست است؛ امتیاز در حال ثبت است…';
+  panel.querySelectorAll('button').forEach(b=>b.disabled=true);
+  try{await (isTr?completeTurkishLesson():completeLanguageLesson());}
+  catch(e){lessonProof[language]=null;document.getElementById((isTr?'tr':'en')+'LessonQuizStatus').textContent='ثبت نشد: '+e.message;}
+ }));
+}
 async function completeLanguageLesson(){
- if(!languageProfile?.assessment_completed)return;
+ if(!languageProfile?.assessment_completed||lessonProof.en!==Number(languageProfile.lesson_index||0))return;
+ lessonProof.en=null;
  const nextXp=Number(languageProfile.xp||0)+10,nextIndex=Number(languageProfile.lesson_index||0)+1;
  const {data,error}=await supabaseClient.from('language_profiles').update({xp:nextXp,lesson_index:nextIndex,updated_at:new Date().toISOString()}).eq('user_id',user.id).eq('language','en').select().single();
  if(error){langEl('languageStatus').textContent='ذخیره پیشرفت انجام نشد: '+error.message;return;}
@@ -485,7 +510,8 @@ async function finishTurkishPlacement(){
  turkishProfile=data;trEl('turkishAssessment').hidden=true;renderTurkish();trEl('turkishStatus').textContent='تعیین سطح ترکی تمام شد؛ سطح تو '+level+' ('+languageLevelNames[level]+') است.';
 }
 async function completeTurkishLesson(){
- if(!turkishProfile?.assessment_completed)return;
+ if(!turkishProfile?.assessment_completed||lessonProof.tr!==Number(turkishProfile.lesson_index||0))return;
+ lessonProof.tr=null;
  const nextXp=Number(turkishProfile.xp||0)+10,nextIndex=Number(turkishProfile.lesson_index||0)+1;
  const {data,error}=await supabaseClient.from('language_profiles').update({xp:nextXp,lesson_index:nextIndex,updated_at:new Date().toISOString()}).eq('user_id',user.id).eq('language','tr').select().single();
  if(error){trEl('turkishStatus').textContent='ذخیره پیشرفت ترکی انجام نشد: '+error.message;return;}
@@ -574,10 +600,10 @@ function renderTrDialogue(){
 }
 renderTrDialogue();
 
-trEl('completeTurkishLesson').addEventListener('click',()=>completeTurkishLesson().catch(e=>trEl('turkishStatus').textContent='خطا: '+e.message));
+trEl('completeTurkishLesson').addEventListener('click',()=>startLessonQuiz('tr'))
 trEl('turkishRetest').addEventListener('click',()=>resetTurkishAssessment().catch(e=>trEl('turkishStatus').textContent='خطا: '+e.message));
 
-langEl('completeLanguageLesson').addEventListener('click',()=>completeLanguageLesson().catch(e=>langEl('languageStatus').textContent='خطا: '+e.message));
+langEl('completeLanguageLesson').addEventListener('click',()=>startLessonQuiz('en'))
 langEl('languageRetest').addEventListener('click',()=>resetLanguageAssessment().catch(e=>langEl('languageStatus').textContent='خطا: '+e.message));
 
 update();start().then(async()=>{
