@@ -288,11 +288,21 @@ async function addFriend(){
  const field=document.getElementById('friendCodeInput');
  const code=field.value.trim().toUpperCase();
  if(!code){document.getElementById('friendStatus').textContent='اول کد دوستت را وارد کن.';return;}
- const {data,error}=await supabaseClient.rpc('add_friend_by_code',{p_code:code});
- if(error){document.getElementById('friendStatus').textContent='خطا: '+error.message;return;}
- document.getElementById('friendStatus').textContent=data||'دوست اضافه شد.';
- field.value='';
- await refreshFriends();
+ const button=document.getElementById('addFriendBtn');
+ button.disabled=true;
+ button.textContent='در حال افزودن...';
+ try{
+  const {data,error}=await withTimeout(supabaseClient.rpc('add_friend_by_code',{p_code:code}),'افزودن دوست');
+  if(error)throw error;
+  document.getElementById('friendStatus').textContent=data||'دوست اضافه شد.';
+  field.value='';
+  await refreshFriends();
+ }catch(e){
+  document.getElementById('friendStatus').textContent='افزودن دوست انجام نشد: '+(e?.message||String(e));
+ }finally{
+  button.disabled=false;
+  button.textContent='افزودن دوست';
+ }
 }
 function queueSave(){
  if(!user) return;
