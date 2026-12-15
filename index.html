@@ -429,8 +429,10 @@ trEl('turkishRetest').addEventListener('click',()=>resetTurkishAssessment().catc
 langEl('completeLanguageLesson').addEventListener('click',()=>completeLanguageLesson().catch(e=>langEl('languageStatus').textContent='خطا: '+e.message));
 langEl('languageRetest').addEventListener('click',()=>resetLanguageAssessment().catch(e=>langEl('languageStatus').textContent='خطا: '+e.message));
 
-update();start().then(()=>loadLanguageProfile().catch(e=>{langEl('languageGate').textContent='خطا در بارگذاری آکادمی زبان: '+e.message+' — بررسی کن SQL زبان اجرا شده باشد.';langEl('languageStatus').textContent='اتصال به آکادمی زبان برقرار نشد.';}));
-start().then(()=>loadTurkishProfile().catch(e=>{trEl('turkishGate').textContent='خطا در بارگذاری آکادمی ترکی: '+e.message;trEl('turkishStatus').textContent='اتصال به آکادمی ترکی برقرار نشد.';}));
+update();start().then(async()=>{
+ await loadLanguageProfile().catch(e=>{langEl('languageGate').textContent='خطا در بارگذاری آکادمی زبان: '+e.message+' — بررسی کن SQL زبان اجرا شده باشد.';langEl('languageStatus').textContent='اتصال به آکادمی زبان برقرار نشد.';});
+ await loadTurkishProfile().catch(e=>{trEl('turkishGate').textContent='خطا در بارگذاری آکادمی ترکی: '+e.message;trEl('turkishStatus').textContent='اتصال به آکادمی ترکی برقرار نشد.';});
+});
 </script>
 
 <script>
