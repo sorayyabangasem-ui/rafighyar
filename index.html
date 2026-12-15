@@ -219,6 +219,23 @@ footer{padding:24px 12px 35px}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\\/script>');
+</script>
+<script>
+window.addEventListener('error',event=>{
+ const message=event.message||'خطای ناشناخته در اجرای برنامه';
+ const status=document.getElementById('syncStatus');
+ if(status)status.textContent='خطای اجرای رفیق‌یار: '+message;
+ ['leaderboard','friendsBoard','friendStatus','myFriendCode'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el&&/در حال|\.\.\./.test(el.textContent))el.textContent='بارگذاری متوقف شد؛ خطای اجرای برنامه را بررسی می‌کنیم.';
+ });
+});
+window.addEventListener('unhandledrejection',event=>{
+ const message=event.reason?.message||String(event.reason||'خطای ارتباط');
+ const status=document.getElementById('syncStatus');
+ if(status)status.textContent='خطای ارتباط برنامه: '+message;
+});
 const SUPABASE_URL='https://tkflqneseqyvrvogmeki.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_bqdW7xCrAzmirMchaLd_Kg_TwhiPeAv';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
@@ -255,25 +272,29 @@ async function saveMyScore(){
  if(error) throw error;
  serverBestScore=Math.max(serverBestScore,safeScore);
  document.getElementById('syncStatus').textContent='امتیاز تو با موفقیت همگام شد. ✓';
- try{await loadLeaderboard();}catch(e){document.getElementById('leaderboard').textContent='جدول آنلاین فعلاً بارگذاری نشد؛ اتصال را بررسی کن.';}
- try{await refreshFriends();}catch(e){
-  document.getElementById('myFriendCode').textContent='فعلاً در دسترس نیست';
-  document.getElementById('friendStatus').textContent='بارگذاری دوستان ناموفق بود؛ اتصال را بررسی کن.';
-  document.getElementById('friendsBoard').textContent='فهرست دوستان فعلاً در دسترس نیست.';
- }
 }
 async function refreshFriends(){
- if(!user) return;
+ if(!user)return;
  const codeEl=document.getElementById('myFriendCode');
+ const board=document.getElementById('friendsBoard');
+ const status=document.getElementById('friendStatus');
+ const mine={user_id:user.id,username:(nameInput.value.trim()||'رفیق'),score:getScore(),avatar};
+ const renderPeople=rows=>{
+  const people=[mine,...rows.filter(p=>p.user_id!==user.id)].sort((a,b)=>Number(b.score)-Number(a.score));
+  board.innerHTML=people.map((p,i)=>`<div class="friend-entry"><span><b>${fa(i+1)}.</b> ${safeText(p.avatar||'😎')} ${safeText(p.username)}${p.user_id===user.id?' <span class="you-tag">حساب من</span>':''}</span><strong>${fa(p.score)} ⭐</strong></div>`).join('');
+ };
+ // حساب خود کاربر را فوری نشان بده؛ دریافت دوستان نباید نمایش اولیه را متوقف کند.
+ renderPeople([]);
+ status.textContent='در حال بررسی فهرست دوستان...';
  let inviteCode='';
  try{
   const codeResult=await withTimeout(supabaseClient.rpc('get_my_friend_code'),'دریافت کد دعوت');
-  if(!codeResult.error) inviteCode=String(codeResult.data||'').trim();
+  if(!codeResult.error)inviteCode=String(codeResult.data||'').trim();
  }catch(e){}
  if(!inviteCode){
   try{
-   const ownProfile=await withTimeout(supabaseClient.from('players').select('friend_code').eq('user_id',user.id).maybeSingle(),'دریافت پروفایل');
-   if(!ownProfile.error) inviteCode=String(ownProfile.data?.friend_code||'').trim();
+   const ownProfile=await withTimeout(supabaseClient.from('players').select('friend_code').eq('user_id',user.id).maybeSingle(),'دریافت کد از پروفایل');
+   if(!ownProfile.error)inviteCode=String(ownProfile.data?.friend_code||'').trim();
   }catch(e){}
  }
  codeEl.textContent=inviteCode||'کد هنوز ساخته نشده';
@@ -281,13 +302,13 @@ async function refreshFriends(){
  let friendsError='';
  try{
   const friendsResult=await withTimeout(supabaseClient.rpc('get_my_friends'),'دریافت فهرست دوستان');
-  if(friendsResult.error) friendsError=friendsResult.error.message;
-  else friendRows=friendsResult.data||[];
+  if(friendsResult.error)friendsError=friendsResult.error.message;
+  else friendRows=Array.isArray(friendsResult.data)?friendsResult.data:[];
  }catch(e){friendsError=e.message||'خطا در دریافت دوستان';}
- const mine={user_id:user.id,username:(nameInput.value.trim()||'رفیق'),score:getScore(),avatar};
- const people=[mine,...friendRows.filter(p=>p.user_id!==user.id)].sort((a,b)=>Number(b.score)-Number(a.score));
- document.getElementById('friendsBoard').innerHTML=people.map((p,i)=>`<div class="friend-entry"><span><b>${fa(i+1)}.</b> ${safeText(p.avatar||'😎')} ${safeText(p.username)}${p.user_id===user.id?' <span class="you-tag">حساب من</span>':''}</span><strong>${fa(p.score)} ⭐</strong></div>`).join('');
- document.getElementById('friendStatus').textContent=friendsError?'جدول حساب تو نمایش داده شد؛ دریافت دوستان با خطا روبه‌رو شد.':`${fa(friendRows.length)} دوست در فهرست تو`;
+ renderPeople(friendRows);
+ status.textContent=friendsError
+  ?'حساب تو نمایش داده شد؛ دریافت دوستان با خطا روبه‌رو شد: '+friendsError
+  :(friendRows.length?fa(friendRows.length)+' دوست در فهرست تو':'هنوز دوستی اضافه نکردی؛ کد دعوتت را برای دوستت بفرست.');
  try{
   const referralResult=await withTimeout(supabaseClient.rpc('get_my_referral_summary'),'دریافت آمار دعوت');
   if(!referralResult.error){
@@ -344,7 +365,7 @@ async function start(){
   update();renderDailyQuiz();
   const incomingCode=new URLSearchParams(window.location.search).get('ref');
   if(incomingCode){
-   const {data:claimResult,error:claimError}=await supabaseClient.rpc('claim_referral_code',{p_code:incomingCode});
+   const {data:claimResult,error:claimError}=await withTimeout(supabaseClient.rpc('claim_referral_code',{p_code:incomingCode}),'ثبت کد دعوت');
    if(!claimError && claimResult==='registered'){
     document.getElementById('referralMessage').textContent='دعوت تو ثبت شد؛ خوش آمدی! اطلاعات دعوت در حساب معرف ذخیره شد.';
    }else if(!claimError && claimResult==='invalid_code'){
@@ -354,18 +375,16 @@ async function start(){
   document.getElementById('syncStatus').textContent='اتصال برقرار شد؛ در حال بازیابی امتیاز قبلی...';
   const {data:stored,error:readError}=await withTimeout(supabaseClient.from('players').select('score').eq('user_id',user.id).maybeSingle(),'خواندن امتیاز قبلی');
   if(!readError && stored) serverBestScore=Math.max(0,Number(stored.score)||0);
-  // همگام‌سازی امتیاز و بارگذاری بخش‌های اجتماعی مستقل باشند؛ خطای یک سرویس نباید بخش دیگر را در انتظار نگه دارد.
-  try{
-   await saveMyScore();
-  }catch(saveError){
-   document.getElementById('syncStatus').textContent='امتیاز همگام نشد: '+saveError.message;
-   try{await loadLeaderboard();}catch(boardError){document.getElementById('leaderboard').textContent='جدول آنلاین فعلاً در دسترس نیست: '+boardError.message;}
-   try{await refreshFriends();}catch(friendError){
-    document.getElementById('myFriendCode').textContent='فعلاً در دسترس نیست';
-    document.getElementById('friendStatus').textContent='خطا در بارگذاری کد و دوستان: '+friendError.message;
-    document.getElementById('friendsBoard').textContent='فهرست دوستان فعلاً در دسترس نیست.';
-   }
+  // نمایش فوری اطلاعات محلی؛ سپس سه مسیر ذخیره امتیاز، دوستان و جدول جداگانه اجرا می‌شوند.
+  renderLeaderboard([{user_id:user.id,username:(nameInput.value.trim()||'رفیق'),score:getScore(),avatar}]);
+  document.getElementById('friendsBoard').innerHTML='<div class="friend-entry"><span>😎 '+safeText(nameInput.value.trim()||'رفیق')+' <span class="you-tag">حساب من</span></span><strong>'+fa(getScore())+' ⭐</strong></div>';
+  const [saveResult,friendResult]=await Promise.allSettled([saveMyScore(),refreshFriends()]);
+  if(saveResult.status==='rejected')document.getElementById('syncStatus').textContent='امتیاز همگام نشد: '+(saveResult.reason?.message||saveResult.reason);
+  if(friendResult.status==='rejected'){
+   document.getElementById('friendStatus').textContent='دریافت دوستان با خطا روبه‌رو شد: '+(friendResult.reason?.message||friendResult.reason);
   }
+  try{await loadLeaderboard();}
+  catch(boardError){document.getElementById('leaderboard').textContent='جدول رتبه‌بندی فعلاً بارگذاری نشد: '+boardError.message;}
  }catch(e){
   document.getElementById('syncStatus').textContent='ورود یا اتصال کامل نشد: '+e.message+' — اتصال اینترنت و ورود را بررسی کنید.';
   document.getElementById('leaderboard').textContent='جدول آنلاین فعلاً در دسترس نیست.';
