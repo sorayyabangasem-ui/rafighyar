@@ -594,7 +594,8 @@ function renderEnDialogue(){
    {name:'Clarity and punctuation',score:Math.min(20,sentences*7+(/[,:;]/.test(answer)?6:0)),tip:sentences?'Basic punctuation is present.':'Use punctuation to make your ideas easier to follow.'}
   ];
   const total=metrics.reduce((n,m)=>n+m.score,0),progress=(()=>{try{return JSON.parse(localStorage.getItem('rafighyar-en-speaking-'+(user?.id||'guest'))||'{}')}catch(e){return {}}})();
-  const prev=progress[String(enDialogueIndex)]||{attempts:0,best:0};progress[String(enDialogueIndex)]={attempts:prev.attempts+1,best:Math.max(prev.best,total),last:total};
+  Object.keys(progress).filter(k=>/^\\d+$/.test(k)).forEach(k=>{const migrated='advanced-'+k;if(!progress[migrated])progress[migrated]=progress[k];delete progress[k];});
+  const progressKey=(d.beginner?'beginner-':'advanced-')+enDialogueIndex,prev=progress[progressKey]||{attempts:0,best:0};progress[progressKey]={attempts:prev.attempts+1,best:Math.max(prev.best,total),last:total};
   try{localStorage.setItem('rafighyar-en-speaking-'+(user?.id||'guest'),JSON.stringify(progress))}catch(e){}
   const metricHtml=metrics.map(m=>'<div class="tr-metric"><div><b>'+safeText(m.name)+'</b><strong>'+m.score+'/20</strong></div><div class="lang-progress"><div style="width:'+m.score*5+'%"></div></div><small>'+safeText(m.tip)+'</small></div>').join('');
   langEl('enDialogueFeedback').innerHTML='<div class="conversation-feedback"><b>Practice score</b><h3>'+total+'/100</h3><p>'+words.length+' words · '+used.length+' useful phrases · '+(prev.attempts+1)+' attempts on this topic</p>'+metricHtml+'<small>This is a practice estimate based on text features, not a full grammar or pronunciation assessment.</small></div><div class="conversation-model"><b>Example answer</b><p dir="ltr" lang="en">'+safeText(d.model)+'</p><button type="button" id="enSpeakModel">🔊 Listen to the English example</button> <button type="button" id="enPronunciationCheck">🎙️ Repeat and check</button><p id="enPronunciationStatus" class="lang-muted"></p><b>Language tip</b><p>'+safeText(d.note)+'</p></div><div class="lang-actions"><button type="button" id="enNextDialogue">'+(enDialogueIndex===enDialogues.length-1?'Review again':'Next practice')+'</button></div>';
@@ -767,7 +768,9 @@ function renderTrDialogue(){
   const answer=trEl('trDialogueAnswer').value.trim();
   if(answer.trim().split(/\s+/).filter(Boolean).length<(d.beginner?2:5)){trEl('trDialogueFeedback').innerHTML='<p class="lang-muted">برای بررسی بهتر، لطفاً دست‌کم دو جمله کوتاه به ترکی بنویس.</p>';return;}
   const result=scoreTrResponse(answer,d);
-  const progress=getTrSpeakingProgress(),key=String(trDialogueIndex),previous=progress[key]||{attempts:0,best:0};
+  const progress=getTrSpeakingProgress();
+  Object.keys(progress).filter(k=>/^\\d+$/.test(k)).forEach(k=>{const migrated='advanced-'+k;if(!progress[migrated])progress[migrated]=progress[k];delete progress[k];});
+  const key=(d.beginner?'beginner-':'advanced-')+trDialogueIndex,previous=progress[key]||{attempts:0,best:0};
   let xpMessage='';
   if(previous.attempts===0&&turkishProfile?.assessment_completed){
    const nextXp=Number(turkishProfile.xp||0)+10;
@@ -777,7 +780,7 @@ function renderTrDialogue(){
   }
   progress[key]={attempts:previous.attempts+1,best:Math.max(previous.best,result.score),last:result.score};
   saveTrSpeakingProgress(progress);
-  const completed=Object.keys(progress).filter(k=>progress[k].attempts>0).length;
+  const completed=Object.keys(progress).filter(k=>/^(beginner|advanced)-/.test(k)&&progress[k].attempts>0).length;
   const grade=result.score>=80?'خیلی خوب':result.score>=60?'خوب':result.score>=40?'در حال پیشرفت':'نیازمند گسترش';
   const metricHtml=result.metrics.map(m=>'<div class="tr-metric"><div><b>'+safeText(m.name)+'</b><strong>'+fa(m.score)+'/۲۰</strong></div><div class="lang-progress"><div style="width:'+m.score*5+'%"></div></div><small>'+safeText(m.detail)+'</small></div>').join('');
   trEl('trDialogueFeedback').innerHTML='<div class="conversation-feedback"><b>ارزیابی تمرین: '+grade+'</b><h3>'+fa(result.score)+' از ۱۰۰</h3><p>'+fa(result.words)+' واژه · '+fa(result.usedHints)+' عبارت پیشنهادی استفاده‌شده · '+fa(completed)+' سناریو تمرین‌شده از '+fa(trDialogues.length)+xpMessage+'</p>'+metricHtml+'<small>این امتیاز، شاخص تمرینی بر پایه طول، پیونددهنده‌ها، واژگان و خوانایی است؛ صحت کامل دستور زبان و تلفظ را نمی‌سنجد. برای هر سناریو فقط اولین ارزیابی ۱۰ امتیاز حساب می‌شود.</small></div><div class="conversation-model"><b>پاسخ نمونهٔ طبیعی در سطح پیشرفته:</b><p dir="ltr">'+safeText(d.model)+'</p><button type="button" id="trSpeakModel">🔊 شنیدن تلفظ پاسخ نمونه</button> <button type="button" id="trPronunciationCheck">🎙️ تکرار کن و بررسی کن</button><p id="trPronunciationStatus" class="lang-muted"></p><b>نکتهٔ زبانی:</b><p>'+safeText(d.note)+'</p></div><div class="lang-actions"><button type="button" id="trNextDialogue">'+(trDialogueIndex===trDialogues.length-1?'پایان و مرور دوباره':'تمرین بعدی')+'</button></div>';
