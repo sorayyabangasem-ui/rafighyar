@@ -217,10 +217,7 @@ footer{padding:24px 12px 35px}
 <section class="card"><h2>🏆 جدول رتبه‌بندی دوستان</h2><div id="leaderboard">در حال دریافت جدول...</div><p class="note">رتبه‌بندی بین کاربران رفیق‌یار نمایش داده می‌شود. برای ثبت امتیاز، اتصال اینترنت لازم است.</p><div id="syncStatus">در حال اتصال امن...</div></section>
 <footer>رفیق‌یار؛ هر روز یک قدم بهتر ✨</footer>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\\/script>');
-</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';"></script>
 <script>
 window.addEventListener('error',event=>{
  const message=event.message||'خطای ناشناخته در اجرای برنامه';
@@ -364,13 +361,17 @@ async function start(){
   }
   update();renderDailyQuiz();
   const incomingCode=new URLSearchParams(window.location.search).get('ref');
+  // ثبت دعوت در پس‌زمینه انجام می‌شود؛ هیچ درخواست درآمدزایی نباید ورود و نمایش برنامه را متوقف کند.
   if(incomingCode){
-   const {data:claimResult,error:claimError}=await withTimeout(supabaseClient.rpc('claim_referral_code',{p_code:incomingCode}),'ثبت کد دعوت');
-   if(!claimError && claimResult==='registered'){
-    document.getElementById('referralMessage').textContent='دعوت تو ثبت شد؛ خوش آمدی! اطلاعات دعوت در حساب معرف ذخیره شد.';
-   }else if(!claimError && claimResult==='invalid_code'){
-    document.getElementById('referralMessage').textContent='کد دعوت معتبر نبود؛ می‌توانی همچنان رایگان از رفیق‌یار استفاده کنی.';
-   }
+   withTimeout(supabaseClient.rpc('claim_referral_code',{p_code:incomingCode}),'ثبت کد دعوت')
+    .then(({data:claimResult,error:claimError})=>{
+     if(!claimError && claimResult==='registered'){
+      document.getElementById('referralMessage').textContent='دعوت تو ثبت شد؛ خوش آمدی! اطلاعات دعوت در حساب معرف ذخیره شد.';
+     }else if(!claimError && claimResult==='invalid_code'){
+      document.getElementById('referralMessage').textContent='کد دعوت معتبر نبود؛ می‌توانی همچنان رایگان از رفیق‌یار استفاده کنی.';
+     }
+    })
+    .catch(error=>{document.getElementById('referralMessage').textContent='ثبت دعوت فعلاً انجام نشد؛ می‌توانی از برنامه استفاده کنی و بعداً دوباره تلاش کنیم.';});
   }
   document.getElementById('syncStatus').textContent='اتصال برقرار شد؛ در حال بازیابی امتیاز قبلی...';
   const {data:stored,error:readError}=await withTimeout(supabaseClient.from('players').select('score').eq('user_id',user.id).maybeSingle(),'خواندن امتیاز قبلی');
