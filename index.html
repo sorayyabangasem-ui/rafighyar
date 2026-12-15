@@ -300,6 +300,7 @@ async function start(){
    if(error) throw error;
    user=data.user;
   }
+  update();renderDailyQuiz();
   document.getElementById('syncStatus').textContent='اتصال برقرار شد؛ در حال بازیابی امتیاز قبلی...';
   const {data:stored,error:readError}=await supabaseClient.from('players').select('score').eq('user_id',user.id).maybeSingle();
   if(!readError && stored) serverBestScore=Math.max(0,Number(stored.score)||0);
