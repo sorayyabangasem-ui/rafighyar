@@ -536,7 +536,7 @@ function startPronunciationCheck(language,target,status){
  const buttons=status.parentElement.querySelectorAll('button');buttons.forEach(x=>x.disabled=true);
  recognition.onresult=event=>{
   const heard=(event.results?.[0]?.[0]?.transcript||'').trim();
-  const clean=value=>value.toLocaleLowerCase(language==='tr'?'tr-TR':'en-US').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^\\p{L}\\p{N} ]/gu,' ').replace(/\\s+/g,' ').trim();
+  const clean=value=>value.toLocaleLowerCase(language==='tr'?'tr-TR':'en-US').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^\\p{L}\\p{N} ]/gu,' ').replace(/\s+/g,' ').trim();
   const expected=clean(target).split(' ').filter(Boolean),actual=clean(heard).split(' ').filter(Boolean);
   const dp=Array.from({length:actual.length+1},(_,i)=>Array.from({length:expected.length+1},(_,j)=>i===0?j:j===0?i:0));
   for(let i=1;i<=actual.length;i++)for(let j=1;j<=expected.length;j++)dp[i][j]=actual[i-1]===expected[j-1]?dp[i-1][j-1]:Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+1);
@@ -581,8 +581,8 @@ function renderEnDialogue(){
  });
  langEl('enCheckDialogue').addEventListener('click',()=>{
   const answer=langEl('enDialogueAnswer').value.trim();
-  if(answer.trim().split(/\\s+/).filter(Boolean).length<(d.beginner?2:4)){langEl('enDialogueFeedback').innerHTML='<p class="lang-muted">Please add a little more: at least two short sentences.</p>';return;}
-  const lower=answer.toLowerCase(),words=answer.split(/\\s+/).filter(Boolean),used=d.hints.filter(h=>lower.includes(h.toLowerCase())),isBeginner=!!d.beginner;
+  if(answer.trim().split(/\s+/).filter(Boolean).length<(d.beginner?2:4)){langEl('enDialogueFeedback').innerHTML='<p class="lang-muted">Please add a little more: at least two short sentences.</p>';return;}
+  const lower=answer.toLowerCase(),words=answer.split(/\s+/).filter(Boolean),used=d.hints.filter(h=>lower.includes(h.toLowerCase())),isBeginner=!!d.beginner;
   const connectors=['however','therefore','for example','on the other hand','although','because','ultimately','moreover','in addition'];
   const links=connectors.filter(x=>lower.includes(x));
   const sentences=(answer.match(/[.!?]/g)||[]).length;
@@ -736,7 +736,7 @@ function saveTrSpeakingProgress(progress){
 }
 function scoreTrResponse(answer,d){
  const lower=answer.toLocaleLowerCase('tr-TR');
- const words=answer.trim().split(/\\s+/).filter(Boolean),isBeginner=!!d.beginner;
+ const words=answer.trim().split(/\s+/).filter(Boolean),isBeginner=!!d.beginner;
  const connectors=['ancak','bununla birlikte','öte yandan','dolayısıyla','üstelik','her ne kadar','bu nedenle','buna rağmen','sonuç olarak','zira'];
  const usedHints=d.hints.filter(h=>lower.includes(h.toLocaleLowerCase('tr-TR')));
  const usedConnectors=connectors.filter(h=>lower.includes(h));
@@ -765,7 +765,7 @@ function renderTrDialogue(){
  });
  trEl('trCheckDialogue').addEventListener('click',async()=>{
   const answer=trEl('trDialogueAnswer').value.trim();
-  if(answer.trim().split(/\\s+/).filter(Boolean).length<(d.beginner?2:5)){trEl('trDialogueFeedback').innerHTML='<p class="lang-muted">برای بررسی بهتر، لطفاً دست‌کم دو جمله کوتاه به ترکی بنویس.</p>';return;}
+  if(answer.trim().split(/\s+/).filter(Boolean).length<(d.beginner?2:5)){trEl('trDialogueFeedback').innerHTML='<p class="lang-muted">برای بررسی بهتر، لطفاً دست‌کم دو جمله کوتاه به ترکی بنویس.</p>';return;}
   const result=scoreTrResponse(answer,d);
   const progress=getTrSpeakingProgress(),key=String(trDialogueIndex),previous=progress[key]||{attempts:0,best:0};
   let xpMessage='';
