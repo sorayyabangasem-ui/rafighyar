@@ -56,6 +56,14 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}@media(m
 .lang-muted{color:var(--muted);font-size:12px;line-height:1.9}
 #languageStatus{font-size:12px;color:var(--muted);line-height:1.9;margin-top:8px}
 
+
+/* تمرین مکالمه پیشرفته ترکی */
+#turkishConversation .conversation-prompt{background:#f4f7ff;border:1px solid #e3e8fa;border-radius:14px;padding:14px;line-height:2;margin:12px 0}
+#turkishConversation textarea{width:100%;min-height:105px;resize:vertical;border:1px solid #dfe2f2;border-radius:12px;padding:12px;font:inherit;line-height:1.9}
+#turkishConversation textarea:focus{outline:2px solid #5146c8}
+.conversation-feedback{background:#eef8f6;border-radius:13px;padding:13px;margin-top:12px;line-height:2}
+.conversation-model{background:#fff8e9;border-radius:13px;padding:13px;margin-top:10px;line-height:2}
+
 </style>
 </head>
 <body>
@@ -107,6 +115,13 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}@media(m
   <div class="lang-actions"><button type="button" id="completeTurkishLesson">درس را یاد گرفتم +۱۰ امتیاز</button><button type="button" id="turkishRetest" style="background:#2879d0">تعیین سطح مجدد</button></div>
  </div>
  <div id="turkishStatus">برای ورود به آموزش ترکی، تعیین سطح اولیه را انجام بده.</div>
+
+ <div id="turkishConversation" class="lang-panel">
+  <h3>🗣️ کارگاه مکالمهٔ پیشرفته C1</h3>
+  <p class="lang-muted">در موقعیت‌های واقعی ترکی جواب بده؛ بعد پاسخ نمونه و نکته‌های طبیعی‌تر صحبت‌کردن را ببین.</p>
+  <div id="trConversationBody"></div>
+ </div>
+
 </section>
 
 <section class="card">
@@ -423,6 +438,30 @@ async function resetTurkishAssessment(){
  if(error){trEl('turkishStatus').textContent='خطا: '+error.message;return;}
  turkishProfile=data;showTurkishGate('برای تعیین سطح مجدد ترکی آماده‌ای؟');
 }
+
+// ===== کارگاه مکالمه هدایت‌شده ترکی C1 =====
+const trDialogues=[
+ {title:'جلسه کاری؛ مخالفت محترمانه',scene:'همکارت پیشنهاد داده پروژه را بدون بررسی هزینه‌ها شروع کنید. تو مخالفی و می‌خواهی دلیل بیاوری، اما لحن حرفه‌ای و محترمانه داشته باشی.',prompt:'به همکارت پاسخ بده: چرا بهتر است قبل از شروع، هزینه‌ها و ریسک‌ها را بررسی کنیم؟',hints:['öncelikle','bunun yanı sıra','göz önünde bulundurmak','kanaatindeyim'],model:'Önerinizi anlıyorum; ancak harekete geçmeden önce maliyetleri ve olası riskleri ayrıntılı biçimde değerlendirmemizin daha sağlıklı olacağı kanaatindeyim. Aksi takdirde, ileride telafisi güç sorunlarla karşılaşabiliriz.',note:'«... olacağı kanaatindeyim» برای بیان نظر رسمی و سنجیده مناسب است. «telafisi güç» یعنی دشوار برای جبران.'},
+ {title:'بیان انتقاد سازنده',scene:'یک شرکت خدماتی کاری را با تأخیر تحویل داده و توضیح روشنی هم نداده است. می‌خواهی اعتراض کنی، بدون اینکه مکالمه تهاجمی شود.',prompt:'یک پیام رسمی بنویس و ضمن اشاره به تأخیر، درخواست توضیح و زمان‌بندی دقیق کن.',hints:['gecikme','tatmin edici','ivedilikle','takvim'],model:'Teslimat sürecinde yaşanan gecikmenin yanı sıra, tarafımıza yeterli bilgilendirme yapılmamış olması da endişe verici. Konuya ilişkin açıklamanızı ve güncellenmiş teslimat takvimini ivedilikle paylaşmanızı rica ederim.',note:'«... yanı sıra» برای افزودن نکته، «ivedilikle» برای درخواست فوری و رسمی به کار می‌رود.'},
+ {title:'بحث و استدلال؛ بررسی یک ادعا',scene:'در جمع دوستان، کسی می‌گوید کار از راه دور همیشه بهره‌وری را کاهش می‌دهد. تو می‌خواهی با دیدی متعادل با او مخالفت کنی.',prompt:'با یک استدلال متعادل پاسخ بده؛ هم محدودیت‌ها را بپذیر و هم بگو نتیجه به چه عواملی بستگی دارد.',hints:['her ne kadar','bununla birlikte','koşullara bağlı','verimlilik'],model:'Her ne kadar uzaktan çalışmanın iletişim ve ekip koordinasyonu açısından bazı zorlukları olsa da, bunun verimliliği her durumda düşürdüğünü söylemek doğru olmaz. Sonuç büyük ölçüde işin niteliğine, kullanılan araçlara ve yönetim biçimine bağlıdır.',note:'ساختار «Her ne kadar ... olsa da» برای پذیرش بخشی از حرف مقابل و سپس ارائه دیدگاه خودت بسیار طبیعی است.'}
+];
+let trDialogueIndex=0;
+function renderTrDialogue(){
+ const d=trDialogues[trDialogueIndex];
+ trEl('trConversationBody').innerHTML='<div class="level-line"><b>'+safeText(d.title)+'</b><small>تمرین '+fa(trDialogueIndex+1)+' از '+fa(trDialogues.length)+'</small></div><div class="conversation-prompt"><b>موقعیت:</b><br>'+safeText(d.scene)+'<p><b>نوبت تو:</b><br>'+safeText(d.prompt)+'</p><small>عبارت‌های پیشنهادی: '+d.hints.map(safeText).join(' · ')+'</small></div><textarea id="trDialogueAnswer" placeholder="پاسخت را به ترکی بنویس..."></textarea><div class="lang-actions"><button type="button" id="trCheckDialogue">بررسی پاسخ من</button></div><div id="trDialogueFeedback"></div>';
+ trEl('trCheckDialogue').addEventListener('click',()=>{
+  const answer=trEl('trDialogueAnswer').value.trim();
+  if(answer.length<25){trEl('trDialogueFeedback').innerHTML='<p class="lang-muted">برای بررسی بهتر، لطفاً دست‌کم یک یا دو جمله کامل به ترکی بنویس.</p>';return;}
+  const lower=answer.toLocaleLowerCase('tr-TR');
+  const used=d.hints.filter(h=>lower.includes(h.toLocaleLowerCase('tr-TR')));
+  const sentences=(answer.match(/[.!?]/g)||[]).length;
+  const feedback=used.length>=2?'خوب است؛ چند عبارت پیشرفته را طبیعی به کار برده‌ای.':used.length===1?'شروع خوبی است؛ می‌توانی از عبارت‌های پیشنهادی بیشتری استفاده کنی.':'پاسخت را با یکی از عبارت‌های پیشنهادی غنی‌تر کن.';
+  trEl('trDialogueFeedback').innerHTML='<div class="conversation-feedback"><b>بازخورد اولیه</b><p>'+feedback+'</p><p>طول پاسخ: '+fa(answer.length)+' نویسه · عبارت‌های پیشنهادی استفاده‌شده: '+fa(used.length)+' از '+fa(d.hints.length)+' · نشانه‌گذاری جمله‌ها: '+fa(sentences)+'</p><small>این بررسی خودکار و مبتنی بر واژه‌های کلیدی است؛ نمره‌دهی کامل دستور زبان یا تلفظ نیست.</small></div><div class="conversation-model"><b>پاسخ نمونهٔ طبیعی در سطح پیشرفته:</b><p dir="ltr">'+safeText(d.model)+'</p><b>نکتهٔ زبانی:</b><p>'+safeText(d.note)+'</p></div><div class="lang-actions"><button type="button" id="trNextDialogue">'+(trDialogueIndex===trDialogues.length-1?'پایان و مرور دوباره':'تمرین بعدی')+'</button></div>';
+  trEl('trNextDialogue').addEventListener('click',()=>{trDialogueIndex=(trDialogueIndex+1)%trDialogues.length;renderTrDialogue();});
+ });
+}
+renderTrDialogue();
+
 trEl('completeTurkishLesson').addEventListener('click',()=>completeTurkishLesson().catch(e=>trEl('turkishStatus').textContent='خطا: '+e.message));
 trEl('turkishRetest').addEventListener('click',()=>resetTurkishAssessment().catch(e=>trEl('turkishStatus').textContent='خطا: '+e.message));
 
