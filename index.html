@@ -422,40 +422,54 @@ function startLessonQuiz(language){
  const isTr=language==='tr',profile=isTr?turkishProfile:languageProfile;
  if(!profile?.assessment_completed)return;
  const level=profile.level||'A0',idx=Number(profile.lesson_index||0);
- const lessons=(isTr?turkishLessons:languageLessons)[level]||(isTr?turkishLessons:languageLessons).A0;
- const lesson=lessons[idx%lessons.length],correct=lesson[1];
+ const levels=isTr?turkishLessons:languageLessons,lessons=levels[level]||levels.A0;
+ const lesson=lessons[idx%lessons.length];
  if(level==='A0'){startBeginnerPractice(language,lesson,lessons,idx);return;}
- const alternatives=[...new Set(lessons.filter((item,i)=>i!==idx%lessons.length).map(item=>item[1]).filter(x=>x&&x!==correct))].slice(0,2);
- const options=[correct,...alternatives].sort(()=>Math.random()-.5);
  const prefix=isTr?'tr':'en',quizId=prefix+'LessonQuiz';
  const target=isTr?trEl('turkishLessonContent'):langEl('languageLessonContent');
  document.getElementById(quizId)?.remove();
- const translation=target.querySelector('.lang-word p');
- if(translation)translation.hidden=true;
- target.insertAdjacentHTML('beforeend','<div class="lang-panel" id="'+quizId+'"><b>📝 آزمون کوتاه درس</b><p>معنی واژهٔ نمایش‌داده‌شده در درس چیست؟</p>'+options.map((o,i)=>'<button type="button" class="lang-option" data-lesson-choice="'+i+'">'+safeText(o)+'</button>').join('')+'<p class="lang-muted" id="'+prefix+'LessonQuizStatus">فقط یک فرصت داری؛ پاسخ درست ۱۰+ و پاسخ اشتباه ۵- امتیاز دارد.</p></div>');
- const panel=document.getElementById(quizId),status=document.getElementById(prefix+'LessonQuizStatus');
- let answered=false;
- panel.querySelectorAll('[data-lesson-choice]').forEach(btn=>btn.addEventListener('click',async()=>{
-  if(answered)return;
-  answered=true;
-  panel.querySelectorAll('[data-lesson-choice]').forEach(b=>b.disabled=true);
-  if(translation)translation.hidden=false;
-  if(options[Number(btn.dataset.lessonChoice)]!==correct){
-   if(level==='A0'){status.innerHTML='🌱 اشکالی ندارد! پاسخ درست «'+safeText(correct)+'» است. دوباره تلفظ و معنی را مرور کن؛ در سطح صفر امتیازی کم نمی‌شود.<br><button type="button" id="retryBeginnerQuiz">دوباره تمرین می‌کنم</button>';document.getElementById('retryBeginnerQuiz').addEventListener('click',()=>startLessonQuiz(language));return;}
-   status.textContent='❌ پاسخ اشتباه بود؛ پاسخ درست: '+correct+'. ۵ امتیاز ازت کم می‌شود. این آزمون تمام شد.';
-   const current=isTr?turkishProfile:languageProfile;
-   const nextXp=Math.max(0,Number(current?.xp||0)-5);
-   const {data,error}=await supabaseClient.from('language_profiles').update({xp:nextXp,updated_at:new Date().toISOString()}).eq('user_id',user.id).eq('language',language).select().single();
-   if(error){status.textContent='پاسخ اشتباه بود؛ ثبت کسر ۵ امتیاز انجام نشد: '+error.message;return;}
-   if(isTr){turkishProfile=data;renderTurkish();trEl('turkishStatus').textContent='پاسخ اشتباه بود؛ ۵ امتیاز ترکی کم شد (امتیاز کمتر از صفر نمی‌شود).';}
-   else{languageProfile=data;renderLanguage();langEl('languageStatus').textContent='پاسخ اشتباه بود؛ ۵ امتیاز انگلیسی کم شد (امتیاز کمتر از صفر نمی‌شود).';}
-   return;
-  }
-  lessonProof[language]=idx;
-  status.textContent='✅ آفرین! پاسخ درست است؛ ۱۰ امتیاز در حال ثبت است…';
-  try{await (isTr?completeTurkishLesson():completeLanguageLesson());}
-  catch(e){lessonProof[language]=null;status.textContent='ثبت نشد: '+e.message;}
- }));
+ const distract=(correct,field)=>[...new Set(lessons.map(x=>x[field]).filter(x=>x&&x!==correct))];
+ const wordOptions=[lesson[1],...distract(lesson[1],1).slice(0,2)];
+ const sentenceOptions=[lesson[3],...distract(lesson[3],3).slice(0,2)];
+ const reverseOptions=[lesson[0],...distract(lesson[0],0).slice(0,2)];
+ const questions=[
+  {prompt:isTr?'معنی این واژه چیست؟':'What does this word mean?',display:lesson[0],correct:lesson[1],choices:wordOptions},
+  {prompt:isTr?'معنی این جمله چیست؟':'What does this sentence mean?',display:lesson[2],correct:lesson[3],choices:sentenceOptions},
+  {prompt:isTr?'کدام واژه با این معنی مطابقت دارد؟':'Which word matches this meaning?',display:lesson[1],correct:lesson[0],choices:reverseOptions}
+ ];
+ let step=0,score=0,locked=false;
+ function draw(){
+  if(step>=questions.length){finish();return;}
+  locked=false;
+  const q=questions[step],choices=[...q.choices];
+  for(let i=choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]];}
+  target.querySelector('.lang-word p')?.setAttribute('hidden','');
+  let panel=document.getElementById(quizId);
+  if(!panel){target.insertAdjacentHTML('beforeend','<div class="lang-panel" id="'+quizId+'"></div>');panel=document.getElementById(quizId);}
+  panel.innerHTML='<b>📝 آزمون سنجش یادگیری · سؤال '+fa(step+1)+' از ۳</b><div class="lang-progress"><div style="width:'+Math.round(step/3*100)+'%"></div></div><p class="lang-question">'+safeText(q.prompt)+'</p><div class="lang-word"><b>'+safeText(q.display)+'</b></div>'+choices.map((v,i)=>'<button type="button" class="lang-option" data-lesson-choice="'+i+'">'+safeText(v)+'</button>').join('')+'<p class="lang-muted" id="'+prefix+'LessonQuizStatus">برای هر سؤال فقط یک انتخاب داری. برای عبور از آزمون باید دست‌کم ۲ پاسخ از ۳ پاسخ درست باشد.</p>';
+  panel.querySelectorAll('[data-lesson-choice]').forEach(btn=>btn.addEventListener('click',()=>{
+   if(locked)return;locked=true;
+   panel.querySelectorAll('[data-lesson-choice]').forEach(b=>b.disabled=true);
+   const correct=choices[Number(btn.dataset.lessonChoice)]===q.correct;
+   if(correct)score++;
+   const status=panel.querySelector('#'+prefix+'LessonQuizStatus');
+   status.innerHTML=(correct?'✅ پاسخ درست بود.':'❌ پاسخ درست: <b>'+safeText(q.correct)+'</b>.')+' <button type="button" id="'+prefix+'LessonQuizNext">'+(step===2?'دیدن نتیجه':'سؤال بعدی')+'</button>';
+   panel.querySelector('#'+prefix+'LessonQuizNext').addEventListener('click',()=>{step++;draw();});
+  }));
+ }
+ async function finish(){
+  const passed=score>=2;
+  target.innerHTML='<div class="lang-panel"><b>📊 نتیجه آزمون درس</b><h2>'+fa(score)+' از ۳ پاسخ درست</h2><h3>'+(passed?'🎉 آفرین! درس را یاد گرفتی.':'🌱 هنوز به مرور بیشتری نیاز داری.')+'</h3><p>'+(passed?'با ثبت نتیجه، ۱۰ امتیاز دریافت می‌کنی و درس بعدی باز می‌شود.':'برای قبولی دست‌کم ۲ پاسخ درست لازم است. درس را مرور کن و دوباره آزمون بده؛ امتیازی کم نمی‌شود.')+'</p><button type="button" class="lang-option" id="'+prefix+'LessonQuizFinish">'+(passed?'ثبت نتیجه و رفتن به درس بعدی':'مرور درس و آزمون دوباره')+'</button></div>';
+  target.querySelector('#'+prefix+'LessonQuizFinish').addEventListener('click',async()=>{
+   if(!passed){isTr?renderTurkish():renderLanguage();return;}
+   lessonProof[language]=idx;
+   const status=isTr?trEl('turkishStatus'):langEl('languageStatus');
+   status.textContent='آزمون با موفقیت گذرانده شد؛ در حال ثبت ۱۰ امتیاز…';
+   try{await (isTr?completeTurkishLesson():completeLanguageLesson());}
+   catch(e){lessonProof[language]=null;status.textContent='ثبت پیشرفت انجام نشد: '+e.message;}
+  });
+ }
+ draw();
 }
 function chapterTestKey(language){return 'rafighyar-chapter-test-'+(user?.id||'guest')+'-'+language;}
 function getChapterTest(language){try{return JSON.parse(localStorage.getItem(chapterTestKey(language))||'null');}catch(e){return null;}}
