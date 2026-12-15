@@ -525,6 +525,28 @@ async function resetLanguageAssessment(){
  languageProfile=data;showLanguageGate('برای تعیین سطح مجدد آماده‌ای؟ پس از آزمون، مسیر آموزشی با سطح جدید تنظیم می‌شود.');
 }
 
+
+// ارزیابی تقریبی تمرین تلفظ با مقایسه متن تشخیص‌داده‌شده؛ این نمره لهجه را اندازه‌گیری نمی‌کند.
+function startPronunciationCheck(language,target,status){
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Recognition){status.textContent='تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود؛ می‌توانی جمله را گوش کنی و خودت تکرار کنی.';return;}
+ const recognition=new Recognition();recognition.lang=language==='tr'?'tr-TR':'en-US';recognition.interimResults=false;recognition.maxAlternatives=1;
+ status.textContent='🎙️ جمله را با صدای بلند تکرار کن…';
+ const buttons=status.parentElement.querySelectorAll('button');buttons.forEach(x=>x.disabled=true);
+ recognition.onresult=event=>{
+  const heard=(event.results?.[0]?.[0]?.transcript||'').trim();
+  const clean=value=>value.toLocaleLowerCase(language==='tr'?'tr-TR':'en-US').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^\\p{L}\\p{N} ]/gu,' ').replace(/\\s+/g,' ').trim();
+  const expected=clean(target).split(' ').filter(Boolean),actual=clean(heard).split(' ').filter(Boolean);
+  const dp=Array.from({length:actual.length+1},(_,i)=>Array.from({length:expected.length+1},(_,j)=>i===0?j:j===0?i:0));
+  for(let i=1;i<=actual.length;i++)for(let j=1;j<=expected.length;j++)dp[i][j]=actual[i-1]===expected[j-1]?dp[i-1][j-1]:Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+1);
+  const score=expected.length?Math.max(0,Math.round((1-dp[actual.length][expected.length]/Math.max(expected.length,actual.length,1))*100)):0;
+  status.innerHTML='<b>متنی که مرورگر شنید:</b> '+safeText(heard||'چیزی تشخیص داده نشد')+'<br><b>شباهت متن:</b> '+fa(score)+'٪<br><small>این فقط میزان شباهت متن شنیده‌شده با جمله هدف است؛ نمره دقیق تلفظ، لهجه یا آهنگ صدا نیست. دوباره گوش کن و تکرار کن.</small>';
+ };
+ recognition.onerror=event=>{status.textContent='تشخیص گفتار انجام نشد ('+event.error+'). مجوز میکروفون و اتصال اینترنت را بررسی کن.';};
+ recognition.onend=()=>buttons.forEach(x=>x.disabled=false);
+ try{recognition.start();}catch(e){status.textContent='میکروفون آماده نشد؛ دوباره تلاش کن.';buttons.forEach(x=>x.disabled=false);}
+}
+
 // ===== کارگاه گفتاری و شنیداری انگلیسی =====
 const enDialogues=[
  {title:'معرفی حرفه‌ای',scene:'You are meeting a new colleague. Introduce yourself and describe your work experience.',prompt:'Introduce yourself in 4–6 sentences. Mention your experience, strengths and current goals.',hints:['experience','responsible for','improve','goal'],model:'It is a pleasure to meet you. I have several years of experience in my field, and I enjoy solving practical problems. I am responsible for planning my work, coordinating tasks and finding ways to improve results. One of my main goals is to keep developing my professional and communication skills.',note:'از I am responsible for برای توضیح مسئولیت‌ها و از One of my main goals برای بیان هدف استفاده کن.'},
@@ -563,13 +585,14 @@ function renderEnDialogue(){
   const prev=progress[String(enDialogueIndex)]||{attempts:0,best:0};progress[String(enDialogueIndex)]={attempts:prev.attempts+1,best:Math.max(prev.best,total),last:total};
   try{localStorage.setItem('rafighyar-en-speaking-'+(user?.id||'guest'),JSON.stringify(progress))}catch(e){}
   const metricHtml=metrics.map(m=>'<div class="tr-metric"><div><b>'+safeText(m.name)+'</b><strong>'+m.score+'/20</strong></div><div class="lang-progress"><div style="width:'+m.score*5+'%"></div></div><small>'+safeText(m.tip)+'</small></div>').join('');
-  langEl('enDialogueFeedback').innerHTML='<div class="conversation-feedback"><b>Practice score</b><h3>'+total+'/100</h3><p>'+words.length+' words · '+used.length+' useful phrases · '+(prev.attempts+1)+' attempts on this topic</p>'+metricHtml+'<small>This is a practice estimate based on text features, not a full grammar or pronunciation assessment.</small></div><div class="conversation-model"><b>Example answer</b><p dir="ltr" lang="en">'+safeText(d.model)+'</p><button type="button" id="enSpeakModel">🔊 Listen to the English example</button><b>Language tip</b><p>'+safeText(d.note)+'</p></div><div class="lang-actions"><button type="button" id="enNextDialogue">'+(enDialogueIndex===enDialogues.length-1?'Review again':'Next practice')+'</button></div>';
+  langEl('enDialogueFeedback').innerHTML='<div class="conversation-feedback"><b>Practice score</b><h3>'+total+'/100</h3><p>'+words.length+' words · '+used.length+' useful phrases · '+(prev.attempts+1)+' attempts on this topic</p>'+metricHtml+'<small>This is a practice estimate based on text features, not a full grammar or pronunciation assessment.</small></div><div class="conversation-model"><b>Example answer</b><p dir="ltr" lang="en">'+safeText(d.model)+'</p><button type="button" id="enSpeakModel">🔊 Listen to the English example</button> <button type="button" id="enPronunciationCheck">🎙️ Repeat and check</button><p id="enPronunciationStatus" class="lang-muted"></p><b>Language tip</b><p>'+safeText(d.note)+'</p></div><div class="lang-actions"><button type="button" id="enNextDialogue">'+(enDialogueIndex===enDialogues.length-1?'Review again':'Next practice')+'</button></div>';
   langEl('enSpeakModel').addEventListener('click',()=>{
    if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){langEl('enVoiceStatus').textContent='Speech playback is not supported in this browser.';return;}
    window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(d.model);utterance.lang='en-US';utterance.rate=.9;
    const voices=window.speechSynthesis.getVoices(),voice=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith('en'));if(voice)utterance.voice=voice;
    window.speechSynthesis.speak(utterance);langEl('enVoiceStatus').textContent='Playing the English example…';
   });
+  langEl('enPronunciationCheck').addEventListener('click',()=>startPronunciationCheck('en',d.model,langEl('enPronunciationStatus')));
   langEl('enNextDialogue').addEventListener('click',()=>{enDialogueIndex=(enDialogueIndex+1)%enDialogues.length;renderEnDialogue();});
  });
 }
@@ -733,7 +756,7 @@ function renderTrDialogue(){
   const completed=Object.keys(progress).filter(k=>progress[k].attempts>0).length;
   const grade=result.score>=80?'خیلی خوب':result.score>=60?'خوب':result.score>=40?'در حال پیشرفت':'نیازمند گسترش';
   const metricHtml=result.metrics.map(m=>'<div class="tr-metric"><div><b>'+safeText(m.name)+'</b><strong>'+fa(m.score)+'/۲۰</strong></div><div class="lang-progress"><div style="width:'+m.score*5+'%"></div></div><small>'+safeText(m.detail)+'</small></div>').join('');
-  trEl('trDialogueFeedback').innerHTML='<div class="conversation-feedback"><b>ارزیابی تمرین: '+grade+'</b><h3>'+fa(result.score)+' از ۱۰۰</h3><p>'+fa(result.words)+' واژه · '+fa(result.usedHints)+' عبارت پیشنهادی استفاده‌شده · '+fa(completed)+' سناریو تمرین‌شده از '+fa(trDialogues.length)+xpMessage+'</p>'+metricHtml+'<small>این امتیاز، شاخص تمرینی بر پایه طول، پیونددهنده‌ها، واژگان و خوانایی است؛ صحت کامل دستور زبان و تلفظ را نمی‌سنجد. برای هر سناریو فقط اولین ارزیابی ۱۰ امتیاز حساب می‌شود.</small></div><div class="conversation-model"><b>پاسخ نمونهٔ طبیعی در سطح پیشرفته:</b><p dir="ltr">'+safeText(d.model)+'</p><button type="button" id="trSpeakModel">🔊 شنیدن تلفظ پاسخ نمونه</button><b>نکتهٔ زبانی:</b><p>'+safeText(d.note)+'</p></div><div class="lang-actions"><button type="button" id="trNextDialogue">'+(trDialogueIndex===trDialogues.length-1?'پایان و مرور دوباره':'تمرین بعدی')+'</button></div>';
+  trEl('trDialogueFeedback').innerHTML='<div class="conversation-feedback"><b>ارزیابی تمرین: '+grade+'</b><h3>'+fa(result.score)+' از ۱۰۰</h3><p>'+fa(result.words)+' واژه · '+fa(result.usedHints)+' عبارت پیشنهادی استفاده‌شده · '+fa(completed)+' سناریو تمرین‌شده از '+fa(trDialogues.length)+xpMessage+'</p>'+metricHtml+'<small>این امتیاز، شاخص تمرینی بر پایه طول، پیونددهنده‌ها، واژگان و خوانایی است؛ صحت کامل دستور زبان و تلفظ را نمی‌سنجد. برای هر سناریو فقط اولین ارزیابی ۱۰ امتیاز حساب می‌شود.</small></div><div class="conversation-model"><b>پاسخ نمونهٔ طبیعی در سطح پیشرفته:</b><p dir="ltr">'+safeText(d.model)+'</p><button type="button" id="trSpeakModel">🔊 شنیدن تلفظ پاسخ نمونه</button> <button type="button" id="trPronunciationCheck">🎙️ تکرار کن و بررسی کن</button><p id="trPronunciationStatus" class="lang-muted"></p><b>نکتهٔ زبانی:</b><p>'+safeText(d.note)+'</p></div><div class="lang-actions"><button type="button" id="trNextDialogue">'+(trDialogueIndex===trDialogues.length-1?'پایان و مرور دوباره':'تمرین بعدی')+'</button></div>';
   trEl('trSpeakModel').addEventListener('click',()=>{
    if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){trEl('trVoiceStatus').textContent='پخش صوت در این مرورگر پشتیبانی نمی‌شود.';return;}
    window.speechSynthesis.cancel();
@@ -741,6 +764,7 @@ function renderTrDialogue(){
    const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith('tr'));if(voice)utterance.voice=voice;
    window.speechSynthesis.speak(utterance);trEl('trVoiceStatus').textContent='در حال پخش پاسخ نمونه با صدای ترکی…';
   });
+  trEl('trPronunciationCheck').addEventListener('click',()=>startPronunciationCheck('tr',d.model,trEl('trPronunciationStatus')));
   trEl('trNextDialogue').addEventListener('click',()=>{trDialogueIndex=(trDialogueIndex+1)%trDialogues.length;renderTrDialogue();});
  });
 }
