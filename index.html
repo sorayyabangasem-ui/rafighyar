@@ -260,21 +260,37 @@ async function saveMyScore(){
 }
 async function refreshFriends(){
  if(!user) return;
- const codeResult=await supabaseClient.rpc('get_my_friend_code');
- if(codeResult.error) throw codeResult.error;
- document.getElementById('myFriendCode').textContent=codeResult.data||'---';
- const friendsResult=await supabaseClient.rpc('get_my_friends');
- if(friendsResult.error) throw friendsResult.error;
- const mine={user_id:user.id,username:(nameInput.value.trim()||'رفیق'),score:getScore(),avatar};
- const people=[mine,...(friendsResult.data||[])].sort((a,b)=>Number(b.score)-Number(a.score));
- document.getElementById('friendsBoard').innerHTML=people.map((p,i)=>`<div class="friend-entry"><span><b>${fa(i+1)}.</b> ${safeText(p.avatar||'😎')} ${safeText(p.username)}${p.user_id===user.id?' <span class="you-tag">تو</span>':''}</span><strong>${fa(p.score)} ⭐</strong></div>`).join('')||'هنوز دوستی اضافه نکرده‌ای.';
- if(!friendsResult.data?.length) document.getElementById('friendsBoard').innerHTML=people.map((p,i)=>`<div class="friend-entry"><span><b>${fa(i+1)}.</b> ${safeText(p.avatar||'😎')} ${safeText(p.username)} <span class="you-tag">تو</span></span><strong>${fa(p.score)} ⭐</strong></div>`).join('');
- document.getElementById('friendStatus').textContent=`${fa(friendsResult.data?.length||0)} دوست در فهرست تو`;
- const referralResult=await supabaseClient.rpc('get_my_referral_summary');
- if(!referralResult.error){
-  const total=Number(referralResult.data?.[0]?.total_referrals||0);
-  document.getElementById('referralCount').textContent=fa(total);
+ const codeEl=document.getElementById('myFriendCode');
+ let inviteCode='';
+ try{
+  const codeResult=await supabaseClient.rpc('get_my_friend_code');
+  if(!codeResult.error) inviteCode=String(codeResult.data||'').trim();
+ }catch(e){}
+ if(!inviteCode){
+  try{
+   const ownProfile=await supabaseClient.from('players').select('friend_code').eq('user_id',user.id).maybeSingle();
+   if(!ownProfile.error) inviteCode=String(ownProfile.data?.friend_code||'').trim();
+  }catch(e){}
  }
+ codeEl.textContent=inviteCode||'در حال ساخت...';
+ let friendRows=[];
+ let friendsError='';
+ try{
+  const friendsResult=await supabaseClient.rpc('get_my_friends');
+  if(friendsResult.error) friendsError=friendsResult.error.message;
+  else friendRows=friendsResult.data||[];
+ }catch(e){friendsError=e.message||'خطا در دریافت دوستان';}
+ const mine={user_id:user.id,username:(nameInput.value.trim()||'رفیق'),score:getScore(),avatar};
+ const people=[mine,...friendRows.filter(p=>p.user_id!==user.id)].sort((a,b)=>Number(b.score)-Number(a.score));
+ document.getElementById('friendsBoard').innerHTML=people.map((p,i)=>`<div class="friend-entry"><span><b>${fa(i+1)}.</b> ${safeText(p.avatar||'😎')} ${safeText(p.username)}${p.user_id===user.id?' <span class="you-tag">حساب من</span>':''}</span><strong>${fa(p.score)} ⭐</strong></div>`).join('');
+ document.getElementById('friendStatus').textContent=friendsError?'جدول حساب تو نمایش داده شد؛ دریافت دوستان با خطا روبه‌رو شد.':`${fa(friendRows.length)} دوست در فهرست تو`;
+ try{
+  const referralResult=await supabaseClient.rpc('get_my_referral_summary');
+  if(!referralResult.error){
+   const row=Array.isArray(referralResult.data)?referralResult.data[0]:referralResult.data;
+   document.getElementById('referralCount').textContent=fa(Number(row?.total_referrals||0));
+  }
+ }catch(e){}
 }
 async function addFriend(){
  const field=document.getElementById('friendCodeInput');
