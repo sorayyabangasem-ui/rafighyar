@@ -424,6 +424,7 @@ function startLessonQuiz(language){
  // پروفایل هنگام بازشدن آکادمی از پایگاه داده بارگذاری شده است؛
  // برای نمایش آزمون، درخواست شبکهٔ دوم لازم نیست و نباید رابط را معطل کند.
  const profile=isTr?turkishProfile:languageProfile;
+ if(getChapterTest(language)){statusEl.textContent='ابتدا آزمون پایان فصل را با موفقیت بگذران تا درس بعدی باز شود.';renderChapterTestGate(language);return;}
  if(!profile||profile.assessment_completed!==true){
   statusEl.textContent='نتیجه تعیین سطح هنوز در این صفحه بارگذاری نشده است. صفحه را تازه‌سازی کن و دوباره امتحان کن.';
   return;
@@ -434,6 +435,8 @@ function startLessonQuiz(language){
  if(level==='A0'){startBeginnerPractice(language,lesson,lessons,idx);return;}
  const prefix=isTr?'tr':'en',quizId=prefix+'LessonQuiz';
  const target=isTr?trEl('turkishLessonContent'):langEl('languageLessonContent');
+ if(!target){statusEl.textContent='بخش نمایش آزمون پیدا نشد؛ صفحه را تازه‌سازی کن.';return;}
+ if(!Array.isArray(lessons)||!lessons.length||!lesson){statusEl.textContent='محتوای این درس پیدا نشد؛ لطفاً گزارش بده.';return;}
  document.getElementById(quizId)?.remove();
  const distract=(correct,field)=>[...new Set(lessons.map(x=>x[field]).filter(x=>x&&x!==correct))];
  const wordOptions=[lesson[1],...distract(lesson[1],1).slice(0,2)];
@@ -589,42 +592,42 @@ function configureEnDialogue(level){
 }
 function renderEnDialogue(){
  const d=enDialogues[enDialogueIndex];
- langEl('enConversationBody').innerHTML='<div class="level-line"><b>'+safeText(d.title)+'</b><small>Practice '+fa(enDialogueIndex+1)+' of '+fa(enDialogues.length)+'</small></div><div class="conversation-prompt"><b>Situation:</b><br>'+safeText(d.scene)+'<p><b>Your turn:</b><br>'+safeText(d.prompt)+'</p><small>Useful phrases: '+d.hints.map(safeText).join(' · ')+'</small></div><textarea id="enDialogueAnswer" dir="ltr" lang="en" placeholder="Type your answer or use the microphone..."></textarea><div class="lang-actions"><button type="button" id="enStartVoice">🎙️ Speak English</button><button type="button" id="enCheckDialogue">Check my answer</button></div><p id="enVoiceStatus" class="lang-muted">Tap the microphone and speak in English. Speech recognition depends on browser support.</p><div id="enDialogueFeedback"></div>';
+ langEl('enConversationBody').innerHTML='<div class="level-line"><b>'+safeText(d.title)+'</b><small>تمرین '+fa(enDialogueIndex+1)+' از '+fa(enDialogues.length)+'</small></div><div class="conversation-prompt"><b>موقعیت:</b><br>'+safeText(d.scene)+'<p><b>نوبت تو:</b><br>'+safeText(d.prompt)+'</p><small>عبارت‌های کاربردی: '+d.hints.map(safeText).join(' · ')+'</small></div><textarea id="enDialogueAnswer" dir="ltr" lang="en" placeholder="پاسخت را به انگلیسی بنویس یا از میکروفون استفاده کن..."></textarea><div class="lang-actions"><button type="button" id="enStartVoice">🎙️ صحبت به انگلیسی</button><button type="button" id="enCheckDialogue">بررسی پاسخ من</button></div><p id="enVoiceStatus" class="lang-muted">برای صحبت، میکروفون را بزن. تبدیل گفتار به متن به پشتیبانی مرورگر بستگی دارد.</p><div id="enDialogueFeedback"></div>';
  langEl('enStartVoice').addEventListener('click',()=>{
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!Recognition){langEl('enVoiceStatus').textContent='Speech recognition is not supported in this browser. You can type your answer or try Chrome.';return;}
+  if(!Recognition){langEl('enVoiceStatus').textContent='تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود؛ می‌توانی پاسخ را تایپ کنی یا از Chrome استفاده کنی.';return;}
   const recognition=new Recognition();recognition.lang='en-US';recognition.interimResults=false;recognition.maxAlternatives=1;
-  langEl('enVoiceStatus').textContent='🎙️ Listening… speak in English.';langEl('enStartVoice').disabled=true;
-  recognition.onresult=event=>{const spoken=event.results?.[0]?.[0]?.transcript||'';const box=langEl('enDialogueAnswer');box.value=(box.value?box.value+' ':'')+spoken;langEl('enVoiceStatus').textContent='Speech converted to text. You can edit it before checking.';};
-  recognition.onerror=event=>{langEl('enVoiceStatus').textContent='Speech recognition failed ('+event.error+'). Check microphone permission and connection.';};
+  langEl('enVoiceStatus').textContent='🎙️ گوش می‌دهم؛ به انگلیسی صحبت کن…';langEl('enStartVoice').disabled=true;
+  recognition.onresult=event=>{const spoken=event.results?.[0]?.[0]?.transcript||'';const box=langEl('enDialogueAnswer');box.value=(box.value?box.value+' ':'')+spoken;langEl('enVoiceStatus').textContent='گفتارت به متن تبدیل شد؛ پیش از بررسی می‌توانی آن را ویرایش کنی.';};
+  recognition.onerror=event=>{langEl('enVoiceStatus').textContent='تشخیص گفتار انجام نشد ('+event.error+'). اجازهٔ میکروفون و اتصال اینترنت را بررسی کن.';};
   recognition.onend=()=>{langEl('enStartVoice').disabled=false;};
-  try{recognition.start();}catch(e){langEl('enVoiceStatus').textContent='Could not start the microphone. Please try again.';langEl('enStartVoice').disabled=false;}
+  try{recognition.start();}catch(e){langEl('enVoiceStatus').textContent='میکروفون شروع نشد؛ دوباره تلاش کن.';langEl('enStartVoice').disabled=false;}
  });
  langEl('enCheckDialogue').addEventListener('click',()=>{
   const answer=langEl('enDialogueAnswer').value.trim();
-  if(answer.trim().split(/\s+/).filter(Boolean).length<(d.beginner?2:4)){langEl('enDialogueFeedback').innerHTML='<p class="lang-muted">Please add a little more: at least two short sentences.</p>';return;}
+  if(answer.trim().split(/\s+/).filter(Boolean).length<(d.beginner?2:4)){langEl('enDialogueFeedback').innerHTML='<p class="lang-muted">برای بررسی بهتر، دست‌کم دو جمله کوتاه به انگلیسی بنویس.</p>';return;}
   const lower=answer.toLowerCase(),words=answer.split(/\s+/).filter(Boolean),used=d.hints.filter(h=>lower.includes(h.toLowerCase())),isBeginner=!!d.beginner;
   const connectors=['however','therefore','for example','on the other hand','although','because','ultimately','moreover','in addition'];
   const links=connectors.filter(x=>lower.includes(x));
   const sentences=(answer.match(/[.!?]/g)||[]).length;
   const metrics=[
-   {name:'Answer development',score:Math.min(20,Math.round(words.length/(isBeginner?8:40)*20)),tip:words.length>=(isBeginner?6:40)?'Your answer is well developed.':'Add a little more detail.'},
-   {name:'Fluency and linking',score:Math.min(20,links.length*7+(isBeginner?8:0)),tip:links.length?'Good use of linking expressions.':(isBeginner?'Try joining your ideas with and.':'Try connectors such as however, because or therefore.')},
-   {name:'Useful vocabulary',score:Math.min(20,used.length*6),tip:used.length+' suggested expressions used.'},
-   {name:'Sentence variety',score:Math.min(20,Math.max(0,sentences-1)*7+(words.length>=(isBeginner?5:30)?6:0)),tip:sentences>=2?'You used more than one sentence.':'Try writing two complete sentences.'},
-   {name:'Clarity and punctuation',score:Math.min(20,sentences*7+(/[,:;]/.test(answer)?6:0)),tip:sentences?'Basic punctuation is present.':'Use punctuation to make your ideas easier to follow.'}
+   {name:'گسترش پاسخ',score:Math.min(20,Math.round(words.length/(isBeginner?8:40)*20)),tip:words.length>=(isBeginner?6:40)?'پاسخت به‌اندازه کافی گسترش یافته است.':'کمی جزئیات بیشتر اضافه کن.'},
+   {name:'روانی و پیوند جمله‌ها',score:Math.min(20,links.length*7+(isBeginner?8:0)),tip:links.length?'از عبارت‌های پیونددهنده خوب استفاده کردی.':(isBeginner?'با واژهٔ and ایده‌هایت را به هم پیوند بده.':'از پیونددهنده‌هایی مانند however، because یا therefore استفاده کن.')},
+   {name:'واژگان کاربردی',score:Math.min(20,used.length*6),tip:used.length+ عبارت پیشنهادی را به کار بردی.'},
+   {name:'تنوع جمله‌ها',score:Math.min(20,Math.max(0,sentences-1)*7+(words.length>=(isBeginner?5:30)?6:0)),tip:sentences>=2?'بیش از یک جمله به کار بردی.':'دو جمله کامل بنویس.'},
+   {name:'شفافیت و نشانه‌گذاری',score:Math.min(20,sentences*7+(/[,:;]/.test(answer)?6:0)),tip:sentences?'نشانه‌گذاری پایه رعایت شده است.':'برای خوانایی بهتر از نشانه‌گذاری استفاده کن.'}
   ];
   const total=metrics.reduce((n,m)=>n+m.score,0),progress=(()=>{try{return JSON.parse(localStorage.getItem('rafighyar-en-speaking-'+(user?.id||'guest'))||'{}')}catch(e){return {}}})();
   Object.keys(progress).filter(k=>/^\\d+$/.test(k)).forEach(k=>{const migrated='advanced-'+k;if(!progress[migrated])progress[migrated]=progress[k];delete progress[k];});
   const progressKey=(d.beginner?'beginner-':'advanced-')+enDialogueIndex,prev=progress[progressKey]||{attempts:0,best:0};progress[progressKey]={attempts:prev.attempts+1,best:Math.max(prev.best,total),last:total};
   try{localStorage.setItem('rafighyar-en-speaking-'+(user?.id||'guest'),JSON.stringify(progress))}catch(e){}
   const metricHtml=metrics.map(m=>'<div class="tr-metric"><div><b>'+safeText(m.name)+'</b><strong>'+m.score+'/20</strong></div><div class="lang-progress"><div style="width:'+m.score*5+'%"></div></div><small>'+safeText(m.tip)+'</small></div>').join('');
-  langEl('enDialogueFeedback').innerHTML='<div class="conversation-feedback"><b>Practice score</b><h3>'+total+'/100</h3><p>'+words.length+' words · '+used.length+' useful phrases · '+(prev.attempts+1)+' attempts on this topic</p>'+metricHtml+'<small>This is a practice estimate based on text features, not a full grammar or pronunciation assessment.</small></div><div class="conversation-model"><b>Example answer</b><p dir="ltr" lang="en">'+safeText(d.model)+'</p><button type="button" id="enSpeakModel">🔊 Listen to the English example</button> <button type="button" id="enPronunciationCheck">🎙️ Repeat and check</button><p id="enPronunciationStatus" class="lang-muted"></p><b>Language tip</b><p>'+safeText(d.note)+'</p></div><div class="lang-actions"><button type="button" id="enNextDialogue">'+(enDialogueIndex===enDialogues.length-1?'Review again':'Next practice')+'</button></div>';
+  langEl('enDialogueFeedback').innerHTML='<div class="conversation-feedback"><b>ارزیابی تمرین</b><h3>'+total+'/100</h3><p>'+words.length+' واژه · '+used.length+' عبارت کاربردی · '+(prev.attempts+1)+' بار تمرین این موضوع</p>'+metricHtml+'<small>این ارزیابی تقریبی و بر پایه ویژگی‌های متن است؛ آزمون کامل دستور زبان یا تلفظ نیست.</small></div><div class="conversation-model"><b>پاسخ نمونه</b><p dir="ltr" lang="en">'+safeText(d.model)+'</p><button type="button" id="enSpeakModel">🔊 شنیدن پاسخ نمونه انگلیسی</button> <button type="button" id="enPronunciationCheck">🎙️ تکرار و بررسی گفتار</button><p id="enPronunciationStatus" class="lang-muted"></p><b>نکته زبانی</b><p>'+safeText(d.note)+'</p></div><div class="lang-actions"><button type="button" id="enNextDialogue">'+(enDialogueIndex===enDialogues.length-1?'مرور دوباره':'تمرین بعدی')+'</button></div>';
   langEl('enSpeakModel').addEventListener('click',()=>{
-   if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){langEl('enVoiceStatus').textContent='Speech playback is not supported in this browser.';return;}
+   if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){langEl('enVoiceStatus').textContent='پخش صوت در این مرورگر پشتیبانی نمی‌شود.';return;}
    window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(d.model);utterance.lang='en-US';utterance.rate=.9;
    const voices=window.speechSynthesis.getVoices(),voice=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith('en'));if(voice)utterance.voice=voice;
-   window.speechSynthesis.speak(utterance);langEl('enVoiceStatus').textContent='Playing the English example…';
+   window.speechSynthesis.speak(utterance);langEl('enVoiceStatus').textContent='در حال پخش پاسخ نمونه انگلیسی…';
   });
   langEl('enPronunciationCheck').addEventListener('click',()=>startPronunciationCheck('en',d.model,langEl('enPronunciationStatus')));
   langEl('enNextDialogue').addEventListener('click',()=>{enDialogueIndex=(enDialogueIndex+1)%enDialogues.length;renderEnDialogue();});
@@ -821,14 +824,18 @@ function renderTrDialogue(){
 renderTrDialogue();
 
 trEl('completeTurkishLesson').addEventListener('click',()=>{
- trEl('turkishStatus').textContent='در حال آماده‌سازی آزمون درس ترکی...';
- startLessonQuiz('tr').catch(e=>{console.error('Turkish lesson quiz error:',e);trEl('turkishStatus').textContent='آزمون ترکی باز نشد: '+(e?.message||String(e));});
+ const status=trEl('turkishStatus');
+ status.textContent='در حال آماده‌سازی آزمون درس ترکی...';
+ try{startLessonQuiz('tr');}
+ catch(e){console.error('Turkish lesson quiz error:',e);status.textContent='آزمون ترکی باز نشد: '+(e?.message||String(e));}
 });
 trEl('turkishRetest').addEventListener('click',()=>resetTurkishAssessment().catch(e=>trEl('turkishStatus').textContent='خطا: '+e.message));
 
 langEl('completeLanguageLesson').addEventListener('click',()=>{
- langEl('languageStatus').textContent='در حال آماده‌سازی آزمون درس انگلیسی...';
- startLessonQuiz('en').catch(e=>{console.error('English lesson quiz error:',e);langEl('languageStatus').textContent='آزمون انگلیسی باز نشد: '+(e?.message||String(e));});
+ const status=langEl('languageStatus');
+ status.textContent='در حال آماده‌سازی آزمون درس انگلیسی...';
+ try{startLessonQuiz('en');}
+ catch(e){console.error('English lesson quiz error:',e);status.textContent='آزمون انگلیسی باز نشد: '+(e?.message||String(e));}
 });
 langEl('languageRetest').addEventListener('click',()=>resetLanguageAssessment().catch(e=>langEl('languageStatus').textContent='خطا: '+e.message));
 
