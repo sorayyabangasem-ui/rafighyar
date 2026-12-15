@@ -544,17 +544,24 @@ function renderTrDialogue(){
   recognition.onend=()=>{trEl('trStartVoice').disabled=false;};
   try{recognition.start();}catch(e){trEl('trVoiceStatus').textContent='میکروفون آماده نشد؛ دوباره تلاش کن.';trEl('trStartVoice').disabled=false;}
  });
- trEl('trCheckDialogue').addEventListener('click',()=>{
+ trEl('trCheckDialogue').addEventListener('click',async()=>{
   const answer=trEl('trDialogueAnswer').value.trim();
   if(answer.length<25){trEl('trDialogueFeedback').innerHTML='<p class="lang-muted">برای بررسی بهتر، لطفاً دست‌کم یک یا دو جمله کامل به ترکی بنویس.</p>';return;}
   const result=scoreTrResponse(answer,d);
   const progress=getTrSpeakingProgress(),key=String(trDialogueIndex),previous=progress[key]||{attempts:0,best:0};
+  let xpMessage='';
+  if(previous.attempts===0&&turkishProfile?.assessment_completed){
+   const nextXp=Number(turkishProfile.xp||0)+10;
+   const {data,error}=await supabaseClient.from('language_profiles').update({xp:nextXp,updated_at:new Date().toISOString()}).eq('user_id',user.id).eq('language','tr').select().single();
+   if(error){trEl('trDialogueFeedback').innerHTML='<p class="lang-muted">ارزیابی انجام شد، اما ثبت ۱۰ امتیاز ترکی با خطا روبه‌رو شد: '+safeText(error.message)+'؛ دوباره بررسی پاسخ را بزن.</p>';return;}
+   turkishProfile=data;renderTurkish();xpMessage=' · 🎉 ۱۰ امتیاز ترکی گرفتی!';
+  }
   progress[key]={attempts:previous.attempts+1,best:Math.max(previous.best,result.score),last:result.score};
   saveTrSpeakingProgress(progress);
   const completed=Object.keys(progress).filter(k=>progress[k].attempts>0).length;
   const grade=result.score>=80?'خیلی خوب':result.score>=60?'خوب':result.score>=40?'در حال پیشرفت':'نیازمند گسترش';
   const metricHtml=result.metrics.map(m=>'<div class="tr-metric"><div><b>'+safeText(m.name)+'</b><strong>'+fa(m.score)+'/۲۰</strong></div><div class="lang-progress"><div style="width:'+m.score*5+'%"></div></div><small>'+safeText(m.detail)+'</small></div>').join('');
-  trEl('trDialogueFeedback').innerHTML='<div class="conversation-feedback"><b>ارزیابی تمرین: '+grade+'</b><h3>'+fa(result.score)+' از ۱۰۰</h3><p>'+fa(result.words)+' واژه · '+fa(result.usedHints)+' عبارت پیشنهادی استفاده‌شده · '+fa(completed)+' سناریو تمرین‌شده از '+fa(trDialogues.length)+'</p>'+metricHtml+'<small>این امتیاز، شاخص تمرینی بر پایه طول، پیونددهنده‌ها، واژگان و خوانایی است؛ صحت کامل دستور زبان و تلفظ را نمی‌سنجد.</small></div><div class="conversation-model"><b>پاسخ نمونهٔ طبیعی در سطح پیشرفته:</b><p dir="ltr">'+safeText(d.model)+'</p><button type="button" id="trSpeakModel">🔊 شنیدن تلفظ پاسخ نمونه</button><b>نکتهٔ زبانی:</b><p>'+safeText(d.note)+'</p></div><div class="lang-actions"><button type="button" id="trNextDialogue">'+(trDialogueIndex===trDialogues.length-1?'پایان و مرور دوباره':'تمرین بعدی')+'</button></div>';
+  trEl('trDialogueFeedback').innerHTML='<div class="conversation-feedback"><b>ارزیابی تمرین: '+grade+'</b><h3>'+fa(result.score)+' از ۱۰۰</h3><p>'+fa(result.words)+' واژه · '+fa(result.usedHints)+' عبارت پیشنهادی استفاده‌شده · '+fa(completed)+' سناریو تمرین‌شده از '+fa(trDialogues.length)+xpMessage+'</p>'+metricHtml+'<small>این امتیاز، شاخص تمرینی بر پایه طول، پیونددهنده‌ها، واژگان و خوانایی است؛ صحت کامل دستور زبان و تلفظ را نمی‌سنجد. برای هر سناریو فقط اولین ارزیابی ۱۰ امتیاز حساب می‌شود.</small></div><div class="conversation-model"><b>پاسخ نمونهٔ طبیعی در سطح پیشرفته:</b><p dir="ltr">'+safeText(d.model)+'</p><button type="button" id="trSpeakModel">🔊 شنیدن تلفظ پاسخ نمونه</button><b>نکتهٔ زبانی:</b><p>'+safeText(d.note)+'</p></div><div class="lang-actions"><button type="button" id="trNextDialogue">'+(trDialogueIndex===trDialogues.length-1?'پایان و مرور دوباره':'تمرین بعدی')+'</button></div>';
   trEl('trSpeakModel').addEventListener('click',()=>{
    if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){trEl('trVoiceStatus').textContent='پخش صوت در این مرورگر پشتیبانی نمی‌شود.';return;}
    window.speechSynthesis.cancel();
