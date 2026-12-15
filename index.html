@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#5146c8">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="icon" href="icon-192.png">
 <title>رفیق‌یار</title>
 <style>
 :root{--purple:#5146c8;--blue:#2879d0;--teal:#20b7ad;--ink:#202544;--muted:#6b7190;--line:#edf0fa}
@@ -314,5 +314,15 @@ langEl('languageRetest').addEventListener('click',()=>resetLanguageAssessment().
 
 update();start().then(()=>loadLanguageProfile().catch(e=>{langEl('languageGate').textContent='خطا در بارگذاری آکادمی زبان: '+e.message+' — بررسی کن SQL زبان اجرا شده باشد.';langEl('languageStatus').textContent='اتصال به آکادمی زبان برقرار نشد.';}));
 </script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .catch(error => console.warn('ثبت سرویس‌ورکر انجام نشد:', error));
+  });
+}
+</script>
+
 </body>
 </html>
