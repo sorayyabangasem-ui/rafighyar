@@ -28,6 +28,16 @@ small{color:var(--muted);font-size:12px}.stats{display:grid;grid-template-column
 .word{background:#f4f7ff;border-radius:14px;padding:13px}.word b{color:var(--purple);font-size:20px}
 .rank-row{display:flex;justify-content:space-between;align-items:center;padding:12px 10px;margin:7px 0;border:1px solid #eef0f8;border-radius:14px;background:#fff}.rank-left{display:flex;align-items:center;gap:10px;min-width:0}.rank-num{width:32px;height:32px;flex-shrink:0;border-radius:11px;background:#f0f2ff;display:grid;place-items:center;color:var(--purple);font-weight:bold}.rank-row.gold{background:linear-gradient(100deg,#fff8df,#fff);border-color:#f1d47a}.rank-row.silver{background:linear-gradient(100deg,#f1f4f8,#fff);border-color:#d5dce5}.rank-row.bronze{background:linear-gradient(100deg,#fff0e6,#fff);border-color:#e9c1a5}.rank-row.you-row{outline:2px solid #5146c8;outline-offset:1px}.rank-row.gold .rank-num{background:#f7d76b;color:#654900}.rank-row.silver .rank-num{background:#dce3eb;color:#455366}.rank-row.bronze .rank-num{background:#e9b894;color:#633b20}.you-tag{font-size:11px;background:#eeedff;color:var(--purple);padding:4px 7px;border-radius:20px;margin-right:4px;white-space:nowrap}
 .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 14px}.podium-card{border-radius:15px;padding:12px 5px;text-align:center;background:#f5f6fb;border:1px solid #e9ebf4;min-width:0}.podium-card.first{background:linear-gradient(160deg,#fff4c9,#fffdf5);border-color:#efd16b;transform:translateY(-4px)}.podium-card.second{background:linear-gradient(160deg,#edf1f6,#fff);border-color:#d3dce7}.podium-card.third{background:linear-gradient(160deg,#fff0e5,#fff);border-color:#e8c0a2}.podium-medal{font-size:25px}.podium-avatar{font-size:25px;margin:5px 0}.podium-name{font-size:12px;font-weight:bold;overflow-wrap:anywhere}.podium-score{font-size:12px;color:var(--purple);font-weight:bold;margin-top:5px}.rank-caption{font-size:12px;color:var(--muted);margin:12px 2px 6px}.note{font-size:12px;line-height:1.9;background:#fff8e9;border-radius:12px;padding:10px;color:#85631b}
+.friend-code{display:flex;align-items:center;gap:8px;background:#f3f1ff;border:1px dashed #b9b2f2;border-radius:13px;padding:11px;margin:10px 0}
+.friend-code strong{font-size:20px;letter-spacing:2px;color:var(--purple);flex:1;text-align:center}
+.friend-actions{display:flex;gap:8px;align-items:center}
+.friend-actions input{flex:1;min-width:0;margin:8px 0}
+.friend-actions button,.friend-code button{padding:10px 12px;white-space:nowrap;font-size:13px}
+.friend-entry{display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid var(--line)}
+.friend-entry:last-child{border-bottom:0}
+.friend-entry span{display:flex;align-items:center;gap:8px;min-width:0}
+.friend-entry small{white-space:nowrap}
+#friendStatus{font-size:12px;color:var(--muted);line-height:1.8;margin-top:8px}
 #syncStatus{font-size:12px;line-height:1.8;color:var(--muted);margin-top:10px}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}@media(max-width:360px){.badges{grid-template-columns:repeat(2,1fr)}}
 </style>
@@ -50,6 +60,15 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}@media(m
 <section class="card"><h2>🎯 مأموریت‌های امروز</h2><label class="task"><input type="checkbox" data-points="10"> ۱۵ دقیقه مطالعه یا یادگیری</label><label class="task"><input type="checkbox" data-points="10"> مرتب کردن میز یا اتاق</label><label class="task"><input type="checkbox" data-points="10"> ۱۰ دقیقه حرکت و ورزش</label><small>با انجام هر مأموریت ۱۰ امتیاز می‌گیری.</small></section>
 <section class="card"><h2>🧠 آزمون کوتاه</h2><p>کدام عدد ادامه این دنباله است؟ ۲، ۴، ۸، ۱۶، ؟</p><button class="option" data-answer="no" type="button">۱۸</button><button class="option" data-answer="yes" type="button">۳۲</button><button class="option" data-answer="no" type="button">۲۴</button><p id="feedback"></p><small>پاسخ درست ۲۰ امتیاز دارد.</small></section>
 <section class="card"><h2>📘 واژه انگلیسی امروز</h2><div class="word"><b>Improve</b><p>یعنی «بهتر کردن / پیشرفت کردن».</p><small>مثال: I want to improve. یعنی می‌خواهم پیشرفت کنم.</small></div></section>
+<section class="card">
+ <h2>🤝 دوستان من</h2>
+ <p class="note">کد اختصاصی‌ات را برای دوستت بفرست. او می‌تواند با وارد کردن این کد، به فهرست دوستانت اضافه شود.</p>
+ <div class="friend-code"><span>کد من:</span><strong id="myFriendCode">...</strong><button id="copyFriendCode" type="button">کپی کد</button></div>
+ <div class="friend-actions"><input id="friendCodeInput" type="text" maxlength="8" placeholder="کد دوستت را وارد کن"><button id="addFriendBtn" type="button">افزودن دوست</button></div>
+ <div id="friendStatus">در حال آماده‌سازی کد دوستی...</div>
+ <h2 style="margin-top:18px">🏅 رتبه‌بندی دوستان من</h2>
+ <div id="friendsBoard">در حال دریافت فهرست دوستان...</div>
+</section>
 <section class="card"><h2>🏆 جدول رتبه‌بندی دوستان</h2><div id="leaderboard">در حال دریافت جدول...</div><p class="note">رتبه‌بندی بین کاربران رفیق‌یار نمایش داده می‌شود. برای ثبت امتیاز، اتصال اینترنت لازم است.</p><div id="syncStatus">در حال اتصال امن...</div></section>
 <footer>رفیق‌یار؛ هر روز یک قدم بهتر ✨</footer>
 </main>
@@ -87,7 +106,31 @@ async function saveMyScore(){
  const {error}=await supabaseClient.rpc('save_my_score',{p_username:username,p_score:getScore(),p_avatar:avatar});
  if(error) throw error;
  await loadLeaderboard();
+ await refreshFriends();
  document.getElementById('syncStatus').textContent='امتیاز تو با موفقیت همگام شد. ✓';
+}
+async function refreshFriends(){
+ if(!user) return;
+ const codeResult=await supabaseClient.rpc('get_my_friend_code');
+ if(codeResult.error) throw codeResult.error;
+ document.getElementById('myFriendCode').textContent=codeResult.data||'---';
+ const friendsResult=await supabaseClient.rpc('get_my_friends');
+ if(friendsResult.error) throw friendsResult.error;
+ const mine={user_id:user.id,username:(nameInput.value.trim()||'رفیق'),score:getScore(),avatar};
+ const people=[mine,...(friendsResult.data||[])].sort((a,b)=>Number(b.score)-Number(a.score));
+ document.getElementById('friendsBoard').innerHTML=people.map((p,i)=>`<div class="friend-entry"><span><b>${fa(i+1)}.</b> ${safeText(p.avatar||'😎')} ${safeText(p.username)}${p.user_id===user.id?' <span class="you-tag">تو</span>':''}</span><strong>${fa(p.score)} ⭐</strong></div>`).join('')||'هنوز دوستی اضافه نکرده‌ای.';
+ if(!friendsResult.data?.length) document.getElementById('friendsBoard').innerHTML=people.map((p,i)=>`<div class="friend-entry"><span><b>${fa(i+1)}.</b> ${safeText(p.avatar||'😎')} ${safeText(p.username)} <span class="you-tag">تو</span></span><strong>${fa(p.score)} ⭐</strong></div>`).join('');
+ document.getElementById('friendStatus').textContent=`${fa(friendsResult.data?.length||0)} دوست در فهرست تو`;
+}
+async function addFriend(){
+ const field=document.getElementById('friendCodeInput');
+ const code=field.value.trim().toUpperCase();
+ if(!code){document.getElementById('friendStatus').textContent='اول کد دوستت را وارد کن.';return;}
+ const {data,error}=await supabaseClient.rpc('add_friend_by_code',{p_code:code});
+ if(error){document.getElementById('friendStatus').textContent='خطا: '+error.message;return;}
+ document.getElementById('friendStatus').textContent=data||'دوست اضافه شد.';
+ field.value='';
+ await refreshFriends();
 }
 function queueSave(){
  if(!user) return;
@@ -124,6 +167,12 @@ boxes.forEach(b=>b.addEventListener('change',update));
 nameInput.addEventListener('input',()=>{localStorage.setItem('ryName',nameInput.value);update()});
 document.querySelectorAll('[data-avatar]').forEach(btn=>btn.addEventListener('click',()=>{avatar=btn.dataset.avatar;localStorage.setItem('ryAvatar',avatar);update()}));
 document.querySelectorAll('[data-answer]').forEach(btn=>btn.addEventListener('click',()=>{if(btn.dataset.answer==='yes'){if(!quizDone){quizDone=true;localStorage.setItem('ryQuiz','yes')}document.getElementById('feedback').textContent='آفرین! پاسخ درست بود؛ ۲۰ امتیاز گرفتی 🎉'}else{document.getElementById('feedback').textContent='یک بار دیگر فکر کن!'}update()}));
+document.getElementById('addFriendBtn').addEventListener('click',()=>addFriend().catch(e=>document.getElementById('friendStatus').textContent='خطا: '+e.message));
+document.getElementById('copyFriendCode').addEventListener('click',async()=>{
+ const code=document.getElementById('myFriendCode').textContent;
+ try{await navigator.clipboard.writeText(code);document.getElementById('friendStatus').textContent='کد دوستی کپی شد؛ برای دوستت بفرست.';}
+ catch(e){document.getElementById('friendStatus').textContent='کد را نگه دار و دستی کپی کن: '+code;}
+});
 update();start();
 </script>
 </body>
