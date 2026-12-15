@@ -416,7 +416,7 @@ function renderDailyQuiz(){
 }
 
 renderDailyQuiz();
-document.getElementById('feedback').textContent=quizDone?'آفرین! پاسخ درست را قبلاً پیدا کردی.':'';
+// پیام آزمون روزانه از طریق dailyQuizFeedback مدیریت می‌شود؛ عنصر feedback قدیمی حذف شده است.
 boxes.forEach(b=>b.addEventListener('change',update));
 nameInput.addEventListener('input',()=>{localStorage.setItem('ryName',nameInput.value);update()});
 document.querySelectorAll('[data-avatar]').forEach(btn=>btn.addEventListener('click',()=>{avatar=btn.dataset.avatar;localStorage.setItem('ryAvatar',avatar);update()}));
