@@ -613,7 +613,7 @@ function renderEnDialogue(){
   const metrics=[
    {name:'گسترش پاسخ',score:Math.min(20,Math.round(words.length/(isBeginner?8:40)*20)),tip:words.length>=(isBeginner?6:40)?'پاسخت به‌اندازه کافی گسترش یافته است.':'کمی جزئیات بیشتر اضافه کن.'},
    {name:'روانی و پیوند جمله‌ها',score:Math.min(20,links.length*7+(isBeginner?8:0)),tip:links.length?'از عبارت‌های پیونددهنده خوب استفاده کردی.':(isBeginner?'با واژهٔ and ایده‌هایت را به هم پیوند بده.':'از پیونددهنده‌هایی مانند however، because یا therefore استفاده کن.')},
-   {name:'واژگان کاربردی',score:Math.min(20,used.length*6),tip:used.length+ عبارت پیشنهادی را به کار بردی.'},
+   {name:'واژگان کاربردی',score:Math.min(20,used.length*6),tip:used.length+' عبارت پیشنهادی را به کار بردی.'},
    {name:'تنوع جمله‌ها',score:Math.min(20,Math.max(0,sentences-1)*7+(words.length>=(isBeginner?5:30)?6:0)),tip:sentences>=2?'بیش از یک جمله به کار بردی.':'دو جمله کامل بنویس.'},
    {name:'شفافیت و نشانه‌گذاری',score:Math.min(20,sentences*7+(/[,:;]/.test(answer)?6:0)),tip:sentences?'نشانه‌گذاری پایه رعایت شده است.':'برای خوانایی بهتر از نشانه‌گذاری استفاده کن.'}
   ];
