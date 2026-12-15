@@ -114,12 +114,12 @@ const boxes=[...document.querySelectorAll('input[type=checkbox]')];
 const scoreEl=document.getElementById('score');
 let quizDone=localStorage.getItem('ryQuiz')==='yes';
 let avatar=localStorage.getItem('ryAvatar')||'😎';
-let user=null, syncTimer=null;
+let user=null, syncTimer=null, serverBestScore=0;
 const nameInput=document.getElementById('name');
 nameInput.value=localStorage.getItem('ryName')||'';
 function fa(n){return new Intl.NumberFormat('fa-IR').format(n)}
 function safeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function getScore(){return boxes.reduce((s,b)=>s+(b.checked?Number(b.dataset.points):0),0)+(quizDone?20:0)}
+function getScore(){const localScore=boxes.reduce((s,b)=>s+(b.checked?Number(b.dataset.points):0),0)+(quizDone?20:0);return Math.max(localScore,serverBestScore)}
 function levelFor(n){if(n>=500)return {name:'قهرمان 🏆',base:500,next:1000};if(n>=250)return {name:'حرفه‌ای 🚀',base:250,next:500};if(n>=100)return {name:'کوشا ⭐',base:100,next:250};return {name:'تازه‌کار 🌱',base:0,next:100}}
 function renderLeaderboard(entries){
  const medals=['🥇','🥈','🥉'];const top=entries.slice(0,3);
@@ -136,8 +136,12 @@ async function loadLeaderboard(){
 async function saveMyScore(){
  if(!user) return;
  const username=(nameInput.value.trim()||'رفیق').slice(0,20);
- const {error}=await supabaseClient.rpc('save_my_score',{p_username:username,p_score:getScore(),p_avatar:avatar});
+ const {data:stored,error:readError}=await supabaseClient.from('players').select('score').eq('user_id',user.id).maybeSingle();
+ if(!readError && stored) serverBestScore=Math.max(serverBestScore,Number(stored.score)||0);
+ const safeScore=Math.max(getScore(),serverBestScore);
+ const {error}=await supabaseClient.rpc('save_my_score',{p_username:username,p_score:safeScore,p_avatar:avatar});
  if(error) throw error;
+ serverBestScore=Math.max(serverBestScore,safeScore);
  await loadLeaderboard();
  await refreshFriends();
  document.getElementById('syncStatus').textContent='امتیاز تو با موفقیت همگام شد. ✓';
@@ -193,7 +197,9 @@ async function start(){
    if(error) throw error;
    user=data.user;
   }
-  document.getElementById('syncStatus').textContent='اتصال برقرار شد؛ در حال دریافت جدول...';
+  document.getElementById('syncStatus').textContent='اتصال برقرار شد؛ در حال بازیابی امتیاز قبلی...';
+  const {data:stored,error:readError}=await supabaseClient.from('players').select('score').eq('user_id',user.id).maybeSingle();
+  if(!readError && stored) serverBestScore=Math.max(0,Number(stored.score)||0);
   await loadLeaderboard();
   await saveMyScore();
  }catch(e){
