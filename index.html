@@ -351,11 +351,24 @@ async function start(){
   document.getElementById('syncStatus').textContent='اتصال برقرار شد؛ در حال بازیابی امتیاز قبلی...';
   const {data:stored,error:readError}=await supabaseClient.from('players').select('score').eq('user_id',user.id).maybeSingle();
   if(!readError && stored) serverBestScore=Math.max(0,Number(stored.score)||0);
-  // پروفایل ابتدا ذخیره شود؛ خطای جدول رتبه‌بندی نباید ساخت کد دعوت را متوقف کند.
-  await saveMyScore();
+  // همگام‌سازی امتیاز و بارگذاری بخش‌های اجتماعی مستقل باشند؛ خطای یک سرویس نباید بخش دیگر را در انتظار نگه دارد.
+  try{
+   await saveMyScore();
+  }catch(saveError){
+   document.getElementById('syncStatus').textContent='امتیاز همگام نشد: '+saveError.message;
+   try{await loadLeaderboard();}catch(boardError){document.getElementById('leaderboard').textContent='جدول آنلاین فعلاً در دسترس نیست: '+boardError.message;}
+   try{await refreshFriends();}catch(friendError){
+    document.getElementById('myFriendCode').textContent='فعلاً در دسترس نیست';
+    document.getElementById('friendStatus').textContent='خطا در بارگذاری کد و دوستان: '+friendError.message;
+    document.getElementById('friendsBoard').textContent='فهرست دوستان فعلاً در دسترس نیست.';
+   }
+  }
  }catch(e){
-  document.getElementById('syncStatus').textContent='اتصال کامل نشد: '+e.message+' — تنظیمات Supabase را بررسی کنید.';
+  document.getElementById('syncStatus').textContent='ورود یا اتصال کامل نشد: '+e.message+' — اتصال اینترنت و ورود را بررسی کنید.';
   document.getElementById('leaderboard').textContent='جدول آنلاین فعلاً در دسترس نیست.';
+  document.getElementById('myFriendCode').textContent='پس از ورود دوباره تلاش کن';
+  document.getElementById('friendStatus').textContent='ورود به حساب کامل نشد؛ کد دوستی بارگذاری نشد.';
+  document.getElementById('friendsBoard').textContent='برای دیدن فهرست دوستان، اتصال و ورود لازم است.';
  }
 }
 const missionDayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
