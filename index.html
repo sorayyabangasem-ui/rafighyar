@@ -93,6 +93,22 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}@media(m
  <div id="languageStatus">برای ورود به آموزش، تعیین سطح اولیه اجباری است.</div>
 </section>
 
+<section class="card" id="turkishAcademy">
+ <h2>🇹🇷 آکادمی زبان ترکی استانبولی</h2>
+ <p class="lang-muted">آموزش مستقل ترکی؛ تعیین سطح جداگانه، درس‌های مرحله‌ای و امتیاز مخصوص خودش.</p>
+ <div id="turkishGate" class="lang-panel">در حال بررسی وضعیت زبان ترکی...</div>
+ <div id="turkishAssessment" hidden></div>
+ <div id="turkishLessons" hidden>
+  <div class="level-line"><b>سطح فعلی ترکی تو</b><span class="language-level" id="turkishLevel">A0</span></div>
+  <div class="points"><span>امتیاز ترکی</span><span class="score-number" id="turkishXp">۰</span></div>
+  <div class="lang-progress"><div id="turkishProgress"></div></div>
+  <p id="turkishLevelDescription" class="lang-muted"></p>
+  <div id="turkishLessonContent"></div>
+  <div class="lang-actions"><button type="button" id="completeTurkishLesson">درس را یاد گرفتم +۱۰ امتیاز</button><button type="button" id="turkishRetest" style="background:#2879d0">تعیین سطح مجدد</button></div>
+ </div>
+ <div id="turkishStatus">برای ورود به آموزش ترکی، تعیین سطح اولیه را انجام بده.</div>
+</section>
+
 <section class="card">
  <h2>🤝 دوستان من</h2>
  <p class="note">کد اختصاصی‌ات را برای دوستت بفرست. او می‌تواند با وارد کردن این کد، به فهرست دوستانت اضافه شود.</p>
@@ -315,10 +331,106 @@ async function resetLanguageAssessment(){
  if(error){langEl('languageStatus').textContent='خطا: '+error.message;return;}
  languageProfile=data;showLanguageGate('برای تعیین سطح مجدد آماده‌ای؟ پس از آزمون، مسیر آموزشی با سطح جدید تنظیم می‌شود.');
 }
+
+// ===== آکادمی مستقل زبان ترکی استانبولی =====
+const turkishLessons={
+ A0:[['Merhaba','سلام','Merhaba, nasılsın?','سلام، حالت چطوره؟'],['Teşekkürler','ممنون','Çok teşekkürler.','خیلی ممنون.'],['Su','آب','Bir bardak su, lütfen.','یک لیوان آب لطفاً.']],
+ A1:[['Bugün','امروز','Bugün işe gidiyorum.','امروز به سر کار می‌روم.'],['İhtiyacım var','نیاز دارم','Yardıma ihtiyacım var.','به کمک نیاز دارم.'],['Ne kadar?','چقدر؟','Bu ne kadar?','این چنده؟']],
+ A2:[['Geç kaldım','دیر کردم','Trafik yüzünden geç kaldım.','به خاطر ترافیک دیر کردم.'],['Karar vermek','تصمیم گرفتن','Henüz karar vermedim.','هنوز تصمیم نگرفته‌ام.'],['Müsait misiniz?','وقت دارید؟','Yarın müsait misiniz?','فردا وقت دارید؟']],
+ B1:[['Rağmen','با وجودِ','Yağmura rağmen dışarı çıktık.','با وجود باران بیرون رفتیم.'],['Fark etmek','متوجه شدن','Aradaki farkı hemen fark ettim.','تفاوت را فوراً متوجه شدم.'],['Deneyim','تجربه','Bu benim için güzel bir deneyimdi.','این برای من تجربه خوبی بود.']],
+ B2:[['Oysa','در حالی که / اما','Çok çalıştı, oysa sonuç beklediği gibi olmadı.','خیلی تلاش کرد، اما نتیجه آن‌طور که انتظار داشت نشد.'],['Sorumluluk','مسئولیت','Bu işi üstlenmek büyük sorumluluk ister.','قبول کردن این کار مسئولیت بزرگی می‌خواهد.'],['İkna etmek','قانع کردن','Onu fikrimin doğru olduğuna ikna ettim.','او را قانع کردم که نظرم درست است.']],
+ C1:[['Nitekim','در واقع / چنان‌که','Nitekim sonuçlar bunu açıkça gösteriyor.','در واقع نتایج این را آشکارا نشان می‌دهد.'],['Varsayım','فرض','Bu varsayım henüz kanıtlanmış değil.','این فرض هنوز اثبات نشده است.'],['Çelişki','تناقض','Açıklamasında ciddi bir çelişki var.','در توضیحاتش تناقض جدی وجود دارد.']]
+};
+const turkishQuestions=[
+ {tier:0,q:'«سلام» به ترکی کدام است؟',a:['Güle güle','Merhaba','Teşekkürler'],correct:1,why:'Merhaba یعنی سلام.'},
+ {tier:1,q:'جای خالی را کامل کن: Ben öğrenci ___.',a:['-sin','-yim','-dirler'],correct:1,why:'برای «من هستم» از پسوند -yim استفاده می‌شود: Ben öğrenciyim.'},
+ {tier:1,q:'معنی «Nasılsın?» چیست؟',a:['کجا می‌روی؟','حالت چطور است؟','اسمت چیست؟'],correct:1,why:'Nasılsın یعنی حالت چطور است؟'},
+ {tier:2,q:'کدام جمله درست است؟',a:['Dün işe gittim.','Dün işe gidiyorum yarın.','Dün işe gideceğim.'],correct:0,why:'برای گذشته ساده: gittim یعنی رفتم.'},
+ {tier:2,q:'«من دو سال است اینجا زندگی می‌کنم» کدام است؟',a:['İki yıl önce burada yaşadım.','İki yıldır burada yaşıyorum.','İki yıl burada yaşayacağım.'],correct:1,why:'İki yıldır ... yaşıyorum استمرار از گذشته تا حال را می‌رساند.'},
+ {tier:3,q:'کدام جمله شرطی درست است؟',a:['Param olsaydı, araba alırdım.','Param varsa, araba aldım dün.','Param olursa, araba almıştım.'],correct:0,why:'ساختار olsaydı ... alırdım برای شرط غیرواقعی است.'},
+ {tier:3,q:'معنی «Buna rağmen» چیست؟',a:['به همین دلیل','با وجود این','برای مثال'],correct:1,why:'Buna rağmen یعنی با وجود این.'},
+ {tier:4,q:'نزدیک‌ترین معنی «öngörmek» چیست؟',a:['پیش‌بینی کردن','فراموش کردن','پنهان کردن'],correct:0,why:'Öngörmek یعنی پیش‌بینی یا از پیش تصور کردن.'},
+ {tier:4,q:'کدام گزینه طبیعی‌تر و درست‌تر است؟',a:['Toplantının ertelenmesini talep ettik.','Toplantı ertelemek talep ettik.','Toplantının erteledi talep ettik.'],correct:0,why:'Toplantının ertelenmesini talep ettik یعنی درخواست کردیم جلسه به تعویق بیفتد.'},
+ {tier:5,q:'«Her ne kadar zor olsa da...» چه معنایی دارد؟',a:['چون آسان است...','هرچند دشوار باشد...','به محض اینکه تمام شد...'],correct:1,why:'Her ne kadar ... olsa da ساختار «هرچند ... باشد» است.'},
+ {tier:5,q:'جای خالی را کامل کن: Bu konuyu ayrıntılı biçimde ele almamızın nedeni, sonuçlarının herkesi ___.',a:['ilgilendirmesidir','ilgilendirmekten','ilgilendirmiş'],correct:0,why:'ساختار اسمیِ sonuçlarının herkesi ilgilendirmesidir از نظر دستوری درست است.'}
+];
+let turkishProfile=null,turkishPlacementState=null;
+const trEl=id=>document.getElementById(id);
+function showTurkishGate(message,buttonText='آزمون تعیین سطح ترکی را شروع کن'){
+ trEl('turkishGate').hidden=false;trEl('turkishLessons').hidden=true;
+ trEl('turkishGate').innerHTML='<b>🔒 ورود به آموزش ترکی</b><p>'+safeText(message)+'</p><button type="button" id="startTurkishPlacement">'+buttonText+'</button>';
+ trEl('startTurkishPlacement').addEventListener('click',beginTurkishPlacement);
+}
+async function loadTurkishProfile(){
+ if(!user)return;
+ const {data,error}=await supabaseClient.from('language_profiles').select('*').eq('user_id',user.id).eq('language','tr').maybeSingle();
+ if(error)throw error;
+ if(!data){
+  const {data:created,error:createError}=await supabaseClient.from('language_profiles').insert({user_id:user.id,language:'tr'}).select().single();
+  if(createError)throw createError;turkishProfile=created;
+ }else turkishProfile=data;
+ renderTurkish();
+}
+function renderTurkish(){
+ if(!turkishProfile)return;
+ trEl('turkishAssessment').hidden=true;
+ if(!turkishProfile.assessment_completed){showTurkishGate('برای اینکه آموزش متناسب با دانش ترکی تو باشد، ابتدا آزمون کوتاه تعیین سطح را انجام بده.');return;}
+ trEl('turkishGate').hidden=true;trEl('turkishLessons').hidden=false;
+ const level=turkishProfile.level||'A0',xp=Number(turkishProfile.xp||0),idx=Number(turkishProfile.lesson_index||0),lessons=turkishLessons[level]||turkishLessons.A0,lesson=lessons[idx%lessons.length];
+ trEl('turkishLevel').textContent=level+' · '+languageLevelNames[level];trEl('turkishXp').textContent=fa(xp);trEl('turkishProgress').style.width=(xp%100)+'%';
+ trEl('turkishLevelDescription').textContent=languageDescriptions[level];
+ trEl('turkishLessonContent').innerHTML='<h3>درس '+fa(idx+1)+' · واژه و جمله ترکی</h3><div class="lang-word"><b>'+safeText(lesson[0])+'</b><p>'+safeText(lesson[1])+'</p><small>'+safeText(lesson[2])+'<br>'+safeText(lesson[3])+'</small></div><p class="lang-muted">واژه و جمله را با صدای بلند تکرار کن. با تکمیل درس، ۱۰ امتیاز مستقل ترکی می‌گیری.</p>';
+}
+function beginTurkishPlacement(){
+ turkishPlacementState={step:0,tier:0,best:0,score:0,asked:[],current:null};
+ trEl('turkishGate').hidden=true;trEl('turkishLessons').hidden=true;trEl('turkishAssessment').hidden=false;
+ nextTurkishQuestion();
+}
+function nextTurkishQuestion(){
+ const st=turkishPlacementState;
+ if(st.step>=8){finishTurkishPlacement();return;}
+ let pool=turkishQuestions.filter(q=>q.tier===st.tier&&!st.asked.includes(turkishQuestions.indexOf(q)));
+ if(!pool.length)pool=turkishQuestions.filter(q=>!st.asked.includes(turkishQuestions.indexOf(q)));
+ if(!pool.length){finishTurkishPlacement();return;}
+ const q=pool[Math.floor(Math.random()*pool.length)],qi=turkishQuestions.indexOf(q);st.asked.push(qi);st.current=q;
+ trEl('turkishAssessment').innerHTML='<div class="lang-panel"><b>آزمون ترکی · سؤال '+fa(st.step+1)+' از ۸</b><div class="lang-progress"><div style="width:'+(st.step/8*100)+'%"></div></div><p class="lang-question">'+safeText(q.q)+'</p>'+q.a.map((a,i)=>'<button type="button" class="lang-option" data-tr-answer="'+i+'">'+safeText(a)+'</button>').join('')+'</div>';
+ trEl('turkishAssessment').querySelectorAll('[data-tr-answer]').forEach(btn=>btn.addEventListener('click',()=>answerTurkishPlacement(Number(btn.dataset.trAnswer))));
+}
+function answerTurkishPlacement(choice){
+ const st=turkishPlacementState,q=st.current,correct=choice===q.correct;
+ if(correct){st.score++;st.best=Math.max(st.best,st.tier);st.tier=Math.min(5,st.tier+1);}else st.tier=Math.max(0,st.tier-1);
+ st.step++;
+ trEl('turkishAssessment').innerHTML='<div class="lang-panel"><b>'+(correct?'آفرین! پاسخ درست بود.':'اشکالی ندارد؛ ادامه بده.')+'</b><p>'+safeText(q.why)+'</p><button type="button" id="nextTurkishPlacement">سؤال بعدی</button></div>';
+ trEl('nextTurkishPlacement').addEventListener('click',nextTurkishQuestion);
+}
+async function finishTurkishPlacement(){
+ const st=turkishPlacementState;
+ let level=st.score<=1?'A0':st.score<=2?'A1':st.score===3?'A2':st.score===4?'B1':st.score===5?'B2':'C1';
+ const {data,error}=await supabaseClient.from('language_profiles').upsert({user_id:user.id,language:'tr',level,assessment_completed:true,assessment_score:st.score,updated_at:new Date().toISOString()},{onConflict:'user_id,language'}).select().single();
+ if(error){trEl('turkishAssessment').innerHTML='<p>ذخیره نتیجه انجام نشد: '+safeText(error.message)+'</p><button id="retryTurkishSave">تلاش دوباره</button>';trEl('retryTurkishSave').addEventListener('click',finishTurkishPlacement);return;}
+ turkishProfile=data;trEl('turkishAssessment').hidden=true;renderTurkish();trEl('turkishStatus').textContent='تعیین سطح ترکی تمام شد؛ سطح تو '+level+' ('+languageLevelNames[level]+') است.';
+}
+async function completeTurkishLesson(){
+ if(!turkishProfile?.assessment_completed)return;
+ const nextXp=Number(turkishProfile.xp||0)+10,nextIndex=Number(turkishProfile.lesson_index||0)+1;
+ const {data,error}=await supabaseClient.from('language_profiles').update({xp:nextXp,lesson_index:nextIndex,updated_at:new Date().toISOString()}).eq('user_id',user.id).eq('language','tr').select().single();
+ if(error){trEl('turkishStatus').textContent='ذخیره پیشرفت ترکی انجام نشد: '+error.message;return;}
+ turkishProfile=data;renderTurkish();trEl('turkishStatus').textContent='آفرین! ۱۰ امتیاز ترکی ثبت شد.';
+}
+async function resetTurkishAssessment(){
+ if(!confirm('تعیین سطح ترکی دوباره انجام شود؟ امتیازها و تعداد درس‌های قبلی ترکی حفظ می‌شوند.'))return;
+ const {data,error}=await supabaseClient.from('language_profiles').update({assessment_completed:false,updated_at:new Date().toISOString()}).eq('user_id',user.id).eq('language','tr').select().single();
+ if(error){trEl('turkishStatus').textContent='خطا: '+error.message;return;}
+ turkishProfile=data;showTurkishGate('برای تعیین سطح مجدد ترکی آماده‌ای؟');
+}
+trEl('completeTurkishLesson').addEventListener('click',()=>completeTurkishLesson().catch(e=>trEl('turkishStatus').textContent='خطا: '+e.message));
+trEl('turkishRetest').addEventListener('click',()=>resetTurkishAssessment().catch(e=>trEl('turkishStatus').textContent='خطا: '+e.message));
+
 langEl('completeLanguageLesson').addEventListener('click',()=>completeLanguageLesson().catch(e=>langEl('languageStatus').textContent='خطا: '+e.message));
 langEl('languageRetest').addEventListener('click',()=>resetLanguageAssessment().catch(e=>langEl('languageStatus').textContent='خطا: '+e.message));
 
 update();start().then(()=>loadLanguageProfile().catch(e=>{langEl('languageGate').textContent='خطا در بارگذاری آکادمی زبان: '+e.message+' — بررسی کن SQL زبان اجرا شده باشد.';langEl('languageStatus').textContent='اتصال به آکادمی زبان برقرار نشد.';}));
+start().then(()=>loadTurkishProfile().catch(e=>{trEl('turkishGate').textContent='خطا در بارگذاری آکادمی ترکی: '+e.message;trEl('turkishStatus').textContent='اتصال به آکادمی ترکی برقرار نشد.';}));
 </script>
 
 <script>
