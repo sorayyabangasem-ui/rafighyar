@@ -254,10 +254,10 @@ function showLanguageGate(message,buttonText='شروع آزمون تعیین س�
 }
 async function loadLanguageProfile(){
  if(!user)return;
- const {data,error}=await supabaseClient.from('language_profiles').select('*').eq('user_id',user.id).maybeSingle();
+ const {data,error}=await supabaseClient.from('language_profiles').select('*').eq('user_id',user.id).eq('language','en').maybeSingle();
  if(error)throw error;
  if(!data){
-  const {data:created,error:createError}=await supabaseClient.from('language_profiles').insert({user_id:user.id}).select().single();
+  const {data:created,error:createError}=await supabaseClient.from('language_profiles').insert({user_id:user.id,language:'en'}).select().single();
   if(createError)throw createError;languageProfile=created;
  }else languageProfile=data;
  renderLanguage();
@@ -298,20 +298,20 @@ async function finishPlacement(){
  const st=placementState;let level=languageLevels[Math.max(0,Math.min(5,st.best))];
  // حداقل سطح با توجه به عملکرد کلی تعدیل می‌شود تا یک پاسخ اتفاقی سطح را بیش از حد بالا نبرد.
  if(st.score<=1)level='A0';else if(st.score<=2)level='A1';else if(st.score===3)level='A2';else if(st.score===4)level='B1';else if(st.score===5)level='B2';else level='C1';
- const {data,error}=await supabaseClient.from('language_profiles').upsert({user_id:user.id,level,assessment_completed:true,assessment_score:st.score,updated_at:new Date().toISOString()},{onConflict:'user_id'}).select().single();
+ const {data,error}=await supabaseClient.from('language_profiles').upsert({user_id:user.id,language:'en',level,assessment_completed:true,assessment_score:st.score,updated_at:new Date().toISOString()},{onConflict:'user_id,language'}).select().single();
  if(error){langEl('languageAssessment').innerHTML=`<p>ذخیره نتیجه انجام نشد: ${safeText(error.message)}</p><button id="retrySavePlacement">تلاش دوباره</button>`;langEl('retrySavePlacement').addEventListener('click',finishPlacement);return;}
  languageProfile=data;langEl('languageAssessment').hidden=true;renderLanguage();langEl('languageStatus').textContent=`تعیین سطح تمام شد؛ سطح تو ${level} (${languageLevelNames[level]}) است. آموزش مخصوص تو آماده است.`;
 }
 async function completeLanguageLesson(){
  if(!languageProfile?.assessment_completed)return;
  const nextXp=Number(languageProfile.xp||0)+10,nextIndex=Number(languageProfile.lesson_index||0)+1;
- const {data,error}=await supabaseClient.from('language_profiles').update({xp:nextXp,lesson_index:nextIndex,updated_at:new Date().toISOString()}).eq('user_id',user.id).select().single();
+ const {data,error}=await supabaseClient.from('language_profiles').update({xp:nextXp,lesson_index:nextIndex,updated_at:new Date().toISOString()}).eq('user_id',user.id).eq('language','en').select().single();
  if(error){langEl('languageStatus').textContent='ذخیره پیشرفت انجام نشد: '+error.message;return;}
  languageProfile=data;renderLanguage();langEl('languageStatus').textContent='آفرین! ۱۰ امتیاز زبان ثبت شد. درس بعدی آماده است.';
 }
 async function resetLanguageAssessment(){
  if(!confirm('تعیین سطح دوباره انجام شود؟ سطح فعلی و امتیازهای زبان حفظ می‌شوند تا نتیجه جدید ثبت شود.'))return;
- const {data,error}=await supabaseClient.from('language_profiles').update({assessment_completed:false,updated_at:new Date().toISOString()}).eq('user_id',user.id).select().single();
+ const {data,error}=await supabaseClient.from('language_profiles').update({assessment_completed:false,updated_at:new Date().toISOString()}).eq('user_id',user.id).eq('language','en').select().single();
  if(error){langEl('languageStatus').textContent='خطا: '+error.message;return;}
  languageProfile=data;showLanguageGate('برای تعیین سطح مجدد آماده‌ای؟ پس از آزمون، مسیر آموزشی با سطح جدید تنظیم می‌شود.');
 }
