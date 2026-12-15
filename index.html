@@ -100,6 +100,13 @@ input[type=text],.friend-actions input{background:#fbfcff;border-color:#e2e6f2;m
 #languageAcademy .language-level{background:#edf1ff;color:#4358b9}
 #turkishAcademy .language-level{background:#e9f8f4;color:#087d70}
 footer{padding:24px 12px 35px}
+.referral-panel{margin:15px 0;padding:15px;border:1px solid #e6e8fb;border-radius:16px;background:linear-gradient(135deg,#f6f4ff,#eef9ff)}
+.referral-panel h3{margin:0 0 7px;font-size:15px;color:#5146c8}
+.referral-panel p,.referral-note{font-size:12px;line-height:1.9;color:var(--muted)}
+.referral-count{display:flex;align-items:center;gap:9px;margin:10px 0}
+.referral-count strong{font-size:25px;color:#168477}
+.referral-count span{font-size:13px;font-weight:700}
+.referral-note{padding-top:8px;border-top:1px solid #dfe4f4}
 @media(min-width:700px){main{max-width:720px}.card{padding:22px;margin:17px 0}.quick-nav{justify-content:center}}
 @media(max-width:420px){header{padding:25px 17px 42px}header h1{font-size:25px}.card{padding:16px;border-radius:19px}.quick-nav{gap:6px;padding-top:8px;padding-bottom:8px}.quick-nav a{padding:8px 11px;font-size:11px}.lang-actions button{min-width:100%}}
 
@@ -198,6 +205,12 @@ footer{padding:24px 12px 35px}
  <div class="friend-code"><span>کد من:</span><strong id="myFriendCode">...</strong><button id="copyFriendCode" type="button">کپی کد</button><button id="shareFriendInvite" type="button">دعوت از دوستان</button></div>
  <div class="friend-actions"><input id="friendCodeInput" type="text" maxlength="8" placeholder="کد دوستت را وارد کن"><button id="addFriendBtn" type="button">افزودن دوست</button></div>
  <div id="friendStatus">در حال آماده‌سازی کد دوستی...</div>
+ <div class="referral-panel">
+  <h3>💸 درآمدزایی از معرفی رفیق‌یار</h3>
+  <p>دوستانت را با لینک اختصاصی دعوت کن. ثبت‌نام‌هایی که از لینک تو انجام شوند، در این بخش شمرده می‌شوند.</p>
+  <div class="referral-count"><strong id="referralCount">۰</strong><span>ثبت‌نام از لینک تو</span></div>
+  <div id="referralMessage" class="referral-note">پورسانت نقدی پس از راه‌اندازی اشتراک ویژه و درگاه پرداخت فعال می‌شود؛ فعلاً هیچ درآمدی به‌صورت ساختگی نمایش داده نمی‌شود.</div>
+ </div>
  <h2 style="margin-top:18px">🏅 رتبه‌بندی دوستان من</h2>
  <div id="friendsBoard">در حال دریافت فهرست دوستان...</div>
 </section>
@@ -257,6 +270,11 @@ async function refreshFriends(){
  document.getElementById('friendsBoard').innerHTML=people.map((p,i)=>`<div class="friend-entry"><span><b>${fa(i+1)}.</b> ${safeText(p.avatar||'😎')} ${safeText(p.username)}${p.user_id===user.id?' <span class="you-tag">تو</span>':''}</span><strong>${fa(p.score)} ⭐</strong></div>`).join('')||'هنوز دوستی اضافه نکرده‌ای.';
  if(!friendsResult.data?.length) document.getElementById('friendsBoard').innerHTML=people.map((p,i)=>`<div class="friend-entry"><span><b>${fa(i+1)}.</b> ${safeText(p.avatar||'😎')} ${safeText(p.username)} <span class="you-tag">تو</span></span><strong>${fa(p.score)} ⭐</strong></div>`).join('');
  document.getElementById('friendStatus').textContent=`${fa(friendsResult.data?.length||0)} دوست در فهرست تو`;
+ const referralResult=await supabaseClient.rpc('get_my_referral_summary');
+ if(!referralResult.error){
+  const total=Number(referralResult.data?.[0]?.total_referrals||0);
+  document.getElementById('referralCount').textContent=fa(total);
+ }
 }
 async function addFriend(){
  const field=document.getElementById('friendCodeInput');
@@ -301,6 +319,15 @@ async function start(){
    user=data.user;
   }
   update();renderDailyQuiz();
+  const incomingCode=new URLSearchParams(window.location.search).get('ref');
+  if(incomingCode){
+   const {data:claimResult,error:claimError}=await supabaseClient.rpc('claim_referral_code',{p_code:incomingCode});
+   if(!claimError && claimResult==='registered'){
+    document.getElementById('referralMessage').textContent='دعوت تو ثبت شد؛ خوش آمدی! اطلاعات دعوت در حساب معرف ذخیره شد.';
+   }else if(!claimError && claimResult==='invalid_code'){
+    document.getElementById('referralMessage').textContent='کد دعوت معتبر نبود؛ می‌توانی همچنان رایگان از رفیق‌یار استفاده کنی.';
+   }
+  }
   document.getElementById('syncStatus').textContent='اتصال برقرار شد؛ در حال بازیابی امتیاز قبلی...';
   const {data:stored,error:readError}=await supabaseClient.from('players').select('score').eq('user_id',user.id).maybeSingle();
   if(!readError && stored) serverBestScore=Math.max(0,Number(stored.score)||0);
@@ -377,7 +404,7 @@ document.getElementById('addFriendBtn').addEventListener('click',()=>addFriend()
 document.getElementById('shareFriendInvite').addEventListener('click',async()=>{
  const code=document.getElementById('myFriendCode').textContent.trim();
  if(!code||code==='...'){document.getElementById('friendStatus').textContent='کد دوستی هنوز آماده نشده است؛ کمی بعد دوباره تلاش کن.';return;}
- const invite='من از رفیق‌یار برای یادگیری انگلیسی و ترکی استفاده می‌کنم. تو هم رایگان امتحانش کن!\nکد دوستی من: '+code+'\nورود به رفیق‌یار: https://sorayyabangasem-ui.github.io/rafighyar/';
+ const invite='من از رفیق‌یار برای یادگیری انگلیسی و ترکی استفاده می‌کنم. تو هم رایگان امتحانش کن!\nلینک اختصاصی من: https://sorayyabangasem-ui.github.io/rafighyar/?ref='+encodeURIComponent(code)+'\nاگر لینک باز نشد، کد دعوت من: '+code;
  try{
   if(navigator.share){await navigator.share({title:'دعوت به رفیق‌یار',text:invite});document.getElementById('friendStatus').textContent='دعوت‌نامه آماده ارسال شد؛ ممنون که رفیق‌یار را معرفی می‌کنی.';}
   else{await navigator.clipboard.writeText(invite);document.getElementById('friendStatus').textContent='متن دعوت کپی شد؛ آن را برای دوستانت بفرست.';}
