@@ -109,6 +109,7 @@ footer{padding:24px 12px 35px}
 
 .avatar-store{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.store-avatar{border:1px solid #e8eaf5;border-radius:15px;padding:12px;text-align:center;background:#fbfcff}.store-avatar .store-emoji{font-size:34px}.store-avatar b{display:block;font-size:13px;margin:5px 0}.store-avatar small{display:block;line-height:1.8}.store-avatar button{width:100%;margin-top:8px;padding:9px;font-size:12px}.store-avatar.owned{border-color:#b9e4d1;background:#f4fcf7}.store-avatar.locked{opacity:.8}
 @media(max-width:360px){.avatar-store{grid-template-columns:1fr}}
+.custom-avatar-box{margin-top:18px;padding:14px;border:1px dashed #c8cce0;border-radius:16px}.custom-avatar-preview{text-align:center;font-size:58px;padding:10px}.custom-avatar-box label{display:block;margin:10px 0 5px;font-size:13px;font-weight:700}.custom-avatar-box select{width:100%;padding:11px;border-radius:10px;border:1px solid #d9dceb;background:white;margin-bottom:6px}.custom-avatar-box button{width:100%;margin-top:12px}
 </style>
 </head>
 <body>
@@ -134,6 +135,24 @@ footer{padding:24px 12px 35px}
   <button type="button" data-avatar-filter="fantasy">افسانه‌ای</button>
  </div>
  <div id="avatarStore" class="avatar-store">در حال بارگذاری فروشگاه...</div>
+ <div class="custom-avatar-box">
+  <h3>🎨 سازنده آواتار اختصاصی</h3>
+  <p class="note">از سطح حرفه‌ای و حداقل ۲۵۰ امتیاز؛ ساخت هر آواتار ۲۰۰ سکه هزینه دارد.</p>
+  <div class="custom-avatar-preview" id="customAvatarPreview">🧑‍🎤👑</div>
+  <label for="customAvatarBase">چهره</label>
+  <select id="customAvatarBase">
+   <option value="🧑‍🎤">خواننده</option><option value="👩‍🎤">خواننده</option>
+   <option value="🧑‍🚀">فضانورد</option><option value="👩‍🚀">فضانورد</option>
+   <option value="🧝">الف</option><option value="🧝‍♀️">الف</option>
+   <option value="🧙">جادوگر</option><option value="🧙‍♀️">جادوگر</option>
+  </select>
+  <label for="customAvatarAccessory">ویژگی ویژه</label>
+  <select id="customAvatarAccessory">
+   <option value="👑">تاج</option><option value="🕶️">عینک</option><option value="🎧">هدفون</option><option value="✨">درخشش</option><option value="🔥">آتش</option><option value="💎">الماس</option>
+  </select>
+  <button type="button" id="createCustomAvatar">ساخت و فعال‌سازی · ۲۰۰ 🪙</button>
+  <small id="customAvatarStatus" class="lang-muted">برای ساخت، باید حداقل ۲۵۰ امتیاز و ۲۰۰ سکه داشته باشی.</small>
+ </div>
 </section>
 <section class="card"><h2 id="progressCard">⭐ پیشرفت من</h2><div class="points"><span>امتیازهای تو</span><span class="score-number" id="score">۰</span></div>
  <div class="level-line"><b id="levelName">تازه‌کار</b><small id="progressText">۱۰۰ امتیاز تا سطح بعدی</small></div><div class="progress"><div id="progressBar"></div></div>
@@ -389,6 +408,32 @@ async function claimCoinReward(code){
   await refreshWalletAndStore();
  }catch(e){status.textContent='دریافت سکه انجام نشد: '+(e?.message||String(e));}
 }
+
+function updateCustomAvatarPreview(){
+ const base=document.getElementById('customAvatarBase').value;
+ const accessory=document.getElementById('customAvatarAccessory').value;
+ document.getElementById('customAvatarPreview').textContent=base+accessory;
+}
+document.getElementById('customAvatarBase').addEventListener('change',updateCustomAvatarPreview);
+document.getElementById('customAvatarAccessory').addEventListener('change',updateCustomAvatarPreview);
+document.getElementById('createCustomAvatar').addEventListener('click',async()=>{
+ const button=document.getElementById('createCustomAvatar');
+ const status=document.getElementById('customAvatarStatus');
+ button.disabled=true;
+ try{
+  const {data,error}=await withTimeout(supabaseClient.rpc('create_custom_avatar',{
+   p_base:document.getElementById('customAvatarBase').value,
+   p_accessory:document.getElementById('customAvatarAccessory').value
+  }),'ساخت آواتار اختصاصی');
+  if(error)throw error;
+  avatar=data.avatar;localStorage.setItem('ryAvatar',avatar);update();await saveMyScore();
+  status.textContent=data.message||'آواتار اختصاصی فعال شد.';
+  await refreshWalletAndStore();
+ }catch(e){status.textContent='ساخت آواتار انجام نشد: '+(e?.message||String(e));}
+ finally{button.disabled=false;}
+});
+updateCustomAvatarPreview();
+
 document.getElementById('claimDailyCoin').addEventListener('click',()=>claimCoinReward('daily_login'));
 document.getElementById('avatarStore').addEventListener('click',async event=>{
  const buy=event.target.closest('[data-buy-avatar]');
