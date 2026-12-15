@@ -100,13 +100,6 @@ input[type=text],.friend-actions input{background:#fbfcff;border-color:#e2e6f2;m
 #languageAcademy .language-level{background:#edf1ff;color:#4358b9}
 #turkishAcademy .language-level{background:#e9f8f4;color:#087d70}
 footer{padding:24px 12px 35px}
-.referral-panel{margin:15px 0;padding:15px;border:1px solid #e6e8fb;border-radius:16px;background:linear-gradient(135deg,#f6f4ff,#eef9ff)}
-.referral-panel h3{margin:0 0 7px;font-size:15px;color:#5146c8}
-.referral-panel p,.referral-note{font-size:12px;line-height:1.9;color:var(--muted)}
-.referral-count{display:flex;align-items:center;gap:9px;margin:10px 0}
-.referral-count strong{font-size:25px;color:#168477}
-.referral-count span{font-size:13px;font-weight:700}
-.referral-note{padding-top:8px;border-top:1px solid #dfe4f4}
 @media(min-width:700px){main{max-width:720px}.card{padding:22px;margin:17px 0}.quick-nav{justify-content:center}}
 @media(max-width:420px){header{padding:25px 17px 42px}header h1{font-size:25px}.card{padding:16px;border-radius:19px}.quick-nav{gap:6px;padding-top:8px;padding-bottom:8px}.quick-nav a{padding:8px 11px;font-size:11px}.lang-actions button{min-width:100%}}
 
@@ -205,12 +198,6 @@ footer{padding:24px 12px 35px}
  <div class="friend-code"><span>کد من:</span><strong id="myFriendCode">...</strong><button id="copyFriendCode" type="button">کپی کد</button><button id="shareFriendInvite" type="button">دعوت از دوستان</button></div>
  <div class="friend-actions"><input id="friendCodeInput" type="text" maxlength="8" placeholder="کد دوستت را وارد کن"><button id="addFriendBtn" type="button">افزودن دوست</button></div>
  <div id="friendStatus">در حال آماده‌سازی کد دوستی...</div>
- <div class="referral-panel">
-  <h3>💸 درآمدزایی از معرفی رفیق‌یار</h3>
-  <p>دوستانت را با لینک اختصاصی دعوت کن. ثبت‌نام‌هایی که از لینک تو انجام شوند، در این بخش شمرده می‌شوند.</p>
-  <div class="referral-count"><strong id="referralCount">۰</strong><span>ثبت‌نام از لینک تو</span></div>
-  <div id="referralMessage" class="referral-note">پورسانت نقدی پس از راه‌اندازی اشتراک ویژه و درگاه پرداخت فعال می‌شود؛ فعلاً هیچ درآمدی به‌صورت ساختگی نمایش داده نمی‌شود.</div>
- </div>
  <h2 style="margin-top:18px">🏅 رتبه‌بندی دوستان من</h2>
  <div id="friendsBoard">در حال دریافت فهرست دوستان...</div>
 </section>
@@ -275,44 +262,27 @@ async function refreshFriends(){
  const codeEl=document.getElementById('myFriendCode');
  const board=document.getElementById('friendsBoard');
  const status=document.getElementById('friendStatus');
- const mine={user_id:user.id,username:(nameInput.value.trim()||'رفیق'),score:getScore(),avatar};
- const renderPeople=rows=>{
-  const people=[mine,...rows.filter(p=>p.user_id!==user.id)].sort((a,b)=>Number(b.score)-Number(a.score));
+ status.textContent='در حال دریافت اطلاعات دوستان...';
+ try{
+  const [codeResult,friendsResult]=await Promise.all([
+   withTimeout(supabaseClient.rpc('get_my_friend_code'),'ساخت کد دوستی'),
+   withTimeout(supabaseClient.rpc('get_my_friends'),'دریافت دوستان')
+  ]);
+  if(codeResult.error)throw codeResult.error;
+  if(friendsResult.error)throw friendsResult.error;
+  const code=String(codeResult.data||'').trim();
+  if(!/^[A-Z0-9]{8}$/.test(code))throw new Error('کد دوستی معتبر از سرور دریافت نشد.');
+  codeEl.textContent=code;
+  const mine={user_id:user.id,username:(nameInput.value.trim()||'رفیق'),score:getScore(),avatar};
+  const rows=Array.isArray(friendsResult.data)?friendsResult.data:[];
+  const people=[mine,...rows.filter(p=>p.user_id!==user.id)].sort((x,y)=>Number(y.score)-Number(x.score));
   board.innerHTML=people.map((p,i)=>`<div class="friend-entry"><span><b>${fa(i+1)}.</b> ${safeText(p.avatar||'😎')} ${safeText(p.username)}${p.user_id===user.id?' <span class="you-tag">حساب من</span>':''}</span><strong>${fa(p.score)} ⭐</strong></div>`).join('');
- };
- // حساب خود کاربر را فوری نشان بده؛ دریافت دوستان نباید نمایش اولیه را متوقف کند.
- renderPeople([]);
- status.textContent='در حال بررسی فهرست دوستان...';
- let inviteCode='';
- try{
-  const codeResult=await withTimeout(supabaseClient.rpc('get_my_friend_code'),'دریافت کد دعوت');
-  if(!codeResult.error)inviteCode=String(codeResult.data||'').trim();
- }catch(e){}
- if(!inviteCode){
-  try{
-   const ownProfile=await withTimeout(supabaseClient.from('players').select('friend_code').eq('user_id',user.id).maybeSingle(),'دریافت کد از پروفایل');
-   if(!ownProfile.error)inviteCode=String(ownProfile.data?.friend_code||'').trim();
-  }catch(e){}
+  status.textContent=rows.length?fa(rows.length)+' دوست در فهرست تو':'هنوز دوستی اضافه نکردی؛ کدت را برای دوستت بفرست.';
+ }catch(e){
+  codeEl.textContent='خطا در دریافت کد';
+  board.innerHTML='<div class="friend-entry">فهرست دوستان فعلاً بارگذاری نشد.</div>';
+  status.textContent='مشکل در بارگذاری دوستان: '+(e?.message||String(e));
  }
- codeEl.textContent=inviteCode||'کد هنوز ساخته نشده';
- let friendRows=[];
- let friendsError='';
- try{
-  const friendsResult=await withTimeout(supabaseClient.rpc('get_my_friends'),'دریافت فهرست دوستان');
-  if(friendsResult.error)friendsError=friendsResult.error.message;
-  else friendRows=Array.isArray(friendsResult.data)?friendsResult.data:[];
- }catch(e){friendsError=e.message||'خطا در دریافت دوستان';}
- renderPeople(friendRows);
- status.textContent=friendsError
-  ?'حساب تو نمایش داده شد؛ دریافت دوستان با خطا روبه‌رو شد: '+friendsError
-  :(friendRows.length?fa(friendRows.length)+' دوست در فهرست تو':'هنوز دوستی اضافه نکردی؛ کد دعوتت را برای دوستت بفرست.');
- try{
-  const referralResult=await withTimeout(supabaseClient.rpc('get_my_referral_summary'),'دریافت آمار دعوت');
-  if(!referralResult.error){
-   const row=Array.isArray(referralResult.data)?referralResult.data[0]:referralResult.data;
-   document.getElementById('referralCount').textContent=fa(Number(row?.total_referrals||0));
-  }
- }catch(e){}
 }
 async function addFriend(){
  const field=document.getElementById('friendCodeInput');
@@ -360,32 +330,17 @@ async function start(){
    user=data.user;
   }
   update();renderDailyQuiz();
-  const incomingCode=new URLSearchParams(window.location.search).get('ref');
-  // ثبت دعوت در پس‌زمینه انجام می‌شود؛ هیچ درخواست درآمدزایی نباید ورود و نمایش برنامه را متوقف کند.
-  if(incomingCode){
-   withTimeout(supabaseClient.rpc('claim_referral_code',{p_code:incomingCode}),'ثبت کد دعوت')
-    .then(({data:claimResult,error:claimError})=>{
-     if(!claimError && claimResult==='registered'){
-      document.getElementById('referralMessage').textContent='دعوت تو ثبت شد؛ خوش آمدی! اطلاعات دعوت در حساب معرف ذخیره شد.';
-     }else if(!claimError && claimResult==='invalid_code'){
-      document.getElementById('referralMessage').textContent='کد دعوت معتبر نبود؛ می‌توانی همچنان رایگان از رفیق‌یار استفاده کنی.';
-     }
-    })
-    .catch(error=>{document.getElementById('referralMessage').textContent='ثبت دعوت فعلاً انجام نشد؛ می‌توانی از برنامه استفاده کنی و بعداً دوباره تلاش کنیم.';});
-  }
   document.getElementById('syncStatus').textContent='اتصال برقرار شد؛ در حال بازیابی امتیاز قبلی...';
   const {data:stored,error:readError}=await withTimeout(supabaseClient.from('players').select('score').eq('user_id',user.id).maybeSingle(),'خواندن امتیاز قبلی');
   if(!readError && stored) serverBestScore=Math.max(0,Number(stored.score)||0);
   // نمایش فوری اطلاعات محلی؛ سپس سه مسیر ذخیره امتیاز، دوستان و جدول جداگانه اجرا می‌شوند.
   renderLeaderboard([{user_id:user.id,username:(nameInput.value.trim()||'رفیق'),score:getScore(),avatar}]);
   document.getElementById('friendsBoard').innerHTML='<div class="friend-entry"><span>😎 '+safeText(nameInput.value.trim()||'رفیق')+' <span class="you-tag">حساب من</span></span><strong>'+fa(getScore())+' ⭐</strong></div>';
-  const [saveResult,friendResult]=await Promise.allSettled([saveMyScore(),refreshFriends()]);
-  if(saveResult.status==='rejected')document.getElementById('syncStatus').textContent='امتیاز همگام نشد: '+(saveResult.reason?.message||saveResult.reason);
-  if(friendResult.status==='rejected'){
-   document.getElementById('friendStatus').textContent='دریافت دوستان با خطا روبه‌رو شد: '+(friendResult.reason?.message||friendResult.reason);
-  }
-  try{await loadLeaderboard();}
-  catch(boardError){document.getElementById('leaderboard').textContent='جدول رتبه‌بندی فعلاً بارگذاری نشد: '+boardError.message;}
+  try{await saveMyScore();}
+  catch(saveError){document.getElementById('syncStatus').textContent='امتیاز همگام نشد: '+(saveError?.message||saveError);}
+  const results=await Promise.allSettled([refreshFriends(),loadLeaderboard()]);
+  if(results[0].status==='rejected')document.getElementById('friendStatus').textContent='خطا در دریافت دوستان: '+(results[0].reason?.message||results[0].reason);
+  if(results[1].status==='rejected')document.getElementById('leaderboard').textContent='جدول رتبه‌بندی فعلاً بارگذاری نشد: '+(results[1].reason?.message||results[1].reason);
  }catch(e){
   document.getElementById('syncStatus').textContent='ورود یا اتصال کامل نشد: '+e.message+' — اتصال اینترنت و ورود را بررسی کنید.';
   document.getElementById('leaderboard').textContent='جدول آنلاین فعلاً در دسترس نیست.';
@@ -460,7 +415,7 @@ document.getElementById('addFriendBtn').addEventListener('click',()=>addFriend()
 document.getElementById('shareFriendInvite').addEventListener('click',async()=>{
  const code=document.getElementById('myFriendCode').textContent.trim();
  if(!code||code==='...'){document.getElementById('friendStatus').textContent='کد دوستی هنوز آماده نشده است؛ کمی بعد دوباره تلاش کن.';return;}
- const invite='من از رفیق‌یار برای یادگیری انگلیسی و ترکی استفاده می‌کنم. تو هم رایگان امتحانش کن!\nلینک اختصاصی من: https://sorayyabangasem-ui.github.io/rafighyar/?ref='+encodeURIComponent(code)+'\nاگر لینک باز نشد، کد دعوت من: '+code;
+ const invite='من از رفیق‌یار برای یادگیری انگلیسی و ترکی استفاده می‌کنم. تو هم رایگان امتحانش کن!\\nکد دوستی من: '+code+'\\nبرنامه: https://sorayyabangasem-ui.github.io/rafighyar/';
  try{
   if(navigator.share){await navigator.share({title:'دعوت به رفیق‌یار',text:invite});document.getElementById('friendStatus').textContent='دعوت‌نامه آماده ارسال شد؛ ممنون که رفیق‌یار را معرفی می‌کنی.';}
   else{await navigator.clipboard.writeText(invite);document.getElementById('friendStatus').textContent='متن دعوت کپی شد؛ آن را برای دوستانت بفرست.';}
