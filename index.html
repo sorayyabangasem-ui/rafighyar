@@ -344,12 +344,47 @@ async function finishPlacement(){
 }
 const lessonProof={en:null,tr:null};
 function speakLesson(text,lang){if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){alert('پخش صدا در این مرورگر پشتیبانی نمی‌شود.');return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=0.78;window.speechSynthesis.speak(u);}
+function startBeginnerPractice(language,lesson,lessons,idx){
+ const isTr=language==='tr',prefix=isTr?'tr':'en',target=isTr?trEl('turkishLessonContent'):langEl('languageLessonContent');
+ const quizId=prefix+'LessonQuiz';document.getElementById(quizId)?.remove();
+ const steps=[
+  {title:'تمرین ۱ از ۳ · معنی واژه',prompt:'معنی این واژه چیست؟',spoken:lesson[0],correct:lesson[1],pool:lessons.map(x=>x[1])},
+  {title:'تمرین ۲ از ۳ · گوش کن و انتخاب کن',prompt:'اول روی دکمه شنیدن بزن؛ بعد معنی واژه‌ای را که شنیدی انتخاب کن.',spoken:lesson[0],correct:lesson[1],pool:lessons.map(x=>x[1]),listen:true},
+  {title:'تمرین ۳ از ۳ · معنی جمله',prompt:'این جمله چه معنی می‌دهد؟',spoken:lesson[2],correct:lesson[3],pool:lessons.map(x=>x[3])}
+ ];
+ let step=0;
+ function draw(){
+  const q=steps[step],choices=[q.correct,...[...new Set(q.pool.filter(x=>x&&x!==q.correct))].slice(0,2)].sort(()=>Math.random()-.5);
+  target.querySelector('.lang-word p')?.setAttribute('hidden','');
+  let panel=document.getElementById(quizId);
+  if(!panel){target.insertAdjacentHTML('beforeend','<div class="lang-panel" id="'+quizId+'"></div>');panel=document.getElementById(quizId);}
+  panel.innerHTML='<b>🌱 تمرین بدون استرس · '+q.title+'</b><p>'+q.prompt+'</p>'+(q.listen?'<button type="button" id="'+prefix+'BeginnerListen">🔊 شنیدن واژه</button>':'')+'<div class="lang-options">'+choices.map((v,i)=>'<button type="button" class="lang-option" data-beginner-choice="'+i+'">'+safeText(v)+'</button>').join('')+'</div><p class="lang-muted" id="'+prefix+'BeginnerFeedback">برای هر تمرین فقط یک انتخاب داری؛ اگر اشتباه شد، پاسخ را یاد می‌گیری و دوباره همان تمرین را انجام می‌دهی. امتیازی کم نمی‌شود.</p>';
+  if(q.listen)document.getElementById(prefix+'BeginnerListen').addEventListener('click',()=>speakLesson(q.spoken,isTr?'tr-TR':'en-US'));
+  panel.querySelectorAll('[data-beginner-choice]').forEach(btn=>btn.addEventListener('click',()=>{
+   panel.querySelectorAll('[data-beginner-choice]').forEach(b=>b.disabled=true);
+   const feedback=document.getElementById(prefix+'BeginnerFeedback');
+   if(choices[Number(btn.dataset.beginnerChoice)]!==q.correct){
+    feedback.innerHTML='🌱 پاسخ درست: <b>'+safeText(q.correct)+'</b>. حالا یک بار دیگر مرور کن.<br><button type="button" id="'+prefix+'BeginnerRetry">تلاش دوباره</button>';
+    document.getElementById(prefix+'BeginnerRetry').addEventListener('click',draw);return;
+   }
+   step++;
+   if(step<steps.length){feedback.innerHTML='✅ آفرین! درست بود. <button type="button" id="'+prefix+'BeginnerNext">تمرین بعدی</button>';document.getElementById(prefix+'BeginnerNext').addEventListener('click',draw);}
+   else{
+    feedback.textContent='🎉 هر سه تمرین را با موفقیت انجام دادی؛ ۱۰ امتیاز ثبت می‌شود.';
+    lessonProof[language]=idx;
+    (isTr?completeTurkishLesson():completeLanguageLesson());
+   }
+  }));
+ }
+ draw();
+}
 function startLessonQuiz(language){
  const isTr=language==='tr',profile=isTr?turkishProfile:languageProfile;
  if(!profile?.assessment_completed)return;
  const level=profile.level||'A0',idx=Number(profile.lesson_index||0);
  const lessons=(isTr?turkishLessons:languageLessons)[level]||(isTr?turkishLessons:languageLessons).A0;
  const lesson=lessons[idx%lessons.length],correct=lesson[1];
+ if(level==='A0'){startBeginnerPractice(language,lesson,lessons,idx);return;}
  const alternatives=[...new Set(lessons.filter((item,i)=>i!==idx%lessons.length).map(item=>item[1]).filter(x=>x&&x!==correct))].slice(0,2);
  const options=[correct,...alternatives].sort(()=>Math.random()-.5);
  const prefix=isTr?'tr':'en',quizId=prefix+'LessonQuiz';
