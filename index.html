@@ -312,6 +312,7 @@ function renderLanguage(){
  langEl('languageLevelDescription').textContent=languageDescriptions[level];
  langEl('languageLessonContent').innerHTML=`${level==='A0'?'<div class="lang-panel"><b>🌱 مسیر صفر مطلق انگلیسی</b><p class="lang-muted">آرام و قدم‌به‌قدم: اول گوش بده، بعد تکرار کن، معنی را یاد بگیر و در پایان تمرین کن. اشتباه کردن در این سطح امتیاز کم نمی‌کند.</p></div>':''}<h3>درس ${fa(idx+1)} از ${fa(lessons.length)} · واژه و جمله</h3><div class="lang-word"><b>${safeText(lesson[0])}</b><p>${safeText(lesson[1])}</p><small>${safeText(lesson[2])}<br>${safeText(lesson[3])}</small><div class="lang-actions"><button type="button" id="speakEnglishLesson">🔊 شنیدن تلفظ</button></div></div><p class="lang-muted">${level==='A0'?'اول تلفظ را گوش بده، سپس سه بار با صدای بلند تکرار کن. هر وقت آماده بودی تمرین را شروع کن.':'واژه را با صدای بلند بخوان و جمله را دو بار تکرار کن.'}</p>`;document.getElementById('speakEnglishLesson').addEventListener('click',()=>speakLesson(lesson[0]+'. '+lesson[2],'en-US'));
  if(level==='A0')appendBeginnerReviewButton('en');
+ renderChapterTestGate('en');
 }
 function beginPlacement(){
  placementState={step:0,tier:0,best:0,score:0,asked:[],current:null};
@@ -455,13 +456,65 @@ function startLessonQuiz(language){
   catch(e){lessonProof[language]=null;status.textContent='ثبت نشد: '+e.message;}
  }));
 }
+function chapterTestKey(language){return 'rafighyar-chapter-test-'+(user?.id||'guest')+'-'+language;}
+function getChapterTest(language){try{return JSON.parse(localStorage.getItem(chapterTestKey(language))||'null');}catch(e){return null;}}
+function setChapterTest(language,value){try{if(value)localStorage.setItem(chapterTestKey(language),JSON.stringify(value));else localStorage.removeItem(chapterTestKey(language));}catch(e){}}
+function chapterSize(level){return level==='A0'?5:3;}
+function scheduleChapterTest(language,level,nextIndex){
+ const size=chapterSize(level);
+ if(nextIndex>0&&nextIndex%size===0)setChapterTest(language,{level,start:nextIndex-size,end:nextIndex,createdAt:Date.now()});
+}
+function renderChapterTestGate(language){
+ const pending=getChapterTest(language);if(!pending)return;
+ const target=language==='tr'?trEl('turkishLessonContent'):langEl('languageLessonContent');
+ if(!target)return;
+ target.innerHTML='<div class="lang-panel"><b>🏆 آزمون پایان فصل</b><h3>وقت سنجش یادگیری واقعی است!</h3><p>این آزمون از واژه‌ها و جمله‌های فصل قبلی سؤال می‌پرسد. پنج سؤال متفاوت داری و برای قبولی باید دست‌کم چهار پاسخ درست بدهی.</p><p class="lang-muted">اشتباه باعث کم‌شدن امتیاز نمی‌شود؛ می‌توانی مطالب را مرور کنی و دوباره امتحان بدهی.</p><button type="button" class="lang-option" id="'+(language==='tr'?'tr':'en')+'StartChapterTest">شروع آزمون فصل</button></div>';
+ target.querySelector('button').addEventListener('click',()=>startChapterTest(language));
+}
+function startChapterTest(language){
+ const isTr=language==='tr',profile=isTr?turkishProfile:languageProfile,pending=getChapterTest(language);
+ if(!pending||!profile)return;
+ const levels=isTr?turkishLessons:languageLessons,lessons=levels[pending.level]||levels.A0,size=chapterSize(pending.level);
+ const chapter=Array.from({length:size},(_,i)=>lessons[(pending.start-size+i)%lessons.length]);
+ const candidates=[];
+ chapter.forEach((lesson,i)=>{candidates.push({key:i+'w',prompt:'معنی این واژه چیست؟',question:lesson[0],correct:lesson[1],field:1});candidates.push({key:i+'s',prompt:'معنی این جمله چیست؟',question:lesson[2],correct:lesson[3],field:3});});
+ for(let i=candidates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
+ const questions=candidates.slice(0,5);let current=0,score=0,locked=false;
+ const target=isTr?trEl('turkishLessonContent'):langEl('languageLessonContent'),prefix=isTr?'tr':'en';
+ function draw(){
+  if(current>=questions.length){finish();return;}
+  locked=false;const q=questions[current],pool=[...new Set(lessons.map(x=>x[q.field]).filter(x=>x&&x!==q.correct))];
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  const choices=[q.correct,...pool.slice(0,2)];for(let i=choices.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]];}
+  target.innerHTML='<div class="lang-panel"><b>🧠 آزمون پایان فصل · سؤال '+fa(current+1)+' از ۵</b><p>'+q.prompt+'</p><div class="lang-word"><b>'+safeText(q.question)+'</b></div>'+choices.map((v,i)=>'<button type="button" class="lang-option" data-chapter-answer="'+i+'">'+safeText(v)+'</button>').join('')+'<p class="lang-muted" id="'+prefix+'ChapterFeedback">برای هر سؤال فقط یک انتخاب مجاز است.</p></div>';
+  target.querySelectorAll('[data-chapter-answer]').forEach(btn=>btn.addEventListener('click',()=>{
+   if(locked)return;locked=true;target.querySelectorAll('[data-chapter-answer]').forEach(b=>b.disabled=true);
+   const ok=choices[Number(btn.dataset.chapterAnswer)]===q.correct;if(ok)score++;
+   const feedback=target.querySelector('#'+prefix+'ChapterFeedback');
+   feedback.innerHTML=(ok?'✅ درست بود!':'❌ پاسخ درست: <b>'+safeText(q.correct)+'</b>')+' <button type="button" id="'+prefix+'ChapterNext">'+(current===4?'دیدن نتیجه':'سؤال بعدی')+'</button>';
+   target.querySelector('#'+prefix+'ChapterNext').addEventListener('click',()=>{current++;draw();});
+  }));
+ }
+ async function finish(){
+  const passed=score>=4;
+  target.innerHTML='<div class="lang-panel"><b>📊 نتیجه آزمون فصل</b><h2>'+fa(score)+' از ۵ پاسخ درست</h2><h3>'+(passed?'🏆 فصل را با موفقیت یاد گرفتی!':'🌱 هنوز به کمی تمرین بیشتر نیاز داری.')+'</h3><p>'+(passed?'۲۰ امتیاز پاداش تسلط دریافت می‌کنی و مسیر ادامه پیدا می‌کند.':'برای یادگیری بهتر، درس‌های این فصل را مرور کن و دوباره آزمون بده. هیچ امتیازی کم نمی‌شود.')+'</p><button type="button" class="lang-option" id="'+prefix+'ChapterFinish">'+(passed?'ثبت نتیجه و ادامه':'مرور و آزمون دوباره')+'</button></div>';
+  target.querySelector('#'+prefix+'ChapterFinish').addEventListener('click',async()=>{
+   if(!passed){startChapterTest(language);return;}
+   const nextXp=Number(profile.xp||0)+20;
+   const {data,error}=await supabaseClient.from('language_profiles').update({xp:nextXp,updated_at:new Date().toISOString()}).eq('user_id',user.id).eq('language',language).select().single();
+   if(error){target.querySelector('p').textContent='ذخیره نتیجه انجام نشد: '+error.message;return;}
+   setChapterTest(language,null);if(isTr){turkishProfile=data;renderTurkish();trEl('turkishStatus').textContent='آفرین! آزمون فصل را با موفقیت گذراندی؛ ۲۰ امتیاز پاداش ثبت شد.';}else{languageProfile=data;renderLanguage();langEl('languageStatus').textContent='آفرین! آزمون فصل را با موفقیت گذراندی؛ ۲۰ امتیاز پاداش ثبت شد.';}
+  });
+ }
+ draw();
+}
 async function completeLanguageLesson(){
  if(!languageProfile?.assessment_completed||lessonProof.en!==Number(languageProfile.lesson_index||0))return;
  lessonProof.en=null;
  const nextXp=Number(languageProfile.xp||0)+10,nextIndex=Number(languageProfile.lesson_index||0)+1;
  const {data,error}=await supabaseClient.from('language_profiles').update({xp:nextXp,lesson_index:nextIndex,updated_at:new Date().toISOString()}).eq('user_id',user.id).eq('language','en').select().single();
  if(error){langEl('languageStatus').textContent='ذخیره پیشرفت انجام نشد: '+error.message;return;}
- languageProfile=data;renderLanguage();langEl('languageStatus').textContent='آفرین! ۱۰ امتیاز زبان ثبت شد. درس بعدی آماده است.';
+ scheduleChapterTest('en',languageProfile.level||'A0',nextIndex);languageProfile=data;renderLanguage();langEl('languageStatus').textContent='آفرین! ۱۰ امتیاز زبان ثبت شد. درس بعدی آماده است.';
 }
 async function resetLanguageAssessment(){
  if(!confirm('تعیین سطح دوباره انجام شود؟ سطح فعلی و امتیازهای زبان حفظ می‌شوند تا نتیجه جدید ثبت شود.'))return;
@@ -569,6 +622,7 @@ function renderTurkish(){
  trEl('turkishLevelDescription').textContent=languageDescriptions[level];
  trEl('turkishLessonContent').innerHTML=(level==='A0'?'<div class="lang-panel"><b>🌱 مسیر صفر مطلق ترکی استانبولی</b><p class="lang-muted">از الفبا و تلفظ شروع می‌کنیم؛ اول گوش بده، بعد تکرار کن و سپس تمرین کن. اشتباه کردن در این سطح امتیاز کم نمی‌کند.</p></div>':'')+'<h3>درس '+fa(idx+1)+' از '+fa(lessons.length)+' · واژه و جمله ترکی</h3><div class="lang-word"><b>'+safeText(lesson[0])+'</b><p>'+safeText(lesson[1])+'</p><small>'+safeText(lesson[2])+'<br>'+safeText(lesson[3])+'</small><div class="lang-actions"><button type="button" id="speakTurkishLesson">🔊 شنیدن تلفظ</button></div></div><p class="lang-muted">'+(level==='A0'?'اول تلفظ را گوش بده، سپس سه بار با صدای بلند تکرار کن. هر وقت آماده بودی تمرین را شروع کن.':'واژه و جمله را با صدای بلند تکرار کن.')+'</p>';document.getElementById('speakTurkishLesson').addEventListener('click',()=>speakLesson(lesson[0]+'. '+lesson[2],'tr-TR'));
  if(level==='A0')appendBeginnerReviewButton('tr');
+ renderChapterTestGate('tr');
 }
 function beginTurkishPlacement(){
  turkishPlacementState={step:0,tier:0,best:0,score:0,asked:[],current:null};
@@ -605,7 +659,7 @@ async function completeTurkishLesson(){
  const nextXp=Number(turkishProfile.xp||0)+10,nextIndex=Number(turkishProfile.lesson_index||0)+1;
  const {data,error}=await supabaseClient.from('language_profiles').update({xp:nextXp,lesson_index:nextIndex,updated_at:new Date().toISOString()}).eq('user_id',user.id).eq('language','tr').select().single();
  if(error){trEl('turkishStatus').textContent='ذخیره پیشرفت ترکی انجام نشد: '+error.message;return;}
- turkishProfile=data;renderTurkish();trEl('turkishStatus').textContent='آفرین! ۱۰ امتیاز ترکی ثبت شد.';
+ scheduleChapterTest('tr',turkishProfile.level||'A0',nextIndex);turkishProfile=data;renderTurkish();trEl('turkishStatus').textContent='آفرین! ۱۰ امتیاز ترکی ثبت شد.';
 }
 async function resetTurkishAssessment(){
  if(!confirm('تعیین سطح ترکی دوباره انجام شود؟ امتیازها و تعداد درس‌های قبلی ترکی حفظ می‌شوند.'))return;
