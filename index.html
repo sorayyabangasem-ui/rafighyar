@@ -62,7 +62,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}@media(m
 #turkishConversation textarea{width:100%;min-height:105px;resize:vertical;border:1px solid #dfe2f2;border-radius:12px;padding:12px;font:inherit;line-height:1.9}
 #turkishConversation textarea:focus{outline:2px solid #5146c8}
 .conversation-feedback{background:#eef8f6;border-radius:13px;padding:13px;margin-top:12px;line-height:2}
-.conversation-model{background:#fff8e9;border-radius:13px;padding:13px;margin-top:10px;line-height:2}
+.tr-metric{margin:10px 0;text-align:right}.tr-metric>div:first-child{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px}.tr-metric strong{color:var(--purple)}.tr-metric small{display:block;color:var(--muted);margin-top:4px;line-height:1.7}.conversation-feedback h3{margin:8px 0;color:var(--purple);font-size:1.7rem}.conversation-model{background:#fff8e9;border-radius:13px;padding:13px;margin-top:10px;line-height:2}
 
 </style>
 </head>
@@ -449,6 +449,29 @@ const trDialogues=[
  {title:'ارائه دیدگاه درباره یک مسئله اجتماعی',scene:'در یک گفت‌وگوی گروهی، درباره تأثیر شبکه‌های اجتماعی بر روابط انسانی بحث می‌کنید. می‌خواهی از پاسخ‌های صفر و صدی دوری کنی.',prompt:'دیدگاهی متعادل ارائه بده و توضیح بده اثر شبکه‌های اجتماعی به چه نحوه استفاده‌ای بستگی دارد.',hints:['bir açıdan bakıldığında','öte yandan','belirleyici olan','bilinçli kullanım'],model:'Bir açıdan bakıldığında sosyal medya insanların iletişim kurmasını kolaylaştırıyor. Öte yandan, yüz yüze etkileşimin yerini tamamen alması bazı sorunlara yol açabilir. Bana kalırsa belirleyici olan, bu platformların ne ölçüde ve ne kadar bilinçli kullanıldığıdır.',note:'«Bana kalırsa» برای بیان نظر شخصی طبیعی است؛ «belirleyici olan» یعنی عامل تعیین‌کننده.'}
 ];
 let trDialogueIndex=0;
+function trProgressKey(){return 'rafighyar-tr-speaking-'+(user?.id||'guest');}
+function getTrSpeakingProgress(){
+ try{return JSON.parse(localStorage.getItem(trProgressKey())||'{}');}catch(e){return {};}
+}
+function saveTrSpeakingProgress(progress){
+ try{localStorage.setItem(trProgressKey(),JSON.stringify(progress));}catch(e){}
+}
+function scoreTrResponse(answer,d){
+ const lower=answer.toLocaleLowerCase('tr-TR');
+ const words=answer.trim().split(/\\s+/).filter(Boolean);
+ const connectors=['ancak','bununla birlikte','öte yandan','dolayısıyla','üstelik','her ne kadar','bu nedenle','buna rağmen','sonuç olarak','zira'];
+ const usedHints=d.hints.filter(h=>lower.includes(h.toLocaleLowerCase('tr-TR')));
+ const usedConnectors=connectors.filter(h=>lower.includes(h));
+ const sentenceCount=(answer.match(/[.!?]/g)||[]).length;
+ const metrics=[
+  {name:'بسط و تکمیل پاسخ',score:Math.min(20,Math.round(words.length/45*20)),detail:words.length>=45?'پاسخ به اندازه کافی بسط داده شده.':'برای توضیح دلیل و مثال، پاسخ را کمی گسترش بده.'},
+  {name:'انسجام و پیوند جمله‌ها',score:Math.min(20,usedConnectors.length*7),detail:usedConnectors.length?'از پیونددهنده‌هایی مثل '+usedConnectors.slice(0,2).join('، ')+' استفاده کرده‌ای.':'از واژه‌هایی مثل ancak، dolayısıyla یا bununla birlikte کمک بگیر.'},
+  {name:'واژگان موضوعی پیشرفته',score:Math.min(20,usedHints.length*6),detail:usedHints.length+' عبارت از '+d.hints.length+' عبارت پیشنهادی را به کار بردی.'},
+  {name:'ساختار و تنوع جمله',score:Math.min(20,Math.max(0,sentenceCount-1)*7+(words.length>=35?6:0)),detail:sentenceCount>=2?'چند جمله مستقل ساخته‌ای؛ تنوع ساختارها را بیشتر کن.':'دست‌کم دو جمله کامل با ساختار متفاوت بنویس.'},
+  {name:'نشانه‌گذاری و خوانایی',score:Math.min(20,sentenceCount*7+(/[,:;]/.test(answer)?6:0)),detail:sentenceCount?'نشانه‌گذاری پایه در پاسخ دیده می‌شود.':'با نقطه‌گذاری، مرز جمله‌ها را روشن کن.'}
+ ];
+ return {score:metrics.reduce((n,m)=>n+m.score,0),metrics,words:words.length,usedHints:usedHints.length};
+}
 function renderTrDialogue(){
  const d=trDialogues[trDialogueIndex];
  trEl('trConversationBody').innerHTML='<div class="level-line"><b>'+safeText(d.title)+'</b><small>تمرین '+fa(trDialogueIndex+1)+' از '+fa(trDialogues.length)+'</small></div><div class="conversation-prompt"><b>موقعیت:</b><br>'+safeText(d.scene)+'<p><b>نوبت تو:</b><br>'+safeText(d.prompt)+'</p><small>عبارت‌های پیشنهادی: '+d.hints.map(safeText).join(' · ')+'</small></div><textarea id="trDialogueAnswer" placeholder="پاسخت را به ترکی بنویس یا با میکروفون صحبت کن..."></textarea><div class="lang-actions"><button type="button" id="trStartVoice">🎙️ صحبت کن</button><button type="button" id="trCheckDialogue">بررسی پاسخ من</button></div><p id="trVoiceStatus" class="lang-muted">برای تمرین گفتاری، دکمهٔ میکروفون را بزن. در صورت پشتیبانی مرورگر، گفتارت به متن ترکی تبدیل می‌شود.</p><div id="trDialogueFeedback"></div>';
@@ -465,11 +488,14 @@ function renderTrDialogue(){
  trEl('trCheckDialogue').addEventListener('click',()=>{
   const answer=trEl('trDialogueAnswer').value.trim();
   if(answer.length<25){trEl('trDialogueFeedback').innerHTML='<p class="lang-muted">برای بررسی بهتر، لطفاً دست‌کم یک یا دو جمله کامل به ترکی بنویس.</p>';return;}
-  const lower=answer.toLocaleLowerCase('tr-TR');
-  const used=d.hints.filter(h=>lower.includes(h.toLocaleLowerCase('tr-TR')));
-  const sentences=(answer.match(/[.!?]/g)||[]).length;
-  const feedback=used.length>=2?'خوب است؛ چند عبارت پیشرفته را طبیعی به کار برده‌ای.':used.length===1?'شروع خوبی است؛ می‌توانی از عبارت‌های پیشنهادی بیشتری استفاده کنی.':'پاسخت را با یکی از عبارت‌های پیشنهادی غنی‌تر کن.';
-  trEl('trDialogueFeedback').innerHTML='<div class="conversation-feedback"><b>بازخورد اولیه</b><p>'+feedback+'</p><p>طول پاسخ: '+fa(answer.length)+' نویسه · عبارت‌های پیشنهادی استفاده‌شده: '+fa(used.length)+' از '+fa(d.hints.length)+' · نشانه‌گذاری جمله‌ها: '+fa(sentences)+'</p><small>این بررسی خودکار و مبتنی بر واژه‌های کلیدی است؛ نمره‌دهی کامل دستور زبان یا تلفظ نیست.</small></div><div class="conversation-model"><b>پاسخ نمونهٔ طبیعی در سطح پیشرفته:</b><p dir="ltr">'+safeText(d.model)+'</p><button type="button" id="trSpeakModel">🔊 شنیدن تلفظ پاسخ نمونه</button><b>نکتهٔ زبانی:</b><p>'+safeText(d.note)+'</p></div><div class="lang-actions"><button type="button" id="trNextDialogue">'+(trDialogueIndex===trDialogues.length-1?'پایان و مرور دوباره':'تمرین بعدی')+'</button></div>';
+  const result=scoreTrResponse(answer,d);
+  const progress=getTrSpeakingProgress(),key=String(trDialogueIndex),previous=progress[key]||{attempts:0,best:0};
+  progress[key]={attempts:previous.attempts+1,best:Math.max(previous.best,result.score),last:result.score};
+  saveTrSpeakingProgress(progress);
+  const completed=Object.keys(progress).filter(k=>progress[k].attempts>0).length;
+  const grade=result.score>=80?'خیلی خوب':result.score>=60?'خوب':result.score>=40?'در حال پیشرفت':'نیازمند گسترش';
+  const metricHtml=result.metrics.map(m=>'<div class="tr-metric"><div><b>'+safeText(m.name)+'</b><strong>'+fa(m.score)+'/۲۰</strong></div><div class="lang-progress"><div style="width:'+m.score*5+'%"></div></div><small>'+safeText(m.detail)+'</small></div>').join('');
+  trEl('trDialogueFeedback').innerHTML='<div class="conversation-feedback"><b>ارزیابی تمرین: '+grade+'</b><h3>'+fa(result.score)+' از ۱۰۰</h3><p>'+fa(result.words)+' واژه · '+fa(result.usedHints)+' عبارت پیشنهادی استفاده‌شده · '+fa(completed)+' سناریو تمرین‌شده از '+fa(trDialogues.length)+'</p>'+metricHtml+'<small>این امتیاز، شاخص تمرینی بر پایه طول، پیونددهنده‌ها، واژگان و خوانایی است؛ صحت کامل دستور زبان و تلفظ را نمی‌سنجد.</small></div><div class="conversation-model"><b>پاسخ نمونهٔ طبیعی در سطح پیشرفته:</b><p dir="ltr">'+safeText(d.model)+'</p><button type="button" id="trSpeakModel">🔊 شنیدن تلفظ پاسخ نمونه</button><b>نکتهٔ زبانی:</b><p>'+safeText(d.note)+'</p></div><div class="lang-actions"><button type="button" id="trNextDialogue">'+(trDialogueIndex===trDialogues.length-1?'پایان و مرور دوباره':'تمرین بعدی')+'</button></div>';
   trEl('trSpeakModel').addEventListener('click',()=>{
    if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){trEl('trVoiceStatus').textContent='پخش صوت در این مرورگر پشتیبانی نمی‌شود.';return;}
    window.speechSynthesis.cancel();
