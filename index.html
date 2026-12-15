@@ -40,6 +40,22 @@ small{color:var(--muted);font-size:12px}.stats{display:grid;grid-template-column
 #friendStatus{font-size:12px;color:var(--muted);line-height:1.8;margin-top:8px}
 #syncStatus{font-size:12px;line-height:1.8;color:var(--muted);margin-top:10px}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}@media(max-width:360px){.badges{grid-template-columns:repeat(2,1fr)}}
+
+/* آکادمی زبان */
+.language-level{display:inline-block;background:#e8f7f4;color:#087f72;border-radius:20px;padding:6px 11px;font-size:13px;font-weight:bold}
+.lang-panel{background:linear-gradient(135deg,#f2f0ff,#eefaff);border:1px solid #e1e5ff;border-radius:16px;padding:14px;margin:12px 0}
+.lang-question{font-size:16px;font-weight:bold;line-height:1.9;margin:12px 0}
+.lang-option{display:block;width:100%;margin:8px 0;background:#fff;color:var(--ink);border:1px solid #e3e6f3;text-align:right}
+.lang-option:disabled{opacity:.7;cursor:default}
+.lang-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.lang-actions button{flex:1;min-width:130px}
+.lang-progress{height:9px;background:#e9ebf7;border-radius:20px;overflow:hidden;margin:10px 0}
+.lang-progress div{height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));width:0}
+.lang-word{background:white;border:1px solid #e7eafa;border-radius:13px;padding:12px;margin:9px 0}
+.lang-word b{color:var(--purple);font-size:18px}
+.lang-muted{color:var(--muted);font-size:12px;line-height:1.9}
+#languageStatus{font-size:12px;color:var(--muted);line-height:1.9;margin-top:8px}
+
 </style>
 </head>
 <body>
@@ -60,6 +76,23 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}@media(m
 <section class="card"><h2>🎯 مأموریت‌های امروز</h2><label class="task"><input type="checkbox" data-points="10"> ۱۵ دقیقه مطالعه یا یادگیری</label><label class="task"><input type="checkbox" data-points="10"> مرتب کردن میز یا اتاق</label><label class="task"><input type="checkbox" data-points="10"> ۱۰ دقیقه حرکت و ورزش</label><small>با انجام هر مأموریت ۱۰ امتیاز می‌گیری.</small></section>
 <section class="card"><h2>🧠 آزمون کوتاه</h2><p>کدام عدد ادامه این دنباله است؟ ۲، ۴، ۸، ۱۶، ؟</p><button class="option" data-answer="no" type="button">۱۸</button><button class="option" data-answer="yes" type="button">۳۲</button><button class="option" data-answer="no" type="button">۲۴</button><p id="feedback"></p><small>پاسخ درست ۲۰ امتیاز دارد.</small></section>
 <section class="card"><h2>📘 واژه انگلیسی امروز</h2><div class="word"><b>Improve</b><p>یعنی «بهتر کردن / پیشرفت کردن».</p><small>مثال: I want to improve. یعنی می‌خواهم پیشرفت کنم.</small></div></section>
+
+<section class="card" id="languageAcademy">
+ <h2>📚 آکادمی زبان انگلیسی</h2>
+ <p class="lang-muted">مسیر یادگیری مخصوص سطح خودت؛ اول تعیین سطح، بعد آموزش و تمرین.</p>
+ <div id="languageGate" class="lang-panel">در حال بررسی وضعیت زبان تو...</div>
+ <div id="languageAssessment" hidden></div>
+ <div id="languageLessons" hidden>
+  <div class="level-line"><b>سطح فعلی تو</b><span class="language-level" id="languageLevel">A0</span></div>
+  <div class="points"><span>امتیاز زبان</span><span class="score-number" id="languageXp">۰</span></div>
+  <div class="lang-progress"><div id="languageProgress"></div></div>
+  <p id="languageLevelDescription" class="lang-muted"></p>
+  <div id="languageLessonContent"></div>
+  <div class="lang-actions"><button type="button" id="completeLanguageLesson">درس را یاد گرفتم +۱۰ امتیاز</button><button type="button" id="languageRetest" style="background:#2879d0">تعیین سطح مجدد</button></div>
+ </div>
+ <div id="languageStatus">برای ورود به آموزش، تعیین سطح اولیه اجباری است.</div>
+</section>
+
 <section class="card">
  <h2>🤝 دوستان من</h2>
  <p class="note">کد اختصاصی‌ات را برای دوستت بفرست. او می‌تواند با وارد کردن این کد، به فهرست دوستانت اضافه شود.</p>
@@ -173,7 +206,106 @@ document.getElementById('copyFriendCode').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(code);document.getElementById('friendStatus').textContent='کد دوستی کپی شد؛ برای دوستت بفرست.';}
  catch(e){document.getElementById('friendStatus').textContent='کد را نگه دار و دستی کپی کن: '+code;}
 });
-update();start();
+
+// ===== آکادمی زبان رفیق‌یار =====
+const languageLevels=['A0','A1','A2','B1','B2','C1'];
+const languageLevelNames={A0:'صفر مطلق',A1:'مبتدی',A2:'مقدماتی',B1:'متوسط',B2:'بالاتر از متوسط',C1:'پیشرفته'};
+const languageDescriptions={A0:'از حروف، واژه‌های پایه و جمله‌های بسیار ساده شروع می‌کنی.',A1:'واژه‌ها و جمله‌های روزمره و معرفی خودت.',A2:'مکالمه‌های کوتاه درباره خرید، خانواده و کارهای روزانه.',B1:'درک متن و مکالمه در موقعیت‌های آشنا و توضیح تجربه‌ها.',B2:'مکالمه روان‌تر، متن‌های متنوع و ساختارهای گرامری پیشرفته‌تر.',C1:'متن‌ها و مکالمه‌های پیچیده، بیان دقیق نظر و درک جزئیات.'};
+const languageLessons={
+ A0:[['Hello','سلام','Hello! My name is Ali.','سلام! اسم من علی است.'],['Book','کتاب','This is a book.','این یک کتاب است.'],['Thank you','متشکرم','Thank you very much.','خیلی متشکرم.']],
+ A1:[['Usually','معمولاً','I usually get up at seven.','من معمولاً ساعت هفت بیدار می‌شوم.'],['Breakfast','صبحانه','I have breakfast at home.','من در خانه صبحانه می‌خورم.'],['Can','توانستن','Can you help me?','می‌توانی به من کمک کنی؟']],
+ A2:[['Appointment','قرار ملاقات','I have a doctor’s appointment.','من وقت ملاقات با پزشک دارم.'],['Enough','کافی','We have enough time.','ما وقت کافی داریم.'],['Decide','تصمیم گرفتن','I decided to learn English.','تصمیم گرفتم انگلیسی یاد بگیرم.']],
+ B1:[['Although','اگرچه','Although it was late, we continued.','اگرچه دیر بود، ادامه دادیم.'],['Improve','بهبود دادن','Practice will improve your speaking.','تمرین، مکالمه‌ات را بهتر می‌کند.'],['Experience','تجربه','It was a useful experience.','تجربه مفیدی بود.']],
+ B2:[['Nevertheless','با این حال','The task was difficult; nevertheless, we finished it.','کار دشوار بود؛ با این حال آن را تمام کردیم.'],['Reliable','قابل اعتماد','We need reliable information.','ما به اطلاعات قابل اعتماد نیاز داریم.'],['Assume','فرض کردن','Do not assume that everyone agrees.','فرض نکن که همه موافق‌اند.']],
+ C1:[['Substantial','قابل توجه','The project requires substantial investment.','این پروژه به سرمایه‌گذاری قابل توجهی نیاز دارد.'],['Whereas','در حالی که','Some prefer theory, whereas others learn by doing.','برخی نظریه را ترجیح می‌دهند، در حالی که دیگران با انجام دادن یاد می‌گیرند.'],['Consequently','در نتیجه','He missed the deadline; consequently, the launch was delayed.','او مهلت را از دست داد؛ در نتیجه، راه‌اندازی به تأخیر افتاد.']]
+};
+const placementQuestions=[
+ {tier:0,q:'کدام گزینه معنی «سلام» است؟',a:['Goodbye','Hello','Thanks'],correct:1,why:'Hello یعنی سلام.'},
+ {tier:1,q:'جای خالی را کامل کن: She ___ a student.',a:['am','are','is'],correct:2,why:'برای She از is استفاده می‌کنیم.'},
+ {tier:2,q:'معنی جمله I have lived here for two years چیست؟',a:['دو سال اینجا زندگی کرده‌ام.','دو سال اینجا زندگی خواهم کرد.','دو سال پیش از اینجا رفتم.'],correct:0,why:'ساختار have lived استمرار تا زمان حال را نشان می‌دهد.'},
+ {tier:3,q:'کدام جمله از نظر گرامری درست است؟',a:['If I knew, I would tell you.','If I know, I would told you.','If I had know, I tell you.'],correct:0,why:'این ساختار شرطی نوع دوم است.'},
+ {tier:4,q:'Choose the closest meaning of “reluctant”.',a:['Unwilling','Excited','Certain'],correct:0,why:'Reluctant یعنی بی‌میل یا مردد.'},
+ {tier:5,q:'Choose the best completion: Had she been informed, she ___ earlier.',a:['would arrive','would have arrived','will arrive'],correct:1,why:'وارونگی شرطی نوع سوم با would have + past participle می‌آید.'},
+ {tier:1,q:'Choose the correct plural: one child, two ___.',a:['childs','children','childes'],correct:1,why:'جمع بی‌قاعده child برابر children است.'},
+ {tier:2,q:'Choose the correct sentence.',a:['I have never been to London.','I never have went London.','I has never been London.'],correct:0,why:'حال کامل برای تجربه زندگی به کار می‌رود.'},
+ {tier:3,q:'What does “despite” mean?',a:['Because of','In spite of','Instead'],correct:1,why:'Despite یعنی با وجودِ.'},
+ {tier:4,q:'Choose the best word: The evidence was ___, so the claim was convincing.',a:['compelling','ordinary','reluctant'],correct:0,why:'Compelling یعنی قانع‌کننده و متقاعدکننده.'},
+ {tier:5,q:'What does “ambiguous” mean?',a:['Having more than one possible meaning','Extremely loud','Easy to measure'],correct:0,why:'Ambiguous یعنی مبهم یا دارای چند برداشت ممکن.'}
+];
+let languageProfile=null, placementState=null;
+const langEl=id=>document.getElementById(id);
+function showLanguageGate(message,buttonText='شروع آزمون تعیین سطح'){
+ langEl('languageGate').hidden=false;langEl('languageLessons').hidden=true;
+ langEl('languageGate').innerHTML=`<b>🔒 ورود به آموزش زبان</b><p>${safeText(message)}</p><button type="button" id="startPlacement">${buttonText}</button>`;
+ langEl('startPlacement').addEventListener('click',beginPlacement);
+}
+async function loadLanguageProfile(){
+ if(!user)return;
+ const {data,error}=await supabaseClient.from('language_profiles').select('*').eq('user_id',user.id).maybeSingle();
+ if(error)throw error;
+ if(!data){
+  const {data:created,error:createError}=await supabaseClient.from('language_profiles').insert({user_id:user.id}).select().single();
+  if(createError)throw createError;languageProfile=created;
+ }else languageProfile=data;
+ renderLanguage();
+}
+function renderLanguage(){
+ if(!languageProfile)return;
+ langEl('languageAssessment').hidden=true;
+ if(!languageProfile.assessment_completed){showLanguageGate('برای اینکه درس‌ها متناسب با دانش انگلیسی تو باشند، ابتدا آزمون کوتاه و اجباری را انجام بده.');return;}
+ langEl('languageGate').hidden=true;langEl('languageLessons').hidden=false;
+ const level=languageProfile.level||'A0',xp=Number(languageProfile.xp||0),idx=Number(languageProfile.lesson_index||0),lessons=languageLessons[level]||languageLessons.A0,lesson=lessons[idx%lessons.length];
+ langEl('languageLevel').textContent=level+' · '+languageLevelNames[level];langEl('languageXp').textContent=fa(xp);langEl('languageProgress').style.width=(xp%100)+'%';
+ langEl('languageLevelDescription').textContent=languageDescriptions[level];
+ langEl('languageLessonContent').innerHTML=`<h3>درس ${fa(idx+1)} · واژه و جمله</h3><div class="lang-word"><b>${safeText(lesson[0])}</b><p>${safeText(lesson[1])}</p><small>${safeText(lesson[2])}<br>${safeText(lesson[3])}</small></div><p class="lang-muted">واژه را با صدای بلند بخوان و جمله را دو بار تکرار کن. با تکمیل درس، ۱۰ امتیاز زبان می‌گیری.</p>`;
+}
+function beginPlacement(){
+ placementState={step:0,tier:0,best:0,score:0,asked:[],current:null};
+ langEl('languageGate').hidden=true;langEl('languageLessons').hidden=true;langEl('languageAssessment').hidden=false;
+ nextPlacementQuestion();
+}
+function nextPlacementQuestion(){
+ const st=placementState;
+ if(st.step>=8){finishPlacement();return;}
+ let pool=placementQuestions.filter(q=>q.tier===st.tier&&!st.asked.includes(placementQuestions.indexOf(q)));
+ if(!pool.length)pool=placementQuestions.filter(q=>!st.asked.includes(placementQuestions.indexOf(q)));
+ if(!pool.length){finishPlacement();return;}
+ const q=pool[Math.floor(Math.random()*pool.length)],qi=placementQuestions.indexOf(q);st.asked.push(qi);st.current=q;
+ langEl('languageAssessment').innerHTML=`<div class="lang-panel"><b>آزمون تعیین سطح · سؤال ${fa(st.step+1)} از ۸</b><div class="lang-progress"><div style="width:${(st.step/8)*100}%"></div></div><p class="lang-question">${safeText(q.q)}</p>${q.a.map((a,i)=>`<button type="button" class="lang-option" data-lang-answer="${i}">${safeText(a)}</button>`).join('')}<p id="placementFeedback" class="lang-muted">پاسخ درست، سؤال بعدی را دشوارتر می‌کند.</p></div>`;
+ langEl('languageAssessment').querySelectorAll('[data-lang-answer]').forEach(btn=>btn.addEventListener('click',()=>answerPlacement(Number(btn.dataset.langAnswer))));
+}
+function answerPlacement(choice){
+ const st=placementState,q=st.current,correct=choice===q.correct;
+ if(correct){st.score++;st.best=Math.max(st.best,st.tier);st.tier=Math.min(5,st.tier+1);}else st.tier=Math.max(0,st.tier-1);
+ st.step++;
+ langEl('languageAssessment').innerHTML=`<div class="lang-panel"><b>${correct?'آفرین! پاسخ درست بود.':'اشکالی ندارد؛ ادامه بده.'}</b><p>${safeText(q.why)}</p><button type="button" id="nextPlacement">سؤال بعدی</button></div>`;
+ langEl('nextPlacement').addEventListener('click',nextPlacementQuestion);
+}
+async function finishPlacement(){
+ const st=placementState;let level=languageLevels[Math.max(0,Math.min(5,st.best))];
+ // حداقل سطح با توجه به عملکرد کلی تعدیل می‌شود تا یک پاسخ اتفاقی سطح را بیش از حد بالا نبرد.
+ if(st.score<=1)level='A0';else if(st.score<=2)level='A1';else if(st.score===3)level='A2';else if(st.score===4)level='B1';else if(st.score===5)level='B2';else level='C1';
+ const {data,error}=await supabaseClient.from('language_profiles').upsert({user_id:user.id,level,assessment_completed:true,assessment_score:st.score,updated_at:new Date().toISOString()},{onConflict:'user_id'}).select().single();
+ if(error){langEl('languageAssessment').innerHTML=`<p>ذخیره نتیجه انجام نشد: ${safeText(error.message)}</p><button id="retrySavePlacement">تلاش دوباره</button>`;langEl('retrySavePlacement').addEventListener('click',finishPlacement);return;}
+ languageProfile=data;langEl('languageAssessment').hidden=true;renderLanguage();langEl('languageStatus').textContent=`تعیین سطح تمام شد؛ سطح تو ${level} (${languageLevelNames[level]}) است. آموزش مخصوص تو آماده است.`;
+}
+async function completeLanguageLesson(){
+ if(!languageProfile?.assessment_completed)return;
+ const nextXp=Number(languageProfile.xp||0)+10,nextIndex=Number(languageProfile.lesson_index||0)+1;
+ const {data,error}=await supabaseClient.from('language_profiles').update({xp:nextXp,lesson_index:nextIndex,updated_at:new Date().toISOString()}).eq('user_id',user.id).select().single();
+ if(error){langEl('languageStatus').textContent='ذخیره پیشرفت انجام نشد: '+error.message;return;}
+ languageProfile=data;renderLanguage();langEl('languageStatus').textContent='آفرین! ۱۰ امتیاز زبان ثبت شد. درس بعدی آماده است.';
+}
+async function resetLanguageAssessment(){
+ if(!confirm('تعیین سطح دوباره انجام شود؟ سطح فعلی و امتیازهای زبان حفظ می‌شوند تا نتیجه جدید ثبت شود.'))return;
+ const {data,error}=await supabaseClient.from('language_profiles').update({assessment_completed:false,updated_at:new Date().toISOString()}).eq('user_id',user.id).select().single();
+ if(error){langEl('languageStatus').textContent='خطا: '+error.message;return;}
+ languageProfile=data;showLanguageGate('برای تعیین سطح مجدد آماده‌ای؟ پس از آزمون، مسیر آموزشی با سطح جدید تنظیم می‌شود.');
+}
+langEl('completeLanguageLesson').addEventListener('click',()=>completeLanguageLesson().catch(e=>langEl('languageStatus').textContent='خطا: '+e.message));
+langEl('languageRetest').addEventListener('click',()=>resetLanguageAssessment().catch(e=>langEl('languageStatus').textContent='خطا: '+e.message));
+
+update();start().then(()=>loadLanguageProfile().catch(e=>{langEl('languageGate').textContent='خطا در بارگذاری آکادمی زبان: '+e.message+' — بررسی کن SQL زبان اجرا شده باشد.';langEl('languageStatus').textContent='اتصال به آکادمی زبان برقرار نشد.';}));
 </script>
 </body>
 </html>
