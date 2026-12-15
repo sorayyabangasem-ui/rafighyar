@@ -127,6 +127,12 @@ footer{padding:24px 12px 35px}
  <div class="lang-actions"><button type="button" id="claimDailyCoin">🎁 دریافت پاداش ورود روزانه · ۵ سکه</button></div>
  <div id="coinStatus" class="lang-muted">در حال آماده‌سازی کیف پول...</div>
  <h3 style="font-size:15px;margin:18px 0 10px">🛍️ فروشگاه آواتار</h3>
+ <div class="lang-actions" id="avatarFilters">
+  <button type="button" data-avatar-filter="all">همه</button>
+  <button type="button" data-avatar-filter="feminine">دخترانه</button>
+  <button type="button" data-avatar-filter="masculine">پسرانه</button>
+  <button type="button" data-avatar-filter="fantasy">افسانه‌ای</button>
+ </div>
  <div id="avatarStore" class="avatar-store">در حال بارگذاری فروشگاه...</div>
 </section>
 <section class="card"><h2 id="progressCard">⭐ پیشرفت من</h2><div class="points"><span>امتیازهای تو</span><span class="score-number" id="score">۰</span></div>
@@ -340,7 +346,7 @@ async function withTimeout(task,label,ms=12000){
  return await Promise.race([Promise.resolve(task),new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' بیش از ۱۲ ثانیه طول کشید؛ اتصال اینترنت یا پاسخ سرور را بررسی کن.')),ms))]);
 }
 
-let coinBalance=0;
+let coinBalance=0, avatarCatalog=[], ownedAvatarKeys=new Set(), avatarFilter='all';
 async function refreshWalletAndStore(){
  if(!user)return;
  const [walletResult,catalogResult,inventoryResult]=await Promise.all([
@@ -353,16 +359,26 @@ async function refreshWalletAndStore(){
  if(inventoryResult.error)throw inventoryResult.error;
  coinBalance=Number(walletResult.data?.balance||0);
  document.getElementById('coinBalance').textContent=fa(coinBalance);
- const owned=new Set((inventoryResult.data||[]).map(x=>x.avatar_key));
+ avatarCatalog=catalogResult.data||[];
+ ownedAvatarKeys=new Set((inventoryResult.data||[]).map(x=>x.avatar_key));
+ renderAvatarCatalog();
+}
+function renderAvatarCatalog(){
  const score=serverBestScore;
- document.getElementById('avatarStore').innerHTML=(catalogResult.data||[]).map(item=>{
-  const has=owned.has(item.avatar_key),locked=score<Number(item.min_score||0);
+ document.getElementById('avatarStore').innerHTML=avatarCatalog.filter(item=>avatarFilter==='all'||item.style===avatarFilter).map(item=>{
+  const has=ownedAvatarKeys.has(item.avatar_key),locked=score<Number(item.min_score||0);
   const action=has
    ? '<button type="button" data-equip-avatar="'+safeText(item.avatar_key)+'">استفاده از آواتار</button>'
    : '<button type="button" data-buy-avatar="'+safeText(item.avatar_key)+'" '+(locked||coinBalance<Number(item.price)?'disabled':'')+'>'+(locked?'نیازمند '+fa(item.min_score)+' امتیاز': 'خرید · '+fa(item.price)+' 🪙')+'</button>';
   return '<div class="store-avatar '+(has?'owned':locked?'locked':'')+'"><div class="store-emoji">'+safeText(item.emoji)+'</div><b>'+safeText(item.display_name)+'</b><small>'+(has?'در مجموعه تو ✓':locked?'باز شدن با '+fa(item.min_score)+' امتیاز':'قیمت: '+fa(item.price)+' سکه')+'</small>'+action+'</div>';
- }).join('')||'فعلاً آواتاری در فروشگاه نیست.';
+ }).join('')||'فعلاً آواتاری در این دسته نیست.';
 }
+document.getElementById('avatarFilters').addEventListener('click',event=>{
+ const button=event.target.closest('[data-avatar-filter]');if(!button)return;
+ avatarFilter=button.dataset.avatarFilter;
+ document.querySelectorAll('[data-avatar-filter]').forEach(x=>x.classList.toggle('selected',x===button));
+ renderAvatarCatalog();
+});
 async function claimCoinReward(code){
  if(!user)return;
  const status=document.getElementById('coinStatus');
@@ -418,6 +434,7 @@ async function start(){
   document.getElementById('friendsBoard').innerHTML='<div class="friend-entry"><span>😎 '+safeText(nameInput.value.trim()||'رفیق')+' <span class="you-tag">حساب من</span></span><strong>'+fa(getScore())+' ⭐</strong></div>';
   try{await saveMyScore();}
   catch(saveError){document.getElementById('syncStatus').textContent='امتیاز همگام نشد: '+(saveError?.message||saveError);}
+  await refreshWalletAndStore().catch(e=>{document.getElementById('coinStatus').textContent='به‌روزرسانی فروشگاه انجام نشد: '+e.message;});
   const results=await Promise.allSettled([refreshFriends(),loadLeaderboard()]);
   if(results[0].status==='rejected')document.getElementById('friendStatus').textContent='خطا در دریافت دوستان: '+(results[0].reason?.message||results[0].reason);
   if(results[1].status==='rejected')document.getElementById('leaderboard').textContent='جدول رتبه‌بندی فعلاً بارگذاری نشد: '+(results[1].reason?.message||results[1].reason);
