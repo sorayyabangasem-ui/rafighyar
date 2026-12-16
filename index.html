@@ -110,6 +110,8 @@ footer{padding:24px 12px 35px}
 .avatar-store{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.store-avatar{border:1px solid #e8eaf5;border-radius:15px;padding:12px;text-align:center;background:#fbfcff}.store-avatar .store-emoji{font-size:34px}.store-avatar b{display:block;font-size:13px;margin:5px 0}.store-avatar small{display:block;line-height:1.8}.store-avatar button{width:100%;margin-top:8px;padding:9px;font-size:12px}.store-avatar.owned{border-color:#b9e4d1;background:#f4fcf7}.store-avatar.locked{opacity:.8}
 @media(max-width:360px){.avatar-store{grid-template-columns:1fr}}
 .custom-avatar-box{margin-top:18px;padding:14px;border:1px dashed #c8cce0;border-radius:16px}.custom-avatar-preview{text-align:center;font-size:58px;padding:10px}.custom-avatar-box label{display:block;margin:10px 0 5px;font-size:13px;font-weight:700}.custom-avatar-box select{width:100%;padding:11px;border-radius:10px;border:1px solid #d9dceb;background:white;margin-bottom:6px}.custom-avatar-box button{width:100%;margin-top:12px}
+
+.preference-select{width:100%;padding:12px;border:1px solid #dfe2f2;border-radius:12px;background:white;color:var(--ink);font:inherit;margin:6px 0 12px}.preference-select:focus{outline:2px solid var(--purple);outline-offset:2px}#languageSettingsCard label{display:block;font-size:13px;font-weight:700;margin-top:8px}
 </style>
 </head>
 <body>
@@ -120,6 +122,18 @@ footer{padding:24px 12px 35px}
  <div class="profile-top"><div class="avatar" id="avatar">😎</div><div class="profile-info"><b id="welcome">سلام رفیق!</b><div><span class="mini-label" id="level">سطح: تازه‌کار</span></div></div></div>
  <input id="name" type="text" maxlength="20" placeholder="اسم خودت را بنویس">
  <div class="avatars" aria-label="انتخاب شکلک"><button type="button" data-avatar="😎">😎</button><button type="button" data-avatar="🚀">🚀</button><button type="button" data-avatar="🦊">🦊</button><button type="button" data-avatar="🐼">🐼</button><button type="button" data-avatar="⭐">⭐</button></div>
+</section>
+<section class="card" id="languageSettingsCard">
+ <h2>🌍 کشور و زبان‌های من</h2>
+ <p class="note">کشور محل زندگی، زبان محیط برنامه و زبان یادگیری مستقل از هم انتخاب می‌شوند.</p>
+ <label for="countryPreference">کشور</label>
+ <select id="countryPreference" class="preference-select"><option value="">در حال بارگذاری کشورها...</option></select>
+ <label for="appLanguagePreference">زبان برنامه</label>
+ <select id="appLanguagePreference" class="preference-select"><option value="">در حال بارگذاری زبان‌ها...</option></select>
+ <label for="learningLanguagePreference">زبانی که می‌خواهم یاد بگیرم</label>
+ <select id="learningLanguagePreference" class="preference-select"><option value="">در حال بارگذاری زبان‌ها...</option></select>
+ <button type="button" id="saveLanguagePreferences" style="width:100%;margin-top:12px">ذخیره انتخاب‌ها</button>
+ <div id="languagePreferencesStatus" class="note" role="status" aria-live="polite">انتخاب‌ها پس از ورود به حساب ذخیره می‌شوند.</div>
 </section>
 <section class="card" id="coinWalletCard">
  <h2>🪙 کیف پول و فروشگاه آواتار</h2>
@@ -456,6 +470,81 @@ document.getElementById('avatarStore').addEventListener('click',async event=>{
  }
 });
 
+
+const countryLabels={IR:'🇮🇷 ایران',TR:'🇹🇷 ترکیه',GB:'🇬🇧 بریتانیا',DE:'🇩🇪 آلمان'};
+const languageLabels={fa:'فارسی',tr:'ترکی استانبولی',en:'انگلیسی',de:'آلمانی'};
+let countryLanguageRows=[];
+function fillPreferenceSelect(el,rows,valueKey,labelFn,selected){
+ el.innerHTML=rows.map(row=>'<option value="'+safeText(row[valueKey])+'"'+(row[valueKey]===selected?' selected':'')+'>'+safeText(labelFn(row))+'</option>').join('');
+}
+async function loadLanguagePreferences(){
+ const status=document.getElementById('languagePreferencesStatus');
+ const countryEl=document.getElementById('countryPreference');
+ const appEl=document.getElementById('appLanguagePreference');
+ const learningEl=document.getElementById('learningLanguagePreference');
+ try{
+  const [countriesResult,languagesResult,linksResult,prefsResult]=await Promise.all([
+   supabaseClient.from('supported_countries').select('country_code,country_name').eq('is_active',true).order('country_name'),
+   supabaseClient.from('supported_languages').select('language_code,native_name,direction').eq('is_active',true).order('native_name'),
+   supabaseClient.from('country_languages').select('country_code,language_code,is_default').eq('is_enabled',true),
+   user?supabaseClient.from('user_preferences').select('country_code,app_language_code,learning_language_code').eq('user_id',user.id).maybeSingle():Promise.resolve({data:null,error:null})
+  ]);
+  for(const r of [countriesResult,languagesResult,linksResult,prefsResult])if(r.error)throw r.error;
+  const countries=countriesResult.data||[],languages=languagesResult.data||[];
+  countryLanguageRows=linksResult.data||[];
+  const saved=prefsResult.data||{};
+  const country=saved.country_code||localStorage.getItem('ryCountry')||'IR';
+  const appLanguage=saved.app_language_code||localStorage.getItem('ryAppLanguage')||'fa';
+  const learningLanguage=saved.learning_language_code||localStorage.getItem('ryLearningLanguage')||'en';
+  fillPreferenceSelect(countryEl,countries,'country_code',r=>countryLabels[r.country_code]||r.country_name,country);
+  fillPreferenceSelect(learningEl,languages,'language_code',r=>languageLabels[r.language_code]||r.native_name,learningLanguage);
+  function refreshAppLanguages(selected){
+   const enabled=countryLanguageRows.filter(r=>r.country_code===country);
+   const allowed=enabled.length?languages.filter(l=>enabled.some(r=>r.language_code===l.language_code)):languages;
+   const rows=allowed.length?allowed:languages;
+   const defaultRow=enabled.find(r=>r.is_default);
+   const choice=rows.some(r=>r.language_code===selected)?selected:(defaultRow?.language_code||rows[0]?.language_code);
+   fillPreferenceSelect(appEl,rows,'language_code',r=>languageLabels[r.language_code]||r.native_name,choice);
+  }
+  refreshAppLanguages(appLanguage);
+  countryEl.addEventListener('change',()=>{
+   const previous=appEl.value;
+   refreshAppLanguages(previous);
+  });
+  document.getElementById('saveLanguagePreferences').onclick=saveLanguagePreferences;
+  status.textContent=user?'کشور و زبان‌ها را انتخاب کن و ذخیره بزن.':'برای ذخیره دائمی، وارد حساب شو.';
+ }catch(e){status.textContent='بارگذاری تنظیمات زبان انجام نشد: '+(e.message||e);}
+}
+async function saveLanguagePreferences(){
+ const status=document.getElementById('languagePreferencesStatus');
+ const button=document.getElementById('saveLanguagePreferences');
+ const country=document.getElementById('countryPreference').value;
+ const appLanguage=document.getElementById('appLanguagePreference').value;
+ const learningLanguage=document.getElementById('learningLanguagePreference').value;
+ if(!country||!appLanguage||!learningLanguage){status.textContent='لطفاً هر سه گزینه را انتخاب کن.';return;}
+ const allowed=countryLanguageRows.filter(r=>r.country_code===country).map(r=>r.language_code);
+ if(allowed.length&&!allowed.includes(appLanguage)){status.textContent='این زبان برای محیط برنامه در کشور انتخاب‌شده فعال نیست.';return;}
+ localStorage.setItem('ryCountry',country);
+ localStorage.setItem('ryAppLanguage',appLanguage);
+ localStorage.setItem('ryLearningLanguage',learningLanguage);
+ const langRow=await supabaseClient.from('supported_languages').select('direction').eq('language_code',appLanguage).maybeSingle();
+ if(!langRow.error&&langRow.data){
+  document.documentElement.lang=appLanguage;
+  document.documentElement.dir=langRow.data.direction||'ltr';
+ }
+ if(!user){status.textContent='انتخاب‌ها روی همین دستگاه ذخیره شد؛ پس از ورود به حساب همگام می‌شود.';return;}
+ button.disabled=true;
+ try{
+  const {error}=await supabaseClient.from('user_preferences').upsert({
+   user_id:user.id,country_code:country,app_language_code:appLanguage,
+   learning_language_code:learningLanguage,updated_at:new Date().toISOString()
+  },{onConflict:'user_id'});
+  if(error)throw error;
+  status.textContent='انتخاب کشور و زبان‌ها با موفقیت ذخیره شد. ✓';
+ }catch(e){status.textContent='ذخیره در حساب انجام نشد: '+(e.message||e);}
+ finally{button.disabled=false;}
+}
+
 async function start(){
  try{
   // اول نشست قبلی را بازیابی کن؛ فقط در نبود نشست، حساب ناشناس بساز.
@@ -469,6 +558,7 @@ async function start(){
    user=data.user;
   }
   update();renderDailyQuiz();
+  await loadLanguagePreferences();
   await refreshWalletAndStore().catch(e=>{document.getElementById('coinStatus').textContent='کیف پول بارگذاری نشد: '+e.message;});
   await claimCoinReward('daily_login');
   document.getElementById('syncStatus').textContent='اتصال برقرار شد؛ در حال بازیابی امتیاز قبلی...';
