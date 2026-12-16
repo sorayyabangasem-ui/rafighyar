@@ -134,6 +134,8 @@ footer{padding:24px 12px 35px}
 .ry-help-back{width:100%;margin-top:12px}
 body.ry-dark .ry-profile-link,body.ry-dark .ry-help-block{background:#293149;color:var(--ink);border-color:#414966}
 
+
+.ry-profile-name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ry-edit-profile-button{width:34px;height:34px;min-height:34px;padding:0;display:inline-grid;place-items:center;border-radius:10px;background:#f0efff;color:#5146c8;font-size:17px;box-shadow:none}.ry-profile-editor{margin:14px 0 8px;padding:13px;border:1px solid var(--line);border-radius:14px;background:#fafbff}.ry-profile-editor[hidden]{display:none!important}.ry-profile-editor input{width:100%;padding:12px;border:1px solid #dfe2f2;border-radius:12px;font:inherit;margin:8px 0}.ry-overflow-wrap{z-index:120}.ry-overflow-menu{z-index:121;max-height:min(65vh,360px);overflow:auto;pointer-events:auto}.ry-overflow-menu button{min-height:46px;position:relative;z-index:1;pointer-events:auto}
 </style>
 </head>
 <body>
@@ -141,9 +143,8 @@ body.ry-dark .ry-profile-link,body.ry-dark .ry-help-block{background:#293149;col
 <main class="ry-main">
 <section class="card" data-ry-page="profile">
  <h2 id="profileCard">👤 پروفایل من</h2>
- <div class="profile-top"><div class="avatar" id="avatar">😎</div><div class="profile-info"><b id="welcome">سلام رفیق!</b><div><span class="mini-label" id="level">سطح: تازه‌کار</span></div></div><div class="profile-wallet" aria-label="کیف پول کاربر"><div class="profile-wallet-balance"><span>🪙</span><strong id="profileCoinBalance">۰</strong></div><button type="button" class="profile-wallet-buy" id="profileBuyCoins" aria-label="خرید سکه" title="خرید سکه" data-i18n-title="profileCoinBuy">＋</button></div></div>
- <input id="name" type="text" maxlength="20" placeholder="اسم خودت را بنویس">
- <div class="avatars" aria-label="انتخاب شکلک"><button type="button" data-avatar="😎">😎</button><button type="button" data-avatar="🚀">🚀</button><button type="button" data-avatar="🦊">🦊</button><button type="button" data-avatar="🐼">🐼</button><button type="button" data-avatar="⭐">⭐</button></div>
+ <div class="profile-top"><div class="avatar" id="avatar">😎</div><div class="profile-info"><div class="ry-profile-name-row"><b id="welcome">سلام رفیق!</b><button type="button" id="ryEditProfileButton" class="ry-edit-profile-button" aria-label="ویرایش پروفایل" title="ویرایش پروفایل">✏️</button></div><div><span class="mini-label" id="level">سطح: تازه‌کار</span></div></div><div class="profile-wallet" aria-label="کیف پول کاربر"><div class="profile-wallet-balance"><span>🪙</span><strong id="profileCoinBalance">۰</strong></div><button type="button" class="profile-wallet-buy" id="profileBuyCoins" aria-label="خرید سکه" title="خرید سکه" data-i18n-title="profileCoinBuy">＋</button></div></div>
+ <div id="ryProfileEditor" class="ry-profile-editor" hidden><label for="name">نام نمایشی</label><input id="name" type="text" maxlength="40" placeholder="اسم خودت را بنویس"><p class="note">انتخاب آواتار</p><div class="avatars" aria-label="انتخاب شکلک"><button type="button" data-avatar="😎">😎</button><button type="button" data-avatar="🚀">🚀</button><button type="button" data-avatar="🦊">🦊</button><button type="button" data-avatar="🐼">🐼</button><button type="button" data-avatar="⭐">⭐</button></div></div>
 
  <div class="ry-profile-tools" aria-label="دسترسی‌های پروفایل">
   <h3 data-ry-profile-title>امکانات و دسترسی‌ها</h3>
@@ -392,8 +393,9 @@ body.ry-dark .ry-profile-link,body.ry-dark .ry-help-block{background:#293149;col
   if(target)requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView({behavior:document.documentElement.classList.contains('ry-reduce-motion')?'auto':'smooth',block:'start'}));
  }));
  const trigger=document.getElementById('ryOverflowButton'),menu=document.getElementById('ryOverflowMenu');
- trigger?.addEventListener('click',()=>{menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden));});
- document.addEventListener('click',e=>{if(menu&&!menu.hidden&&!e.target.closest('.ry-overflow-wrap')){menu.hidden=true;trigger?.setAttribute('aria-expanded','false');}});
+ document.addEventListener('click',e=>{const t=e.target instanceof Element?e.target.closest('#ryOverflowButton'):null;if(t){e.preventDefault();e.stopPropagation();menu.hidden=!menu.hidden;t.setAttribute('aria-expanded',String(!menu.hidden));return;}if(menu&&!menu.hidden&&!(e.target instanceof Element&&e.target.closest('.ry-overflow-wrap'))){menu.hidden=true;trigger?.setAttribute('aria-expanded','false');}},true);
+ const editProfileButton=document.getElementById('ryEditProfileButton'),profileEditor=document.getElementById('ryProfileEditor');
+ editProfileButton?.addEventListener('click',()=>{profileEditor.hidden=!profileEditor.hidden;editProfileButton.setAttribute('aria-expanded',String(!profileEditor.hidden));if(!profileEditor.hidden)document.getElementById('name')?.focus();});
  const prefsKey='ryPersonalizationV1';
  const controls={theme:document.getElementById('ryThemeSelect'),size:document.getElementById('ryTextSize'),density:document.getElementById('ryCardDensity'),motion:document.getElementById('ryReduceMotion')};
  const applyPrefs=p=>{
