@@ -583,24 +583,13 @@ async function loadLanguagePreferences(){
   const learningLanguage=saved.learning_language_code||localStorage.getItem('ryLearningLanguage')||'en';
   fillPreferenceSelect(countryEl,countries,'country_code',r=>localizedCountryLabel(r.country_code)||countryLabels[r.country_code]||r.country_name,country);
   fillPreferenceSelect(learningEl,languages,'language_code',r=>languageLabels[r.language_code]||r.native_name,learningLanguage);
-  function refreshAppLanguages(selected){
-   const selectedCountry=countryEl.value||country;
-   const enabled=countryLanguageRows.filter(r=>r.country_code===selectedCountry);
-   const allowed=enabled.length?languages.filter(l=>enabled.some(r=>r.language_code===l.language_code)):languages;
-   const rows=allowed.length?allowed:languages;
-   const defaultRow=enabled.find(r=>r.is_default);
-   const choice=rows.some(r=>r.language_code===selected)?selected:(defaultRow?.language_code||rows[0]?.language_code);
-   fillPreferenceSelect(appEl,rows,'language_code',r=>languageLabels[r.language_code]||r.native_name,choice);
-  }
-  refreshAppLanguages(appLanguage);
+  // Country, interface language, and learning language are independent preferences.
+  // Changing the country must never filter or overwrite either language selection.
+  fillPreferenceSelect(appEl,languages,'language_code',r=>languageLabels[r.language_code]||r.native_name,appLanguage);
   // Preferences may arrive from Supabase after the localization engine initializes.
   // Re-apply the selected app language after the options and saved value are ready.
   window.rafighyarPendingAppLanguage=appLanguage;
   window.rafighyarSetAppLanguage?.(appLanguage);
-  countryEl.addEventListener('change',()=>{
-   const previous=appEl.value;
-   refreshAppLanguages(previous);
-  });
   document.getElementById('saveLanguagePreferences').onclick=saveLanguagePreferences;
   status.textContent=user?window.rafighyarT('preferencesPromptLoggedIn'):window.rafighyarT('preferencesPromptGuest');
  }catch(e){status.textContent=window.rafighyarT('preferencesLoadError',{error:e.message||e});}
@@ -612,8 +601,6 @@ async function saveLanguagePreferences(){
  const appLanguage=document.getElementById('appLanguagePreference').value;
  const learningLanguage=document.getElementById('learningLanguagePreference').value;
  if(!country||!appLanguage||!learningLanguage){status.textContent=window.rafighyarT('savePrefsMissing');return;}
- const allowed=countryLanguageRows.filter(r=>r.country_code===country).map(r=>r.language_code);
- if(allowed.length&&!allowed.includes(appLanguage)){status.textContent=window.rafighyarT('savePrefsCountry');return;}
  localStorage.setItem('ryCountry',country);
  localStorage.setItem('ryAppLanguage',appLanguage);
  localStorage.setItem('ryLearningLanguage',learningLanguage);
