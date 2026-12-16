@@ -609,20 +609,37 @@ async function refreshCoinPackageCurrency(){
  const country=document.getElementById('countryPreference')?.value||localStorage.getItem('ryCountry')||'IR';
  const language=localStorage.getItem('ryAppLanguage')||'fa';
  const messages={
-  fa:{base:'قیمت پایه به دلار آمریکا است.',iran:'قیمت پایه به دلار نمایش داده می‌شود. معادل تومان پس از اتصال به منبع معتبر نرخ بازار ایران اضافه می‌شود.',estimate:'معادل تقریبی بر اساس نرخ مرجع ارز؛ مبلغ نهایی پرداخت ممکن است متفاوت باشد.',failed:'فعلاً نرخ تبدیل در دسترس نیست؛ قیمت پایه دلار نمایش داده می‌شود.'},
-  tr:{base:'Paketlerin temel fiyatı ABD dolarıdır.',iran:'İran pazarı için güvenilir bir kur kaynağı bağlanana kadar fiyatlar USD olarak gösterilir.',estimate:'Referans döviz kuruna göre yaklaşık karşılık; ödeme tutarı farklı olabilir.',failed:'Döviz kuru şu anda alınamıyor; temel USD fiyatı gösteriliyor.'},
-  en:{base:'Package base prices are in US dollars.',iran:'Prices remain in USD until a reliable Iranian market-rate source is connected; no misleading toman conversion is shown.',estimate:'Approximate equivalent using a reference exchange rate; final payment may differ.',failed:'Exchange rate is unavailable; showing the USD base price.'},
-  de:{base:'Die Paketpreise basieren auf US-Dollar.',iran:'Die Preise bleiben in USD, bis eine verlässliche Quelle für den iranischen Marktkurs angebunden ist.',estimate:'Ungefährer Gegenwert anhand eines Referenzwechselkurses; der endgültige Zahlbetrag kann abweichen.',failed:'Wechselkurs nicht verfügbar; USD-Basispreis wird angezeigt.'}
+  fa:{base:'قیمت پایه بسته‌ها دلار آمریکا است.',iran:'قیمت‌ها با نرخ بازار آزاد به ریال تبدیل شده‌اند؛ نرخ تقریبی است و مبلغ نهایی پرداخت ممکن است تغییر کند.',estimate:'معادل تقریبی با نرخ مرجع ارز؛ مبلغ نهایی پرداخت ممکن است متفاوت باشد.',failed:'نرخ تبدیل فعلاً در دسترس نیست؛ قیمت پایه دلار نمایش داده می‌شود.'},
+  tr:{base:'Paketlerin temel fiyatı ABD dolarıdır.',iran:'Fiyatlar İran serbest piyasa kuruyla riyale çevrilmiştir; yaklaşık tutardır.',estimate:'Referans döviz kuruna göre yaklaşık karşılık; ödeme tutarı farklı olabilir.',failed:'Döviz kuru şu anda alınamıyor; temel USD fiyatı gösteriliyor.'},
+  en:{base:'Package base prices are in US dollars.',iran:'Prices are converted to Iranian rials using an indicative free-market rate; the final payment amount may change.',estimate:'Approximate equivalent using a reference exchange rate; final payment may differ.',failed:'Exchange rate is unavailable; showing the USD base price.'},
+  de:{base:'Die Paketpreise basieren auf US-Dollar.',iran:'Die Preise werden mit einem indikativen iranischen Marktkurs in Rial umgerechnet.',estimate:'Ungefährer Gegenwert anhand eines Referenzwechselkurses; der endgültige Zahlbetrag kann abweichen.',failed:'Wechselkurs nicht verfügbar; USD-Basispreis wird angezeigt.'}
  };
  const m=messages[language]||messages.en;
  const currencyByCountry={TR:'TRY',US:'USD',GB:'GBP',DE:'EUR',FR:'EUR',ES:'EUR',IT:'EUR',NL:'EUR',BE:'EUR',AT:'EUR',IE:'EUR',PT:'EUR',GR:'EUR',FI:'EUR',CY:'EUR',EE:'EUR',LV:'EUR',LT:'EUR',LU:'EUR',MT:'EUR',SK:'EUR',SI:'EUR',CA:'CAD',AU:'AUD',NZ:'NZD',CH:'CHF',JP:'JPY',CN:'CNY',IN:'INR',PK:'PKR',AE:'AED',SA:'SAR',QA:'QAR',KW:'KWD',OM:'OMR',BH:'BHD',IQ:'IQD',AZ:'AZN',GE:'GEL',RU:'RUB',UA:'UAH',BR:'BRL',MX:'MXN',ZA:'ZAR',EG:'EGP',SE:'SEK',NO:'NOK',DK:'DKK',PL:'PLN',CZ:'CZK',HU:'HUF',RO:'RON',BG:'BGN',KR:'KRW',ID:'IDR',MY:'MYR',TH:'THB',SG:'SGD',HK:'HKD'};
- const currency=currencyByCountry[country]||'USD';
  const priceNodes=[...document.querySelectorAll('.coin-local-price[data-usd-price]')];
+ const locale=language==='fa'?'fa-IR':language==='tr'?'tr-TR':language==='de'?'de-DE':'en-US';
  if(country==='IR'){
-  priceNodes.forEach(el=>el.textContent=Number(el.dataset.usdPrice).toFixed(2)+' USD');
-  if(note)note.textContent=m.iran;
+  try{
+   const response=await fetch('https://nerkhara.com/api/v1/latest/usd.json',{cache:'no-store'});
+   if(!response.ok)throw new Error('Iran market rate unavailable');
+   const data=await response.json();
+   const tomanPerUsd=Number(data?.price);
+   const updatedAt=data?.updated_utc?Date.parse(data.updated_utc):NaN;
+   const isFresh=Number.isFinite(updatedAt)&&(Date.now()-updatedAt)<2*60*60*1000;
+   if(data?.unit!=='IRT'||!Number.isFinite(tomanPerUsd)||tomanPerUsd<=0||data?.stale===true||!isFresh)throw new Error('Iran market rate is stale or invalid');
+   const rialPerUsd=tomanPerUsd*10;
+   const formatter=new Intl.NumberFormat(locale,{maximumFractionDigits:0});
+   priceNodes.forEach(el=>el.textContent=formatter.format(Math.round(Number(el.dataset.usdPrice)*rialPerUsd))+' ریال');
+   const updated=new Date(updatedAt).toLocaleString(locale);
+   const sourceText=language==='fa'?'منبع نرخ: ':'Rate source: ';
+   if(note)note.innerHTML=m.iran+' '+sourceText+'<a href="https://nerkhara.com/en/" target="_blank" rel="noopener noreferrer">NerkhAra</a> · '+updated;
+  }catch(error){
+   priceNodes.forEach(el=>el.textContent=Number(el.dataset.usdPrice).toFixed(2)+' USD');
+   if(note)note.textContent=m.failed;
+  }
   return;
  }
+ const currency=currencyByCountry[country]||'USD';
  if(currency==='USD'){
   priceNodes.forEach(el=>el.textContent='$'+Number(el.dataset.usdPrice).toFixed(2));
   if(note)note.textContent=m.base;
@@ -634,7 +651,6 @@ async function refreshCoinPackageCurrency(){
   const data=await response.json();
   const rate=Number(data?.rates?.[currency]);
   if(!Number.isFinite(rate)||rate<=0)throw new Error('currency rate unavailable');
-  const locale=language==='fa'?'fa-IR':language==='tr'?'tr-TR':language==='de'?'de-DE':'en-US';
   const formatter=new Intl.NumberFormat(locale,{style:'currency',currency,maximumFractionDigits:currency==='JPY'||currency==='KRW'?0:2});
   priceNodes.forEach(el=>el.textContent=formatter.format(Number(el.dataset.usdPrice)*rate));
   const updated=data.time_last_update_utc?new Date(data.time_last_update_utc).toLocaleDateString(locale):'';
