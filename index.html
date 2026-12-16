@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-(()=>{try{const saved=localStorage.getItem('ryAppLanguage');if(['en','tr','de'].includes(saved)){document.documentElement.lang=saved;document.documentElement.dir='ltr';document.documentElement.classList.add('ry-language-pending');}}catch(e){}})();
+(()=>{try{const saved=localStorage.getItem('ryAppLanguage');if(['fa','ar','en','tr','de'].includes(saved)){document.documentElement.lang=saved;document.documentElement.dir=(saved==='fa'||saved==='ar')?'rtl':'ltr';document.documentElement.classList.add('ry-language-pending');}}catch(e){}})();
 </script>
 <meta name="theme-color" content="#5146c8">
 <link rel="manifest" href="manifest.webmanifest">
@@ -28,7 +28,7 @@ button{border:0;border-radius:13px;background:var(--purple);color:white;padding:
 small{color:var(--muted);font-size:12px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}.stat{background:#f7f8ff;border:1px solid var(--line);border-radius:15px;padding:13px}.stat strong{display:block;font-size:20px;color:var(--purple);margin-bottom:4px}.stat span{font-size:12px;color:var(--muted)}
 .badges{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.badge-item{background:#f7f8ff;border:1px solid var(--line);border-radius:15px;text-align:center;padding:13px 6px;opacity:.45;filter:grayscale(1)}.badge-item.earned{opacity:1;filter:none;background:#f3f1ff;border-color:#ddd9ff}.badge-item .medal{font-size:25px;display:block;margin-bottom:6px}.badge-item b{font-size:12px;display:block}.badge-item small{font-size:10px}
 .task{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.task:last-of-type{border:0}.task input{width:20px;height:20px;accent-color:var(--teal)}
-.option{display:block;width:100%;margin:8px 0;background:#f0f2ff;color:var(--ink);text-align:right}.option:focus,.option:hover{outline:2px solid var(--purple)}#feedback{min-height:24px;color:var(--teal);font-weight:bold}
+.option{display:block;width:100%;margin:8px 0;background:#f0f2ff;color:var(--ink);text-align:start}.option:focus,.option:hover{outline:2px solid var(--purple)}#feedback{min-height:24px;color:var(--teal);font-weight:bold}
 .word{background:#f4f7ff;border-radius:14px;padding:13px}.word b{color:var(--purple);font-size:20px}
 .rank-row{display:flex;justify-content:space-between;align-items:center;padding:12px 10px;margin:7px 0;border:1px solid #eef0f8;border-radius:14px;background:#fff}.rank-left{display:flex;align-items:center;gap:10px;min-width:0}.rank-num{width:32px;height:32px;flex-shrink:0;border-radius:11px;background:#f0f2ff;display:grid;place-items:center;color:var(--purple);font-weight:bold}.rank-row.gold{background:linear-gradient(100deg,#fff8df,#fff);border-color:#f1d47a}.rank-row.silver{background:linear-gradient(100deg,#f1f4f8,#fff);border-color:#d5dce5}.rank-row.bronze{background:linear-gradient(100deg,#fff0e6,#fff);border-color:#e9c1a5}.rank-row.you-row{outline:2px solid #5146c8;outline-offset:1px}.rank-row.gold .rank-num{background:#f7d76b;color:#654900}.rank-row.silver .rank-num{background:#dce3eb;color:#455366}.rank-row.bronze .rank-num{background:#e9b894;color:#633b20}.you-tag{font-size:11px;background:#eeedff;color:var(--purple);padding:4px 7px;border-radius:20px;margin-right:4px;white-space:nowrap}
 .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 14px}.podium-card{border-radius:15px;padding:12px 5px;text-align:center;background:#f5f6fb;border:1px solid #e9ebf4;min-width:0}.podium-card.first{background:linear-gradient(160deg,#fff4c9,#fffdf5);border-color:#efd16b;transform:translateY(-4px)}.podium-card.second{background:linear-gradient(160deg,#edf1f6,#fff);border-color:#d3dce7}.podium-card.third{background:linear-gradient(160deg,#fff0e5,#fff);border-color:#e8c0a2}.podium-medal{font-size:25px}.podium-avatar{font-size:25px;margin:5px 0}.podium-name{font-size:12px;font-weight:bold;overflow-wrap:anywhere}.podium-score{font-size:12px;color:var(--purple);font-weight:bold;margin-top:5px}.rank-caption{font-size:12px;color:var(--muted);margin:12px 2px 6px}.note{font-size:12px;line-height:1.9;background:#fff8e9;border-radius:12px;padding:10px;color:#85631b}
@@ -49,7 +49,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}@media(m
 .language-level{display:inline-block;background:#e8f7f4;color:#087f72;border-radius:20px;padding:6px 11px;font-size:13px;font-weight:bold}
 .lang-panel{background:linear-gradient(135deg,#f2f0ff,#eefaff);border:1px solid #e1e5ff;border-radius:16px;padding:14px;margin:12px 0}
 .lang-question{font-size:16px;font-weight:bold;line-height:1.9;margin:12px 0}
-.lang-option{display:block;width:100%;margin:8px 0;background:#fff;color:var(--ink);border:1px solid #e3e6f3;text-align:right}
+.lang-option{display:block;width:100%;margin:8px 0;background:#fff;color:var(--ink);border:1px solid #e3e6f3;text-align:start}
 .lang-option:disabled{opacity:.7;cursor:default}
 .lang-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .lang-actions button{flex:1;min-width:130px}
@@ -70,7 +70,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}@media(m
 #turkishConversation textarea{width:100%;min-height:105px;resize:vertical;border:1px solid #dfe2f2;border-radius:12px;padding:12px;font:inherit;line-height:1.9}
 #turkishConversation textarea:focus{outline:2px solid #5146c8}
 .conversation-feedback{background:#eef8f6;border-radius:13px;padding:13px;margin-top:12px;line-height:2}
-.tr-metric{margin:10px 0;text-align:right}.tr-metric>div:first-child{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px}.tr-metric strong{color:var(--purple)}.tr-metric small{display:block;color:var(--muted);margin-top:4px;line-height:1.7}.conversation-feedback h3{margin:8px 0;color:var(--purple);font-size:1.7rem}.conversation-model{background:#fff8e9;border-radius:13px;padding:13px;margin-top:10px;line-height:2}
+.tr-metric{margin:10px 0;text-align:start}.tr-metric>div:first-child{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px}.tr-metric strong{color:var(--purple)}.tr-metric small{display:block;color:var(--muted);margin-top:4px;line-height:1.7}.conversation-feedback h3{margin:8px 0;color:var(--purple);font-size:1.7rem}.conversation-model{background:#fff8e9;border-radius:13px;padding:13px;margin-top:10px;line-height:2}
 
 
 /* بازطراحی رابط کاربری رفیق‌یار؛ نسخه ۳۰ */
@@ -329,7 +329,8 @@ function apply(v){
  if(applying)return;applying=true;
  lang=IDX[v]?v:'fa';
  document.documentElement.lang=lang;
- document.documentElement.dir=lang==='fa'?'rtl':'ltr';
+ const direction=(v==='fa'||v==='ar')?'rtl':'ltr';
+ document.documentElement.dir=direction;
  if(document.body)document.body.dir=document.documentElement.dir;
  observer?.disconnect();
  if(document.body)scan(document.body);
@@ -716,12 +717,8 @@ async function saveLanguagePreferences(){
  // Apply the new UI language immediately; learning-language content remains independent.
  window.rafighyarPendingAppLanguage=appLanguage;
  window.rafighyarSetAppLanguage?.(appLanguage);
- const langRow=await supabaseClient.from('supported_languages').select('direction').eq('language_code',appLanguage).maybeSingle();
- if(!langRow.error&&langRow.data){
-  document.documentElement.lang=appLanguage;
-  document.documentElement.dir=langRow.data.direction||'ltr';
-  document.body.dir=langRow.data.direction||'ltr';
- }
+ document.documentElement.dir=(appLanguage==='fa'||appLanguage==='ar')?'rtl':'ltr';
+ document.body.dir=document.documentElement.dir;
  if(!user){status.textContent=window.rafighyarT('savePrefsLocal');return;}
  button.disabled=true;
  try{
