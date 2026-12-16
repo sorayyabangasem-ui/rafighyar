@@ -264,9 +264,11 @@ const norm=s=>s.replace(/\s+/g,' ').trim();
 // (for example, «پیشرفت» must not partially replace «پیشرفته»).
 const TRANSLATIONS=R.slice().sort((a,b)=>b[0].length-a[0].length);
 function replaceWholePhrase(source,phrase,replacement){let out='',pos=0,at;while((at=source.indexOf(phrase,pos))!==-1){const before=at?Array.from(source.slice(0,at)).pop():'';const after=Array.from(source.slice(at+phrase.length))[0]||'';if((!before||!/\p{L}|\p{N}/u.test(before))&&(!after||!/\p{L}|\p{N}/u.test(after))){out+=source.slice(pos,at)+replacement;pos=at+phrase.length;}else{out+=source.slice(pos,at+phrase.length);pos=at+phrase.length;}}return out+source.slice(pos);}
-function translate(raw){let out=raw;if(lang==='fa')return raw;for(const row of TRANSLATIONS){if(row[0])out=replaceWholePhrase(out,row[0],row[IDX[lang]]);}return out.replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));}
+const translationCache=new Map();
+function translate(raw){if(lang==='fa')return raw;const cacheKey=lang+'\u0000'+raw,cached=translationCache.get(cacheKey);if(cached!==undefined)return cached;let out=raw;for(const row of TRANSLATIONS){if(row[0])out=replaceWholePhrase(out,row[0],row[IDX[lang]]);}out=out.replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));if(translationCache.size>2500)translationCache.clear();translationCache.set(cacheKey,out);return out;}
 function translateNode(n){
  if(!n||n.nodeType!==3)return;
+ if(n.parentElement?.closest('[data-no-translate]'))return;
  let state=states.get(n);
  if(!state){state={source:n.nodeValue,rendered:n.nodeValue};states.set(n,state);}
  else if(n.nodeValue!==state.rendered){state.source=n.nodeValue;}
@@ -787,7 +789,7 @@ function renderTeacherLessonPanel(language,lesson,lessons){
  const t=window.rafighyarT,isTr=language==='tr',prefix=isTr?'tr':'en';
  const options=[...new Set(lessons.map(x=>x[3]).filter(x=>x&&x!==lesson[3]))].slice(0,2);
  const choices=[lesson[3],...options].sort(()=>Math.random()-.5);
- return '<div class="lang-panel teacher-panel" id="'+prefix+'TeacherPanel"><b>'+t('teacherTitle')+'</b><p><strong>'+t('simpleMeaning')+'</strong><br>'+safeText(lesson[0])+' '+t('means')+' '+safeText(lesson[1])+'.</p><p><strong>'+t('example')+'</strong><br>'+safeText(lesson[2])+'<br><span class="lang-muted">'+safeText(lesson[3])+'</span></p><p><strong>'+t('teacherNote')+'</strong><br>'+t(isTr?'teacherNoteTr':'teacherNoteEn')+'</p><div class="teacher-check"><strong>'+t('understood')+'</strong><p>'+t(isTr?'teacherQuestionTr':'teacherQuestionEn')+'</p>'+choices.map((v,i)=>'<button type="button" class="lang-option" data-teacher-choice="'+i+'">'+safeText(v)+'</button>').join('')+'<p class="lang-muted" id="'+prefix+'TeacherFeedback" aria-live="polite">'+t('teacherHint')+'</p></div></div>';
+ return '<div class="lang-panel teacher-panel" id="'+prefix+'TeacherPanel"><b>'+t('teacherTitle')+'</b><p><strong>'+t('simpleMeaning')+'</strong><br>'+'<span data-no-translate>'+safeText(lesson[0])+'</span> '+t('means')+' '+safeText(lesson[1])+'.</p><p><strong>'+t('example')+'</strong><br><span data-no-translate>'+safeText(lesson[2])+'</span><br><span class="lang-muted">'+safeText(lesson[3])+'</span></p><p><strong>'+t('teacherNote')+'</strong><br>'+t(isTr?'teacherNoteTr':'teacherNoteEn')+'</p><div class="teacher-check"><strong>'+t('understood')+'</strong><p>'+t(isTr?'teacherQuestionTr':'teacherQuestionEn')+'</p>'+choices.map((v,i)=>'<button type="button" class="lang-option" data-teacher-choice="'+i+'">'+safeText(v)+'</button>').join('')+'<p class="lang-muted" id="'+prefix+'TeacherFeedback" aria-live="polite">'+t('teacherHint')+'</p></div></div>';
 }
 function bindTeacherLessonPanel(language,lesson){
  const t=window.rafighyarT,prefix=language==='tr'?'tr':'en',panel=document.getElementById(prefix+'TeacherPanel');
@@ -824,7 +826,7 @@ function renderLanguage(){
  langEl('languageGate').hidden=true;langEl('languageLessons').hidden=false;
  const level=languageProfile.level||'A0',xp=Number(languageProfile.xp||0),idx=Number(languageProfile.lesson_index||0),lessons=languageLessons[level]||languageLessons.A0,lesson=lessons[idx%lessons.length];
  langEl('languageLevel').textContent=level+' · '+t(languageLevelNames[level]);langEl('languageXp').textContent=fa(xp);langEl('languageProgress').style.width=(xp%100)+'%';langEl('languageLevelDescription').textContent=t(languageDescriptions[level]);
- langEl('languageLessonContent').innerHTML=(level==='A0'?'<div class="lang-panel"><b>'+t('levelA0Title')+'</b><p class="lang-muted">'+t('levelA0Hint')+'</p></div>':'')+'<h3>'+t('lessonTitle',{n:fa((idx%lessons.length)+1),total:fa(lessons.length)})+'</h3><div class="lang-word"><b>'+safeText(lesson[0])+'</b><p>'+safeText(lesson[1])+'</p><small>'+safeText(lesson[2])+'<br>'+safeText(lesson[3])+'</small><div class="lang-actions"><button type="button" id="speakEnglishLesson">'+t('listen')+'</button></div></div><p class="lang-muted">'+(level==='A0'?t('repeatBeginner'):t('repeatEnglish'))+'</p>';
+ langEl('languageLessonContent').innerHTML=(level==='A0'?'<div class="lang-panel"><b>'+t('levelA0Title')+'</b><p class="lang-muted">'+t('levelA0Hint')+'</p></div>':'')+'<h3>'+t('lessonTitle',{n:fa((idx%lessons.length)+1),total:fa(lessons.length)})+'</h3><div class="lang-word"><b><span data-no-translate>'+safeText(lesson[0])+'</span></b><p>'+safeText(lesson[1])+'</p><small><span data-no-translate>'+safeText(lesson[2])+'</span><br>'+safeText(lesson[3])+'</small><div class="lang-actions"><button type="button" id="speakEnglishLesson">'+t('listen')+'</button></div></div><p class="lang-muted">'+(level==='A0'?t('repeatBeginner'):t('repeatEnglish'))+'</p>';
  langEl('languageLessonContent').insertAdjacentHTML('beforeend',renderTeacherLessonPanel('en',lesson,lessons));bindTeacherLessonPanel('en',lesson);document.getElementById('speakEnglishLesson').addEventListener('click',()=>speakLesson(lesson[0]+'. '+lesson[2],'en-US'));
  if(level==='A0')appendBeginnerReviewButton('en');renderChapterTestGate('en');configureEnDialogue(level);
 }
