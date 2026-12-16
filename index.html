@@ -657,7 +657,7 @@ async function start(){
    if(error) throw error;
    user=data.user;
   }
-  update();renderDailyQuiz();
+  update();await loadDailyQuiz();
   await loadLanguagePreferences();
   await refreshWalletAndStore().catch(e=>{document.getElementById('coinStatus').textContent=window.rafighyarT('coinLoadError',{error:e.message});});
   await claimCoinReward('daily_login');
@@ -708,33 +708,96 @@ try{
  boxes.forEach((b,i)=>b.checked=!!saved[i]);
 }catch(e){}
 
-const dailyQuizBank=[
- {topic:'منطق و الگو',q:'کدام عدد ادامه دنباله است؟ ۳، ۶، ۱۲، ۲۴، ؟',o:['۳۰','۳۶','۴۸'],a:2,why:'هر عدد دو برابر عدد قبلی است؛ ۲۴ × ۲ = ۴۸.'},
- {topic:'واژگان انگلیسی',q:'واژهٔ reliable به چه معناست؟',o:['قابل اعتماد','گران‌قیمت','فراموش‌شده'],a:0,why:'Reliable یعنی قابل اعتماد یا مطمئن.'},
- {topic:'ترکی استانبولی',q:'عبارت «Geçmiş olsun» معمولاً در چه موقعیتی گفته می‌شود؟',o:['هنگام خداحافظی','برای آرزوی سلامتی به فرد بیمار','هنگام معرفی خود'],a:1,why:'این عبارت برای آرزوی بهبودی و سلامتی به کار می‌رود.'},
- {topic:'دستور زبان انگلیسی',q:'جمله را کامل کن: She ___ to work every day.',o:['go','goes','going'],a:1,why:'در زمان حال ساده، برای فاعل سوم‌شخص مفرد به فعل s اضافه می‌شود.'},
- {topic:'واژگان ترکی',q:'معنی «Yarın» چیست؟',o:['دیروز','امروز','فردا'],a:2,why:'Yarın در ترکی به معنی فردا است.'},
- {topic:'محاسبه ذهنی',q:'حاصل ۷ × ۸ کدام است؟',o:['۵۴','۵۶','۶۴'],a:1,why:'۷ ضربدر ۸ برابر ۵۶ است.'},
- {topic:'واژگان انگلیسی',q:'معنی فعل improve چیست؟',o:['بهبود دادن','پنهان کردن','مقایسه کردن'],a:0,why:'Improve یعنی بهتر کردن یا پیشرفت کردن.'},
- {topic:'ترکی روزمره',q:'عبارت «Müsait misiniz?» چه مفهومی دارد؟',o:['کجا زندگی می‌کنید؟','آیا وقت دارید؟','چند سال دارید؟'],a:1,why:'این عبارت مؤدبانه برای پرسیدن «آیا وقت دارید؟» است.'},
- {topic:'محاسبه ذهنی',q:'اگر ۴ دفتر هرکدام ۱۵ لیر باشند، مجموع قیمت چقدر است؟',o:['۴۵ لیر','۵۵ لیر','۶۰ لیر'],a:2,why:'۴ × ۱۵ برابر ۶۰ لیر است.'},
- {topic:'واژگان انگلیسی',q:'کدام واژه نزدیک‌ترین معنی را به careful دارد؟',o:['دقیق و محتاط','عصبانی','خسته'],a:0,why:'Careful به معنی مراقب، دقیق یا محتاط است.'},
- {topic:'ترکی استانبولی',q:'«Teşekkür ederim» یعنی چه؟',o:['متأسفم','ممنونم','لطفاً'],a:1,why:'Teşekkür ederim یعنی متشکرم.'},
- {topic:'منطق',q:'کدام گزینه با بقیه متفاوت است؟',o:['سیب','هویج','موز'],a:1,why:'هویج سبزی ریشه‌ای است؛ سیب و موز میوه‌اند.'}
-];
-function dailyQuizKey(){return 'rafighyar-daily-quiz-'+(user?.id||'guest')+'-'+missionDayKey();}
-function getDailyQuiz(){try{const saved=JSON.parse(localStorage.getItem(dailyQuizKey())||'null');if(saved&&saved.date===missionDayKey())return saved;}catch(e){}const day=Math.floor(new Date(missionDayKey()+'T00:00:00').getTime()/86400000);const start=((day%dailyQuizBank.length)+dailyQuizBank.length)%dailyQuizBank.length;return {date:missionDayKey(),ids:[0,1,2].map(n=>(start+n)%dailyQuizBank.length),index:0,score:0,answered:false,complete:false,lastCorrect:false};}
-function saveDailyQuiz(state){try{localStorage.setItem(dailyQuizKey(),JSON.stringify(state));}catch(e){}}
-function finishDailyQuiz(state){state.complete=true;state.passed=state.score>=2;saveDailyQuiz(state);if(state.passed){if(!quizDone){quizDone=true;localStorage.setItem('ryQuiz','yes');}completeDailyMission('missionQuizProof');awardAchievement('badge-quiz');if(state.score===3)awardAchievement('badge-perfect');}renderDailyQuiz();}
+let dailyQuizBank=[];
+let dailyQuizServerState=null;
+let dailyQuizClientState=null;
+async function loadDailyQuiz(){
+ const topic=document.getElementById('dailyQuizTopic');
+ try{
+  const {data,error}=await withTimeout(supabaseClient.rpc('get_daily_quiz'),'بارگذاری آزمون روزانه');
+  if(error)throw error;
+  if(!data?.success||!Array.isArray(data.questions)||data.questions.length!==3)throw new Error('آزمون امروز آماده نیست.');
+  dailyQuizServerState=data;
+  dailyQuizBank=data.questions.map(q=>({id:q.question_key,topic:q.topic,q:q.prompt,o:q.options,why:''}));
+  dailyQuizClientState={date:data.quiz_date,index:Number(data.current_index)||0,score:Number(data.score)||0,
+    answered:false,lastCorrect:false,explanation:'',complete:!!data.completed,passed:!!data.passed,
+    coin_reward:Number(data.coin_reward)||0};
+  renderDailyQuiz();
+ }catch(e){
+  if(topic)topic.textContent='بارگذاری آزمون ناموفق بود؛ اتصال را بررسی و صفحه را تازه‌سازی کن.';
+  const feedback=document.getElementById('dailyQuizFeedback');
+  if(feedback)feedback.textContent=e?.message||String(e);
+ }
+}
+function getDailyQuiz(){return dailyQuizClientState||{index:0,score:0,answered:false,complete:false,passed:false,loading:true};}
+function finishDailyQuiz(state){
+ state.complete=true;
+ if(state.passed){
+  if(!quizDone){quizDone=true;localStorage.setItem('ryQuiz','yes');}
+  completeDailyMission('missionQuizProof');awardAchievement('badge-quiz');
+  if(state.score===3)awardAchievement('badge-perfect');
+ }
+ renderDailyQuiz();
+}
 function renderDailyQuiz(){
- const t=window.rafighyarT,state=getDailyQuiz(),q=dailyQuizBank[state.ids[state.index]],topic=document.getElementById('dailyQuizTopic'),count=document.getElementById('dailyQuizCount'),bar=document.getElementById('dailyQuizBar'),question=document.getElementById('dailyQuizQuestion'),options=document.getElementById('dailyQuizOptions'),feedback=document.getElementById('dailyQuizFeedback'),actions=document.getElementById('dailyQuizActions');
+ const t=window.rafighyarT,state=getDailyQuiz(),topic=document.getElementById('dailyQuizTopic'),
+ count=document.getElementById('dailyQuizCount'),bar=document.getElementById('dailyQuizBar'),
+ question=document.getElementById('dailyQuizQuestion'),options=document.getElementById('dailyQuizOptions'),
+ feedback=document.getElementById('dailyQuizFeedback'),actions=document.getElementById('dailyQuizActions');
  if(!topic||!count||!bar||!question||!options||!feedback||!actions)return;
- if(state.complete){topic.textContent=t('quizResultTitle');count.textContent=t('quizFinished');bar.style.width='100%';question.textContent=state.passed?t('quizPassed'):t('quizTomorrow');options.innerHTML='';feedback.textContent=t('quizScore',{score:fa(state.score)})+(state.passed?' '+t('quizMissionDone'):' '+t('quizNeedTwo'));actions.innerHTML='';return;}
- topic.textContent=q.topic;count.textContent=t('questionCount',{n:fa(state.index+1)});bar.style.width=(state.index/3*100)+'%';question.textContent=q.q;options.innerHTML=q.o.map((v,i)=>'<button class="option" type="button" data-daily-choice="'+i+'">'+safeText(v)+'</button>').join('');
+ if(!dailyQuizClientState){topic.textContent='در حال آماده‌سازی آزمون روزانه...';return;}
+ if(state.complete){
+  if(state.passed){
+   if(!quizDone){quizDone=true;localStorage.setItem('ryQuiz','yes');}
+   completeDailyMission('missionQuizProof');awardAchievement('badge-quiz');
+   if(state.score===3)awardAchievement('badge-perfect');
+  }
+  topic.textContent=t('quizResultTitle');count.textContent=t('quizFinished');bar.style.width='100%';
+  question.textContent=state.passed?t('quizPassed'):t('quizTomorrow');options.innerHTML='';
+  feedback.textContent=t('quizScore',{score:fa(state.score)})+(state.passed?' '+t('quizMissionDone')+(state.coin_reward>0?' +'+state.coin_reward+' 🪙':''):' '+t('quizNeedTwo'));
+  actions.innerHTML='';return;
+ }
+ const q=dailyQuizBank[state.index];
+ if(!q){topic.textContent='وضعیت آزمون نامعتبر است؛ صفحه را تازه‌سازی کن.';return;}
+ topic.textContent=q.topic;count.textContent=t('questionCount',{n:fa(state.index+1)});
+ bar.style.width=(state.index/3*100)+'%';question.textContent=q.q;
+ options.innerHTML=q.o.map((v,i)=>'<button class="option" type="button" data-daily-choice="'+i+'">'+safeText(v)+'</button>').join('');
  feedback.textContent='';actions.innerHTML='';
- if(state.answered){options.querySelectorAll('button').forEach(btn=>btn.disabled=true);const correct=q.o[q.a];feedback.textContent=(state.lastCorrect?t('quizCorrect'):t('quizIncorrect',{answer:correct}))+q.why;actions.innerHTML='<button type="button" id="dailyQuizNext">'+(state.index===2?t('quizSeeResult'):t('quizNext'))+'</button>';}
- else options.querySelectorAll('[data-daily-choice]').forEach(btn=>btn.addEventListener('click',()=>{const current=getDailyQuiz();if(current.answered||current.complete)return;const choice=Number(btn.dataset.dailyChoice),item=dailyQuizBank[current.ids[current.index]];current.answered=true;current.lastCorrect=choice===item.a;if(current.lastCorrect)current.score++;saveDailyQuiz(current);renderDailyQuiz();}));
- const next=document.getElementById('dailyQuizNext');if(next)next.addEventListener('click',()=>{const current=getDailyQuiz();if(!current.answered)return;if(current.index===2){finishDailyQuiz(current);return;}current.index++;current.answered=false;current.lastCorrect=false;saveDailyQuiz(current);renderDailyQuiz();});
+ if(state.answered){
+  options.querySelectorAll('button').forEach(btn=>btn.disabled=true);
+  feedback.textContent=(state.lastCorrect?t('quizCorrect'):'این پاسخ درست نبود. ')+state.explanation;
+  if(state.complete&&state.passed&&state.coin_reward>0)feedback.textContent+=' +'+state.coin_reward+' 🪙';
+  actions.innerHTML='<button type="button" id="dailyQuizNext">'+(state.complete?t('quizSeeResult'):t('quizNext'))+'</button>';
+ }else{
+  options.querySelectorAll('[data-daily-choice]').forEach(btn=>btn.addEventListener('click',async()=>{
+   const current=getDailyQuiz();if(current.answered||current.complete)return;
+   options.querySelectorAll('button').forEach(x=>x.disabled=true);
+   feedback.textContent='در حال ثبت پاسخ امن...';
+   try{
+    const choice=Number(btn.dataset.dailyChoice),item=dailyQuizBank[current.index];
+    const {data,error}=await withTimeout(supabaseClient.rpc('submit_daily_quiz_answer',{
+      p_question_key:item.id,p_selected_index:choice
+    }),'ثبت پاسخ آزمون');
+    if(error)throw error;
+    if(!data?.success)throw new Error(data?.already_answered?'این سؤال قبلاً پاسخ داده شده است.':'پاسخ ثبت نشد؛ آزمون را تازه‌سازی کن.');
+    current.answered=true;current.lastCorrect=!!data.is_correct;current.explanation=data.explanation||'';
+    current.score=Number(data.score)||0;current.complete=!!data.completed;current.passed=!!data.passed;
+    current.coin_reward=Number(data.coin_reward)||0;
+    if(current.coin_reward>0)await refreshWalletAndStore().catch(()=>{});
+    renderDailyQuiz();
+   }catch(e){
+    feedback.textContent=e?.message||String(e);
+    options.querySelectorAll('button').forEach(x=>x.disabled=false);
+   }
+  }));
+ }
+ const next=document.getElementById('dailyQuizNext');
+ if(next)next.addEventListener('click',()=>{
+  const current=getDailyQuiz();if(!current.answered)return;
+  if(current.complete){finishDailyQuiz(current);return;}
+  current.index++;current.answered=false;current.lastCorrect=false;current.explanation='';
+  renderDailyQuiz();
+ });
 }
 
 renderDailyQuiz();
