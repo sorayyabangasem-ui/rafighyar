@@ -393,10 +393,10 @@ async function saveMyScore(){
  const {data:stored,error:readError}=await withTimeout(supabaseClient.from('players').select('score').eq('user_id',user.id).maybeSingle(),'دریافت امتیاز');
  if(!readError && stored) serverBestScore=Math.max(serverBestScore,Number(stored.score)||0);
  const safeScore=Math.max(getScore(),serverBestScore);
- const {error}=await withTimeout(supabaseClient.rpc('save_my_score',{p_username:username,p_score:safeScore,p_avatar:avatar}),'ذخیره امتیاز');
+ const {error}=await withTimeout(supabaseClient.rpc('save_my_score',{p_username:username,p_score:safeScore,p_avatar:avatar}),'ذخیره پروفایل');
  if(error) throw error;
- serverBestScore=Math.max(serverBestScore,safeScore);
- document.getElementById('syncStatus').textContent=window.rafighyarT('syncOk');
+ // The server intentionally ignores browser-supplied scores until verified scoring is ready.
+ document.getElementById('syncStatus').textContent='پروفایل ذخیره شد؛ ثبت امتیاز رقابتی پس از تأیید فعالیت انجام می‌شود.';
 }
 async function refreshFriends(){
  const t=window.rafighyarT;if(!user)return;
