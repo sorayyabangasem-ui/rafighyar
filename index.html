@@ -180,7 +180,15 @@ img,video,canvas,svg,iframe{max-width:100%}
 /* Keep the selected user avatar visible in the bottom Profile tab. */
 .ry-bottom-nav button .ry-nav-avatar{display:grid;place-items:center;width:27px;height:27px;font-size:21px;line-height:1;border-radius:9px;background:#ffffffb8;box-shadow:0 1px 4px #25315b18}
 .ry-bottom-nav button.ry-active .ry-nav-avatar{background:#ffffff30}
-.ry-profile-editor select{width:100%;padding:12px;border:1px solid #dfe2f2;border-radius:12px;font:inherit;margin:8px 0;background:#fff;color:#202544}.ry-profile-editor label{display:block;margin-top:10px;font-weight:700}.ry-profile-editor .note{font-size:12px;line-height:1.7}.ry-jalali-date-wrap{display:flex;gap:8px;align-items:stretch}.ry-jalali-date-wrap input{min-width:0;flex:1}.ry-calendar-open{white-space:nowrap;padding:8px 10px;border:1px solid var(--border,#ccc);border-radius:10px;background:var(--card,#fff);color:inherit;font-size:13px}.ry-jalali-calendar{margin:8px 0 12px;padding:12px;border:1px solid var(--border,#ccc);border-radius:14px;background:var(--card,#fff);color:inherit}.ry-jalali-cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.ry-jalali-cal-head button{min-width:38px;padding:6px;border:0;border-radius:8px;background:var(--soft,#eee);color:inherit;font-size:20px}.ry-jalali-weekdays,.ry-jalali-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}.ry-jalali-weekdays span{font-size:12px;opacity:.7;padding:5px 0}.ry-jalali-days button{padding:8px 2px;border:0;border-radius:9px;background:transparent;color:inherit}.ry-jalali-days button:disabled{opacity:.25}.ry-jalali-days button.selected{background:var(--primary,#3478f6);color:white}.ry-jalali-days button:not(:disabled):hover{background:var(--soft,#eee)}@media(max-width:380px){.ry-jalali-date-wrap{flex-direction:column}.ry-calendar-open{width:100%}}</style>
+.ry-profile-editor select{width:100%;padding:12px;border:1px solid #dfe2f2;border-radius:12px;font:inherit;margin:8px 0;background:#fff;color:#202544}.ry-profile-editor label{display:block;margin-top:10px;font-weight:700}.ry-profile-editor .note{font-size:12px;line-height:1.7}.ry-jalali-date-wrap{display:flex;gap:8px;align-items:stretch}.ry-jalali-date-wrap input{min-width:0;flex:1}.ry-calendar-open{white-space:nowrap;padding:8px 10px;border:1px solid var(--border,#ccc);border-radius:10px;background:var(--card,#fff);color:inherit;font-size:13px}.ry-jalali-calendar{margin:8px 0 12px;padding:12px;border:1px solid var(--border,#ccc);border-radius:14px;background:var(--card,#fff);color:inherit}.ry-jalali-cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.ry-jalali-cal-head button{min-width:38px;padding:6px;border:0;border-radius:8px;background:var(--soft,#eee);color:inherit;font-size:20px}.ry-jalali-weekdays,.ry-jalali-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}.ry-jalali-weekdays span{font-size:12px;opacity:.7;padding:5px 0}.ry-jalali-days button{padding:8px 2px;border:0;border-radius:9px;background:transparent;color:inherit}.ry-jalali-days button:disabled{opacity:.25}.ry-jalali-days button.selected{background:var(--primary,#3478f6);color:white}.ry-jalali-days button:not(:disabled):hover{background:var(--soft,#eee)}@media(max-width:380px){.ry-jalali-date-wrap{flex-direction:column}.ry-calendar-open{width:100%}}
+/* انتخاب مستقل زبان در آکادمی */
+.ry-language-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
+.ry-language-choice{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:105px;padding:13px;text-align:start;background:linear-gradient(145deg,#fff,#f5f6ff);color:var(--ink);border:1px solid #e4e7f4;box-shadow:none;border-radius:16px}
+.ry-language-choice>span{font-size:25px}.ry-language-choice b{font-size:14px}.ry-language-choice small{font-size:11px;color:var(--muted)}
+.ry-language-choice[data-ry-language="en"],.ry-language-choice[data-ry-language="tr"]{border-color:#c9c5fa;background:linear-gradient(145deg,#f5f3ff,#f0f9ff)}
+#languageAcademy[hidden],#turkishAcademy[hidden],#ryFutureLanguageAcademy[hidden]{display:none!important}
+@media(max-width:340px){.ry-language-grid{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <header class="ry-header"><div class="ry-brand"><h1>رفیق‌یار ✨</h1><p>هر روز یک قدم بهتر؛ برنامه‌ریزی، یادگیری و سرگرمی</p></div><button type="button" id="ryBackButton" class="ry-back-button" aria-label="بازگشت به صفحه قبل" title="بازگشت به صفحه قبل" hidden><span aria-hidden="true">←</span></button><div class="ry-overflow-wrap"><button type="button" id="ryOverflowButton" class="ry-overflow-button" aria-label="تنظیمات و گزینه‌های بیشتر" aria-expanded="false">⋮</button><div id="ryOverflowMenu" class="ry-overflow-menu" hidden><button type="button" data-ry-go="settings">⚙️ <span data-ry-label="settings">تنظیمات</span></button><button type="button" data-ry-go="personalize">🎨 <span data-ry-label="personalize">شخصی‌سازی</span></button><button type="button" data-ry-go="store">🪙 <span data-ry-label="store">فروشگاه و کیف پول</span></button></div></div></header>
@@ -290,6 +298,27 @@ img,video,canvas,svg,iframe{max-width:100%}
 <section class="card" id="dailyQuizCard" data-ry-page="home"><h2>🧠 آزمون کوتاه روزانه</h2><div class="level-line"><b id="dailyQuizTopic">آزمون ترکیبی</b><small id="dailyQuizCount">سؤال ۱ از ۳</small></div><div class="lang-progress"><div id="dailyQuizBar" style="width:0%"></div></div><p id="dailyQuizQuestion" class="quiz-question"></p><div id="dailyQuizOptions"></div><p id="dailyQuizFeedback" aria-live="polite"></p><div id="dailyQuizActions"></div><small>برای هر سؤال فقط یک انتخاب داری. با پاسخ به حداقل ۲ سؤال، مأموریت آزمون کامل می‌شود. پاداش ۲۰ امتیازی آزمون فقط برای اولین قبولی است.</small></section>
 <section class="card" id="dailyWordCard" data-ry-page="home"><h2>📘 واژه انگلیسی امروز</h2><div class="word"><b>Improve</b><p>یعنی «بهتر کردن / پیشرفت کردن».</p><small>مثال: I want to improve. یعنی می‌خواهم پیشرفت کنم.</small></div></section>
 
+<section class="card" id="languageChooser" data-ry-page="education">
+ <h2>🌍 انتخاب زبان برای یادگیری</h2>
+ <p class="lang-muted">زبان موردعلاقه‌ات را انتخاب کن. مسیر هر زبان و میزان پیشرفت آن جداگانه خواهد بود.</p>
+ <div class="ry-language-grid">
+  <button type="button" class="ry-language-choice" data-ry-language="en"><span>🇬🇧</span><b>انگلیسی</b><small>دوره فعال · A0 تا C1</small></button>
+  <button type="button" class="ry-language-choice" data-ry-language="tr"><span>🇹🇷</span><b>ترکی استانبولی</b><small>دوره فعال · A0 تا C1</small></button>
+  <button type="button" class="ry-language-choice" data-ry-language="de"><span>🇩🇪</span><b>آلمانی</b><small>به‌زودی</small></button>
+  <button type="button" class="ry-language-choice" data-ry-language="fr"><span>🇫🇷</span><b>فرانسوی</b><small>به‌زودی</small></button>
+  <button type="button" class="ry-language-choice" data-ry-language="es"><span>🇪🇸</span><b>اسپانیایی</b><small>به‌زودی</small></button>
+  <button type="button" class="ry-language-choice" data-ry-language="ar"><span>🇸🇦</span><b>عربی</b><small>به‌زودی</small></button>
+  <button type="button" class="ry-language-choice" data-ry-language="ja"><span>🇯🇵</span><b>ژاپنی</b><small>به‌زودی</small></button>
+  <button type="button" class="ry-language-choice" data-ry-language="zh"><span>🇨🇳</span><b>چینی</b><small>به‌زودی</small></button>
+  <button type="button" class="ry-language-choice" data-ry-language="ru"><span>🇷🇺</span><b>روسی</b><small>به‌زودی</small></button>
+  <button type="button" class="ry-language-choice" data-ry-language="it"><span>🇮🇹</span><b>ایتالیایی</b><small>به‌زودی</small></button>
+ </div>
+ <p id="ryLanguageChooserStatus" class="lang-muted" aria-live="polite">برای شروع، یکی از زبان‌ها را انتخاب کن.</p>
+</section>
+<section class="card" id="ryFutureLanguageAcademy" data-ry-page="education" hidden>
+ <div class="level-line"><h2 id="ryFutureLanguageTitle">آموزش زبان</h2><button type="button" id="ryBackToLanguageChooser">← انتخاب زبان دیگر</button></div>
+ <div class="lang-panel"><h3>🚧 این دوره در حال آماده‌سازی است</h3><p class="lang-muted">ساختار مستقل این زبان در رفیق‌یار در نظر گرفته شده است. محتوای آموزشی، تعیین سطح و آزمون‌ها پس از آماده‌شدن کامل فعال می‌شوند؛ فعلاً دوره ناقص یا ساختگی نمایش نمی‌دهیم.</p></div>
+</section>
 <section class="card" id="languageAcademy" data-ry-page="education">
  <h2>📚 آکادمی زبان انگلیسی</h2>
  <p class="lang-muted">مسیر یادگیری مخصوص سطح خودت؛ اول تعیین سطح، بعد آموزش و تمرین.</p>
@@ -490,6 +519,42 @@ img,video,canvas,svg,iframe{max-width:100%}
  const originalApply=window.rafighyarApplyAppLanguage;
  window.addEventListener('storage',e=>{if(e.key==='ryAppLanguage')applyLabels();});
  go('home');
+})();
+</script>
+<script>
+(()=> {
+ const chooser=document.getElementById('languageChooser');
+ const english=document.getElementById('languageAcademy');
+ const turkish=document.getElementById('turkishAcademy');
+ const future=document.getElementById('ryFutureLanguageAcademy');
+ if(!chooser||!english||!turkish||!future)return;
+ const names={de:'آلمانی',fr:'فرانسوی',es:'اسپانیایی',ar:'عربی',ja:'ژاپنی',zh:'چینی',ru:'روسی',it:'ایتالیایی'};
+ const showChooser=()=>{
+  chooser.hidden=false;english.hidden=true;turkish.hidden=true;future.hidden=true;
+  document.getElementById('ryLanguageChooserStatus').textContent='زبان موردنظرت را انتخاب کن.';
+  try{localStorage.removeItem('rySelectedLearningLanguage');}catch(e){}
+  window.scrollTo({top:0,behavior:'smooth'});
+ };
+ document.querySelectorAll('[data-ry-language]').forEach(button=>button.addEventListener('click',()=>{
+  const code=button.dataset.ryLanguage;
+  try{localStorage.setItem('rySelectedLearningLanguage',code);}catch(e){}
+  chooser.hidden=true;english.hidden=code!=='en';turkish.hidden=code!=='tr';future.hidden=code==='en'||code==='tr';
+  if(future.hidden===false)document.getElementById('ryFutureLanguageTitle').textContent='آکادمی زبان '+(names[code]||'جدید');
+  window.scrollTo({top:0,behavior:'smooth'});
+ }));
+ document.getElementById('ryBackToLanguageChooser')?.addEventListener('click',showChooser);
+ const addSwitch=(academy)=>{
+  if(!academy)return;
+  const heading=academy.querySelector('h2');
+  if(!heading||academy.querySelector('.ry-change-language'))return;
+  const button=document.createElement('button');
+  button.type='button';button.className='ry-change-language';button.textContent='🌍 تغییر زبان آموزشی';
+  button.style.cssText='margin:0 0 12px;background:#eef0ff;color:#5146c8;box-shadow:none;width:100%';
+  button.addEventListener('click',showChooser);
+  heading.insertAdjacentElement('afterend',button);
+ };
+ addSwitch(english);addSwitch(turkish);
+ chooser.hidden=false;english.hidden=true;turkish.hidden=true;future.hidden=true;
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';"></script>
