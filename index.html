@@ -694,6 +694,35 @@ const placementQuestions=[
 ];
 let languageProfile=null, placementState=null;
 const langEl=id=>document.getElementById(id);
+
+function renderTeacherLessonPanel(language,lesson,lessons){
+ const isTr=language==='tr',prefix=isTr?'tr':'en';
+ const options=[...new Set(lessons.map(x=>x[3]).filter(x=>x&&x!==lesson[3]))].slice(0,2);
+ const choices=[lesson[3],...options].sort(()=>Math.random()-.5);
+ return '<div class="lang-panel teacher-panel" id="'+prefix+'TeacherPanel"><b>👩‍🏫 معلم رفیق‌یار · یادگیری مفهومی</b><p><strong>۱. معنی ساده</strong><br>'+safeText(lesson[0])+' یعنی '+safeText(lesson[1])+'. این واژه را در موقعیتی واقعی به خاطر بسپار، نه فقط با حفظ‌کردن.</p><p><strong>۲. مثال کاربردی</strong><br>'+safeText(lesson[2])+'<br><span class="lang-muted">'+safeText(lesson[3])+'</span></p><p><strong>۳. نکته معلم</strong><br>'+(isTr?'به پسوندها و ترتیب واژه‌ها در جمله توجه کن؛ در ترکی، پسوندها نقش مهمی در معنی دارند.':'به جایگاه واژه در جمله و کلمات اطراف آن توجه کن؛ معنی یک واژه را همیشه در بافت جمله بررسی کن.')+'</p><div class="teacher-check"><strong>۴. ببین واقعاً یاد گرفتی؟</strong><p>'+ (isTr?'معنی جمله بالا کدام است؟':'Which meaning matches the example sentence?')+'</p>'+choices.map((v,i)=>'<button type="button" class="lang-option" data-teacher-choice="'+i+'">'+safeText(v)+'</button>').join('')+'<p class="lang-muted" id="'+prefix+'TeacherFeedback" aria-live="polite">فقط یک پاسخ انتخاب کن؛ اگر اشتباه باشد، دلیل را دوباره توضیح می‌دهیم.</p></div></div>';
+}
+function bindTeacherLessonPanel(language,lesson){
+ const prefix=language==='tr'?'tr':'en',panel=document.getElementById(prefix+'TeacherPanel');
+ if(!panel)return;
+ const buttons=[...panel.querySelectorAll('[data-teacher-choice]')];
+ const correctText=lesson[3];
+ const correctButton=buttons.find(b=>b.textContent===correctText);
+ buttons.forEach(btn=>btn.addEventListener('click',()=>{
+  buttons.forEach(b=>b.disabled=true);
+  const feedback=panel.querySelector('#'+prefix+'TeacherFeedback');
+  if(btn===correctButton){
+   feedback.textContent='آفرین! مفهوم جمله را درست فهمیدی. حالا سعی کن خودت یک جمله مشابه بسازی.';
+   feedback.style.color='#16834f';
+  }else{
+   feedback.innerHTML='هنوز کامل جا نیفتاده؛ معنی درست این است: <b>'+safeText(correctText)+'</b>. جمله را دوباره بخوان و ببین کدام بخش به این معنی اشاره می‌کند. <button type="button" id="'+prefix+'TeacherRetry">تلاش دوباره</button>';
+   feedback.style.color='#9a6b20';
+   panel.querySelector('#'+prefix+'TeacherRetry').addEventListener('click',()=>{
+    buttons.forEach(b=>b.disabled=false);feedback.textContent='یک بار دیگر با دقت به جمله نگاه کن.';feedback.style.color='';
+   });
+  }
+ }));
+}
+
 function showLanguageGate(message,buttonText='شروع آزمون تعیین سطح'){
  langEl('languageGate').hidden=false;langEl('languageLessons').hidden=true;
  langEl('languageGate').innerHTML=`<b>🔒 ورود به آموزش زبان</b><p>${safeText(message)}</p><button type="button" id="startPlacement">${buttonText}</button>`;
@@ -717,7 +746,7 @@ function renderLanguage(){
  const level=languageProfile.level||'A0',xp=Number(languageProfile.xp||0),idx=Number(languageProfile.lesson_index||0),lessons=languageLessons[level]||languageLessons.A0,lesson=lessons[idx%lessons.length];
  langEl('languageLevel').textContent=level+' · '+languageLevelNames[level];langEl('languageXp').textContent=fa(xp);langEl('languageProgress').style.width=(xp%100)+'%';
  langEl('languageLevelDescription').textContent=languageDescriptions[level];
- langEl('languageLessonContent').innerHTML=`${level==='A0'?'<div class="lang-panel"><b>🌱 مسیر صفر مطلق انگلیسی</b><p class="lang-muted">آرام و قدم‌به‌قدم: اول گوش بده، بعد تکرار کن، معنی را یاد بگیر و در پایان تمرین کن. اشتباه کردن در این سطح امتیاز کم نمی‌کند.</p></div>':''}<h3>درس ${fa(idx+1)} از ${fa(lessons.length)} · واژه و جمله</h3><div class="lang-word"><b>${safeText(lesson[0])}</b><p>${safeText(lesson[1])}</p><small>${safeText(lesson[2])}<br>${safeText(lesson[3])}</small><div class="lang-actions"><button type="button" id="speakEnglishLesson">🔊 شنیدن تلفظ</button></div></div><p class="lang-muted">${level==='A0'?'اول تلفظ را گوش بده، سپس سه بار با صدای بلند تکرار کن. هر وقت آماده بودی تمرین را شروع کن.':'واژه را با صدای بلند بخوان و جمله را دو بار تکرار کن.'}</p>`;document.getElementById('speakEnglishLesson').addEventListener('click',()=>speakLesson(lesson[0]+'. '+lesson[2],'en-US'));
+ langEl('languageLessonContent').innerHTML=`${level==='A0'?'<div class="lang-panel"><b>🌱 مسیر صفر مطلق انگلیسی</b><p class="lang-muted">آرام و قدم‌به‌قدم: اول گوش بده، بعد تکرار کن، معنی را یاد بگیر و در پایان تمرین کن. اشتباه کردن در این سطح امتیاز کم نمی‌کند.</p></div>':''}<h3>درس ${fa(idx+1)} از ${fa(lessons.length)} · واژه و جمله</h3><div class="lang-word"><b>${safeText(lesson[0])}</b><p>${safeText(lesson[1])}</p><small>${safeText(lesson[2])}<br>${safeText(lesson[3])}</small><div class="lang-actions"><button type="button" id="speakEnglishLesson">🔊 شنیدن تلفظ</button></div></div><p class="lang-muted">${level==='A0'?'اول تلفظ را گوش بده، سپس سه بار با صدای بلند تکرار کن. هر وقت آماده بودی تمرین را شروع کن.':'واژه را با صدای بلند بخوان و جمله را دو بار تکرار کن.'}</p>`;langEl('languageLessonContent').insertAdjacentHTML('beforeend',renderTeacherLessonPanel('en',lesson,lessons));bindTeacherLessonPanel('en',lesson);document.getElementById('speakEnglishLesson').addEventListener('click',()=>speakLesson(lesson[0]+'. '+lesson[2],'en-US'));
  if(level==='A0')appendBeginnerReviewButton('en');
  renderChapterTestGate('en');
  configureEnDialogue(level);
@@ -1124,7 +1153,7 @@ function renderTurkish(){
  trEl('trConversationIntro').textContent=['A0','A1','A2'].includes(level)?'با جمله‌های کوتاه و موقعیت‌های روزمره شروع کن؛ پاسخ نمونه و معنی عبارت‌ها را هم ببین.':'در موقعیت‌های واقعی و پیچیده ترکی جواب بده؛ پاسخ نمونه و نکته‌های طبیعی‌تر صحبت‌کردن را ببین.';
  trEl('turkishLevel').textContent=level+' · '+languageLevelNames[level];trEl('turkishXp').textContent=fa(xp);trEl('turkishProgress').style.width=(xp%100)+'%';
  trEl('turkishLevelDescription').textContent=languageDescriptions[level];
- trEl('turkishLessonContent').innerHTML=(level==='A0'?'<div class="lang-panel"><b>🌱 مسیر صفر مطلق ترکی استانبولی</b><p class="lang-muted">از الفبا و تلفظ شروع می‌کنیم؛ اول گوش بده، بعد تکرار کن و سپس تمرین کن. اشتباه کردن در این سطح امتیاز کم نمی‌کند.</p></div>':'')+'<h3>درس '+fa(idx+1)+' از '+fa(lessons.length)+' · واژه و جمله ترکی</h3><div class="lang-word"><b>'+safeText(lesson[0])+'</b><p>'+safeText(lesson[1])+'</p><small>'+safeText(lesson[2])+'<br>'+safeText(lesson[3])+'</small><div class="lang-actions"><button type="button" id="speakTurkishLesson">🔊 شنیدن تلفظ</button></div></div><p class="lang-muted">'+(level==='A0'?'اول تلفظ را گوش بده، سپس سه بار با صدای بلند تکرار کن. هر وقت آماده بودی تمرین را شروع کن.':'واژه و جمله را با صدای بلند تکرار کن.')+'</p>';document.getElementById('speakTurkishLesson').addEventListener('click',()=>speakLesson(lesson[0]+'. '+lesson[2],'tr-TR'));
+ trEl('turkishLessonContent').innerHTML=(level==='A0'?'<div class="lang-panel"><b>🌱 مسیر صفر مطلق ترکی استانبولی</b><p class="lang-muted">از الفبا و تلفظ شروع می‌کنیم؛ اول گوش بده، بعد تکرار کن و سپس تمرین کن. اشتباه کردن در این سطح امتیاز کم نمی‌کند.</p></div>':'')+'<h3>درس '+fa(idx+1)+' از '+fa(lessons.length)+' · واژه و جمله ترکی</h3><div class="lang-word"><b>'+safeText(lesson[0])+'</b><p>'+safeText(lesson[1])+'</p><small>'+safeText(lesson[2])+'<br>'+safeText(lesson[3])+'</small><div class="lang-actions"><button type="button" id="speakTurkishLesson">🔊 شنیدن تلفظ</button></div></div><p class="lang-muted">'+(level==='A0'?'اول تلفظ را گوش بده، سپس سه بار با صدای بلند تکرار کن. هر وقت آماده بودی تمرین را شروع کن.':'واژه و جمله را با صدای بلند تکرار کن.')+'</p>';trEl('turkishLessonContent').insertAdjacentHTML('beforeend',renderTeacherLessonPanel('tr',lesson,lessons));bindTeacherLessonPanel('tr',lesson);document.getElementById('speakTurkishLesson').addEventListener('click',()=>speakLesson(lesson[0]+'. '+lesson[2],'tr-TR'));
  if(level==='A0')appendBeginnerReviewButton('tr');
  renderChapterTestGate('tr');
  configureTrDialogue(level);
