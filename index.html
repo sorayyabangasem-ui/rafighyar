@@ -510,6 +510,7 @@ async function loadLanguagePreferences(){
   refreshAppLanguages(appLanguage);
   // Preferences may arrive from Supabase after the localization engine initializes.
   // Re-apply the selected app language after the options and saved value are ready.
+  window.rafighyarPendingAppLanguage=appLanguage;
   window.rafighyarSetAppLanguage?.(appLanguage);
   countryEl.addEventListener('change',()=>{
    const previous=appEl.value;
@@ -532,6 +533,7 @@ async function saveLanguagePreferences(){
  localStorage.setItem('ryAppLanguage',appLanguage);
  localStorage.setItem('ryLearningLanguage',learningLanguage);
  // Apply the new UI language immediately; learning-language content remains independent.
+ window.rafighyarPendingAppLanguage=appLanguage;
  window.rafighyarSetAppLanguage?.(appLanguage);
  const langRow=await supabaseClient.from('supported_languages').select('direction').eq('language_code',appLanguage).maybeSingle();
  if(!langRow.error&&langRow.data){
@@ -1383,7 +1385,7 @@ function apply(v){
 }
 function init(){
  const select=document.getElementById('appLanguagePreference');
- apply(select?.value||localStorage.getItem('ryAppLanguage')||'fa');
+ apply(window.rafighyarPendingAppLanguage||select?.value||localStorage.getItem('ryAppLanguage')||'fa');
  select?.addEventListener('change',()=>apply(select.value));
  document.getElementById('saveLanguagePreferences')?.addEventListener('click',()=>{
   const current=document.getElementById('appLanguagePreference');if(current)apply(current.value);
