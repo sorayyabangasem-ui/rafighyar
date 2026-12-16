@@ -513,7 +513,14 @@ async function claimCoinReward(code){
  try{
   const {data,error}=await withTimeout(supabaseClient.rpc('claim_coin_reward',{p_reward_code:code}),'دریافت پاداش سکه');
   if(error)throw error;
-  status.textContent=data?.already_claimed?window.rafighyarT('dailyAlreadyClaimed'):window.rafighyarT('rewardClaimed');
+  if(data?.success!==true){
+   status.textContent=data?.already_claimed
+    ?window.rafighyarT('dailyAlreadyClaimed')
+    :window.rafighyarT('rewardClaimError',{error:data?.message||'پاداش تأیید نشد'});
+   await refreshWalletAndStore();
+   return;
+  }
+  status.textContent=window.rafighyarT('rewardClaimed');
   await refreshWalletAndStore();
  }catch(e){status.textContent=window.rafighyarT('rewardClaimError',{error:e?.message||String(e)});}
 }
