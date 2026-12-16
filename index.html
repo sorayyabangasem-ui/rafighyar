@@ -336,12 +336,14 @@ footer{padding:24px 12px 35px}
   renderPage(page);
  };
  const goBack=()=>{
-  if(pageStack.length){
-   const previous=pageStack.pop();
-   renderPage(previous);
-   if(history.state?.ryApp)history.back();
-  }else if(current!=='home'){
+  if(pageStack.length && history.state?.ryApp){
+   history.back();
+   return;
+  }
+  if(current!=='home'){
+   pageStack.length=0;
    renderPage('home');
+   history.replaceState({...history.state,ryApp:true,ryPage:'home'},'',location.href);
   }
  };
  window.addEventListener('popstate',event=>{
