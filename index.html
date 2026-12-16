@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
 (()=>{try{const saved=localStorage.getItem('ryAppLanguage');if(['fa','ar','en','tr','de'].includes(saved)){document.documentElement.lang=saved;document.documentElement.dir=(saved==='fa'||saved==='ar')?'rtl':'ltr';document.documentElement.classList.add('ry-language-pending');}}catch(e){}})();
 </script>
@@ -161,6 +161,21 @@ html{scroll-behavior:auto!important;overflow-anchor:none!important}
 body{overflow-anchor:none!important;overscroll-behavior-y:contain}
 .ry-main,.ry-main>[data-ry-page],.card{animation:none!important;transition:none!important}
 button:active{transform:none!important;filter:none!important}
+
+/* Mobile viewport lock: prevent horizontal drift and keep the app fitted to the device width. */
+html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip;overscroll-behavior-x:none}
+body{position:relative}
+header,.ry-header,main,.ry-main,footer{width:100%;min-width:0;max-width:100%}
+.ry-main{margin-left:auto;margin-right:auto}
+.ry-main>[data-ry-page],.ry-main .card,.ry-main .card>*{min-width:0;max-width:100%}
+img,video,canvas,svg,iframe{max-width:100%}
+@media(max-width:759px){
+  header,.ry-header{width:100vw;max-width:100vw}
+  main,.ry-main{width:100%;max-width:100%;padding-left:12px;padding-right:12px}
+  .ry-bottom-nav{position:fixed;left:0;right:0;inset-inline:0;width:100%;max-width:100vw}
+  .quick-nav{max-width:100%;overscroll-behavior-x:contain}
+}
+
 </style>
 </head>
 <body>
