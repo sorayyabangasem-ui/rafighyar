@@ -122,6 +122,18 @@ footer{padding:24px 12px 35px}
 
 /* Rafighyar global app shell and page navigation */
 .ry-header{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;min-height:52px;padding-inline-start:54px}.ry-brand{min-width:0;flex:1}.ry-back-button{position:absolute;left:0;top:0;z-index:42;display:flex;align-items:center;justify-content:center;width:42px;height:42px;min-height:42px;padding:0;margin:0;border:1px solid #ffffff55;border-radius:50%;background:#ffffff20;color:#fff;box-shadow:none;font-size:25px;line-height:1;cursor:pointer;touch-action:manipulation;pointer-events:auto}.ry-back-button[hidden]{display:none!important}.ry-back-button:disabled{opacity:1;cursor:pointer}.ry-overflow-wrap{position:absolute;right:0;top:0;z-index:45}.ry-overflow-button{width:44px;height:44px;min-height:44px;padding:0;border:1px solid #ffffff55;border-radius:14px;background:#ffffff20;color:#fff;font-size:28px;line-height:1;box-shadow:none}.ry-overflow-menu{position:absolute;inset-inline-end:0;top:52px;width:220px;padding:8px;background:#fff;border:1px solid #e7e9f4;border-radius:16px;box-shadow:0 12px 35px #18234b25}.ry-overflow-menu[hidden]{display:none}.ry-overflow-menu button{display:flex;align-items:center;gap:9px;width:100%;margin:3px 0;text-align:start;background:#fff;color:var(--ink);box-shadow:none;font-size:13px}.ry-main{padding-bottom:94px}.ry-main>[data-ry-page]{display:none}.ry-main>[data-ry-page].ry-page-active{display:block}.ry-bottom-nav{position:fixed;z-index:30;inset-inline:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:7px max(8px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#ffffffed;border-top:1px solid #e6e9f4;backdrop-filter:blur(16px);box-shadow:0 -5px 22px #25315b10}.ry-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:54px;padding:4px 2px;background:transparent;color:#747b98;box-shadow:none;border-radius:12px}.ry-bottom-nav button span{font-size:20px;line-height:1.2}.ry-bottom-nav button small{font-size:10px;color:inherit;white-space:nowrap}.ry-bottom-nav button.ry-active{color:var(--purple);background:#f0efff}.ry-setting-row{margin:12px 0}.ry-toggle-row{display:flex!important;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fafbff}.ry-toggle-row input{width:20px;height:20px;accent-color:var(--purple)}body.ry-dark{--ink:#edf0ff;--muted:#b0b7d0;--line:#39405a;background:#151a2b;color:var(--ink)}body.ry-dark .card,body.ry-dark .ry-overflow-menu,body.ry-dark .ry-overflow-menu button,body.ry-dark .ry-bottom-nav{background:#222940;color:var(--ink);border-color:#39405a}body.ry-dark .ry-bottom-nav button{background:transparent;color:#b0b7d0}body.ry-dark .ry-bottom-nav button.ry-active{background:#34335e;color:#c9c3ff}body.ry-dark .preference-select,body.ry-dark input[type=text],body.ry-dark .ry-toggle-row{background:#1b2236;color:var(--ink);border-color:#414966}body.ry-dark .note,body.ry-dark .stat,body.ry-dark .rank-row{background:#293149;color:var(--ink);border-color:#414966}body.ry-compact .card{padding:13px;margin:9px 0;border-radius:16px}html.ry-text-small body{font-size:13px}html.ry-text-large body{font-size:17px}html.ry-reduce-motion *,html.ry-reduce-motion *:before,html.ry-reduce-motion *:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}@media(min-width:760px){.ry-main{max-width:760px;padding-bottom:35px}.ry-bottom-nav{position:sticky;max-width:760px;margin:12px auto 0;border:1px solid #e6e9f4;border-radius:18px;bottom:12px}}
+
+.ry-profile-tools{margin-top:18px;padding-top:15px;border-top:1px solid var(--line)}
+.ry-profile-tools h3{font-size:15px;margin:0 0 10px}
+.ry-profile-link{display:flex;align-items:center;gap:11px;width:100%;min-height:60px;margin:7px 0;padding:10px 12px;text-align:start;background:#fafbff;color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:none}
+.ry-profile-link>span:first-child{font-size:23px;flex:0 0 30px;text-align:center}
+.ry-profile-link>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
+.ry-profile-link b{font-size:13px}.ry-profile-link small{font-size:11px;font-weight:400;color:var(--muted);white-space:normal}.ry-profile-link i{font-style:normal;font-size:24px;color:var(--muted)}
+.ry-help-block{padding:13px;margin:10px 0;border:1px solid var(--line);border-radius:14px;background:#fafbff;line-height:1.9}
+.ry-help-block p{margin:5px 0 0;font-size:13px;color:var(--muted)}
+.ry-help-back{width:100%;margin-top:12px}
+body.ry-dark .ry-profile-link,body.ry-dark .ry-help-block{background:#293149;color:var(--ink);border-color:#414966}
+
 </style>
 </head>
 <body>
@@ -132,6 +144,17 @@ footer{padding:24px 12px 35px}
  <div class="profile-top"><div class="avatar" id="avatar">😎</div><div class="profile-info"><b id="welcome">سلام رفیق!</b><div><span class="mini-label" id="level">سطح: تازه‌کار</span></div></div><div class="profile-wallet" aria-label="کیف پول کاربر"><div class="profile-wallet-balance"><span>🪙</span><strong id="profileCoinBalance">۰</strong></div><button type="button" class="profile-wallet-buy" id="profileBuyCoins" aria-label="خرید سکه" title="خرید سکه" data-i18n-title="profileCoinBuy">＋</button></div></div>
  <input id="name" type="text" maxlength="20" placeholder="اسم خودت را بنویس">
  <div class="avatars" aria-label="انتخاب شکلک"><button type="button" data-avatar="😎">😎</button><button type="button" data-avatar="🚀">🚀</button><button type="button" data-avatar="🦊">🦊</button><button type="button" data-avatar="🐼">🐼</button><button type="button" data-avatar="⭐">⭐</button></div>
+
+ <div class="ry-profile-tools" aria-label="دسترسی‌های پروفایل">
+  <h3 data-ry-profile-title>امکانات و دسترسی‌ها</h3>
+  <button type="button" class="ry-profile-link" data-ry-go="education"><span>📚</span><span><b>یادگیری و دوره‌ها</b><small>ادامه آموزش انگلیسی و ترکی</small></span><i>‹</i></button>
+  <button type="button" class="ry-profile-link" data-ry-go="education"><span>🧭</span><span><b>انتخاب سطح و آزمون تعیین سطح</b><small>تنظیم مسیر یادگیری</small></span><i>‹</i></button>
+  <button type="button" class="ry-profile-link" data-ry-go="education"><span>🤖</span><span><b>استاد راهنمای هوشمند</b><small>راهنمایی آموزشی در درس‌ها</small></span><i>‹</i></button>
+  <button type="button" class="ry-profile-link" data-ry-go="home" data-ry-target="dailyWordCard"><span>📖</span><span><b>واژه‌نامه روزانه</b><small>واژه و مثال آموزشی امروز</small></span><i>‹</i></button>
+  <button type="button" class="ry-profile-link" data-ry-go="friends"><span>🌐</span><span><b>فهرست آنلاین و رتبه‌بندی</b><small>دوستان و جدول امتیازها</small></span><i>‹</i></button>
+  <button type="button" class="ry-profile-link" data-ry-go="help"><span>💬</span><span><b>پشتیبانی، قوانین و درباره رفیق‌یار</b><small>راهنما و اصول استفاده</small></span><i>‹</i></button>
+  <button type="button" class="ry-profile-link" data-ry-go="personalize"><span>🌙</span><span><b>حالت شب و ظاهر برنامه</b><small>شخصی‌سازی تجربه کاربری</small></span><i>‹</i></button>
+ </div>
 </section>
 <section class="card" id="languageSettingsCard" data-ry-page="settings">
  <h2>🌍 کشور و زبان‌های من</h2>
@@ -287,6 +310,17 @@ footer{padding:24px 12px 35px}
  <p id="ryPersonalizationStatus" class="note" role="status" aria-live="polite">تنظیمات ظاهری را انتخاب و ذخیره کن.</p>
  </section>
  <section class="card" data-ry-page="competitions" id="ryCompetitionPreview"><h2>🏆 مسابقات</h2><p class="note">بخش مسابقات در نقشه راه رفیق‌یار قرار دارد و پس از تکمیل ساختار صفحات، طراحی و پیاده‌سازی خواهد شد.</p></section>
+ 
+<section class="card" data-ry-page="help" id="ryHelpPage">
+ <h2>💬 راهنما، قوانین و درباره رفیق‌یار</h2>
+ <div class="ry-help-block"><b>📚 یادگیری منصفانه</b><p>یادگیری پایه باید در دسترس همه باشد. امتیاز و سکه نباید جای دانش و تلاش واقعی را بگیرند.</p></div>
+ <div class="ry-help-block"><b>🏆 رقابت سالم</b><p>در رقابت‌ها رعایت انصاف، پاسخ‌گویی مستقل و احترام به دیگر کاربران ضروری است. تقلب و دست‌کاری امتیاز پذیرفته نیست.</p></div>
+ <div class="ry-help-block"><b>🔐 امنیت حساب</b><p>اطلاعات ورود و کدهای حساب خود را در اختیار دیگران قرار نده. برای حفظ پیشرفتت از حساب خودت استفاده کن.</p></div>
+ <div class="ry-help-block"><b>🛠️ پشتیبانی</b><p>بخش پشتیبانی و ارتباط مستقیم در حال آماده‌سازی است. فعلاً می‌توانی مشکل یا پیشنهادت را از همین گفت‌وگو به ما منتقل کنی.</p></div>
+ <p class="note">رفیق‌یار؛ هر روز یک قدم بهتر. نسخه وب در حال توسعه است.</p>
+ <button type="button" class="ry-help-back" data-ry-go="profile">بازگشت به پروفایل</button>
+</section>
+
  <nav class="ry-bottom-nav" aria-label="منوی اصلی">
  <button type="button" data-ry-go="home"><span>⌂</span><small data-ry-label="home">خانه</small></button>
  <button type="button" data-ry-go="education"><span>📚</span><small data-ry-label="education">آموزش</small></button>
@@ -299,11 +333,11 @@ footer{padding:24px 12px 35px}
 <script>
 (()=> {
  const labels={
- fa:{home:'خانه',education:'آموزش',competitions:'مسابقات',friends:'دوستان',profile:'پروفایل',settings:'تنظیمات',personalize:'شخصی‌سازی',store:'فروشگاه و کیف پول',back:'بازگشت'},
- en:{home:'Home',education:'Academy',competitions:'Competitions',friends:'Friends',profile:'Profile',settings:'Settings',personalize:'Personalize',store:'Store & wallet',back:'Back'},
- tr:{home:'Ana sayfa',education:'Akademi',competitions:'Yarışmalar',friends:'Arkadaşlar',profile:'Profil',settings:'Ayarlar',personalize:'Kişiselleştir',store:'Mağaza ve cüzdan',back:'Geri'},
- de:{home:'Start',education:'Akademie',competitions:'Wettbewerbe',friends:'Freunde',profile:'Profil',settings:'Einstellungen',personalize:'Personalisieren',store:'Shop & Guthaben',back:'Zurück'},
- ar:{home:'الرئيسية',education:'التعليم',competitions:'المسابقات',friends:'الأصدقاء',profile:'الملف الشخصي',settings:'الإعدادات',personalize:'التخصيص',store:'المتجر والمحفظة',back:'رجوع'}
+ fa:{home:'خانه',education:'آموزش',competitions:'مسابقات',friends:'دوستان',profile:'پروفایل',settings:'تنظیمات',personalize:'شخصی‌سازی',store:'فروشگاه و کیف پول',back:'بازگشت',help:'راهنما'},
+ en:{home:'Home',education:'Academy',competitions:'Competitions',friends:'Friends',profile:'Profile',settings:'Settings',personalize:'Personalize',store:'Store & wallet',back:'Back',help:'Help'},
+ tr:{home:'Ana sayfa',education:'Akademi',competitions:'Yarışmalar',friends:'Arkadaşlar',profile:'Profil',settings:'Ayarlar',personalize:'Kişiselleştir',store:'Mağaza ve cüzdan',back:'Geri',help:'Yardım'},
+ de:{home:'Start',education:'Akademie',competitions:'Wettbewerbe',friends:'Freunde',profile:'Profil',settings:'Einstellungen',personalize:'Personalisieren',store:'Shop & Guthaben',back:'Zurück',help:'Hilfe'},
+ ar:{home:'الرئيسية',education:'التعليم',competitions:'المسابقات',friends:'الأصدقاء',profile:'الملف الشخصي',settings:'الإعدادات',personalize:'التخصيص',store:'المتجر والمحفظة',back:'رجوع',help:'المساعدة'}
  };
  const main=document.querySelector('.ry-main');
  if(!main)return;
@@ -313,7 +347,7 @@ footer{padding:24px 12px 35px}
  assign('#languageAcademy','education');assign('#turkishAcademy','education');assign('#friendsCard','friends');
  const firstProfile=sections.find(x=>x.querySelector('#profileCard'));if(firstProfile)firstProfile.dataset.ryPage='profile';
  sections.forEach(el=>{if(el.dataset.ryPage){el.classList.remove('ry-page-active');}});
- const pageNames=['home','education','competitions','friends','profile','settings','personalize','store'];
+ const pageNames=['home','education','competitions','friends','profile','settings','personalize','store','help'];
  let current='home';
  const pageStack=[];
  const backButton=document.getElementById('ryBackButton');
@@ -352,7 +386,11 @@ footer{padding:24px 12px 35px}
   if(current!=='home')goBack();
  },true);
  renderPage('home');
- document.querySelectorAll('[data-ry-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.ryGo)));
+ document.querySelectorAll('[data-ry-go]').forEach(b=>b.addEventListener('click',()=>{
+  const target=b.dataset.ryTarget;
+  go(b.dataset.ryGo);
+  if(target)requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView({behavior:document.documentElement.classList.contains('ry-reduce-motion')?'auto':'smooth',block:'start'}));
+ }));
  const trigger=document.getElementById('ryOverflowButton'),menu=document.getElementById('ryOverflowMenu');
  trigger?.addEventListener('click',()=>{menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden));});
  document.addEventListener('click',e=>{if(menu&&!menu.hidden&&!e.target.closest('.ry-overflow-wrap')){menu.hidden=true;trigger?.setAttribute('aria-expanded','false');}});
