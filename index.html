@@ -499,7 +499,8 @@ async function loadLanguagePreferences(){
   fillPreferenceSelect(countryEl,countries,'country_code',r=>countryLabels[r.country_code]||r.country_name,country);
   fillPreferenceSelect(learningEl,languages,'language_code',r=>languageLabels[r.language_code]||r.native_name,learningLanguage);
   function refreshAppLanguages(selected){
-   const enabled=countryLanguageRows.filter(r=>r.country_code===country);
+   const selectedCountry=countryEl.value||country;
+   const enabled=countryLanguageRows.filter(r=>r.country_code===selectedCountry);
    const allowed=enabled.length?languages.filter(l=>enabled.some(r=>r.language_code===l.language_code)):languages;
    const rows=allowed.length?allowed:languages;
    const defaultRow=enabled.find(r=>r.is_default);
