@@ -332,6 +332,16 @@ img,video,canvas,svg,iframe{max-width:100%}
   <div class="lang-progress"><div id="turkishProgress"></div></div>
   <p id="turkishLevelDescription" class="lang-muted"></p>
   <div id="turkishLessonContent"></div>
+  <div id="turkishMasteryTools" class="lang-panel" style="margin-top:14px">
+   <h3>🎓 مهارت‌سنجی و مسیر تسلط ترکی</h3><p class="lang-muted">آزمون چهارمهارتی، مرور فاصله‌دار، پروژه عملی و گواهی پایان سطح</p>
+   <div id="trWeaknessSummary" class="lang-muted"></div>
+   <div class="lang-actions"><button type="button" id="trStartSkillsTest">آزمون چهارمهارتی ترکی</button><button type="button" id="trStartReview">مرور هوشمند واژگان</button></div>
+   <div id="trSkillsTestArea"></div><div id="trReviewArea"></div>
+   <div class="lang-panel" id="trProjectArea"><h4>📝 پروژه عملی سطح <span id="trProjectLevel">A0</span></h4><p id="trProjectPrompt"></p>
+    <textarea id="trProjectText" rows="4" placeholder="Metnini Türkçe yaz..."></textarea>
+    <button type="button" id="trSubmitProject">ثبت پروژه و بررسی اولیه</button><p id="trProjectFeedback" class="lang-muted"></p>
+   </div><div id="trCertificateArea"></div>
+  </div>
   <div id="turkishConversation" class="lang-panel">
    <h3 id="trConversationTitle">🗣️ کارگاه مکالمه ترکی</h3>
    <p id="trConversationIntro" class="lang-muted">در موقعیت‌های واقعی ترکی جواب بده؛ بعد پاسخ نمونه و نکته‌های طبیعی‌تر صحبت‌کردن را ببین.</p>
@@ -1811,7 +1821,65 @@ function renderTurkish(){
  trEl('turkishLevel').textContent=level+' · '+t(languageLevelNames[level]);trEl('turkishXp').textContent=fa(xp);trEl('turkishProgress').style.width=(xp%100)+'%';trEl('turkishLevelDescription').textContent=t(languageDescriptions[level]);
  trEl('turkishLessonContent').innerHTML=(level==='A0'?'<div class="lang-panel"><b>'+t('trZeroTitle')+'</b><p class="lang-muted">'+t('trZeroHint')+'</p></div>':'')+'<h3>'+t('lessonTitle',{n:fa((idx%lessons.length)+1),total:fa(lessons.length)})+' · Türkçe</h3><div class="lang-word"><b><span data-no-translate>'+safeText(lesson[0])+'</span></b><p>'+safeText(lesson[1])+'</p><div class="lang-actions"><button type="button" id="speakTurkishLesson">'+t('listen')+'</button></div></div><p class="lang-muted">'+(level==='A0'?t('repeatBeginner'):t('repeatTurkish'))+'</p>';
  trEl('turkishLessonContent').insertAdjacentHTML('beforeend',renderTeacherLessonPanel('tr',lesson,lessons));bindTeacherLessonPanel('tr',lesson);document.getElementById('speakTurkishLesson').addEventListener('click',()=>speakLesson(lesson[0]+'. '+lesson[2],'tr-TR'));
- if(level==='A0')appendBeginnerReviewButton('tr');renderChapterTestGate('tr');configureTrDialogue(level);
+ if(level==='A0')appendBeginnerReviewButton('tr');renderChapterTestGate('tr');renderTurkishMastery(level,lessons);configureTrDialogue(level);
+}
+
+
+function trMasteryKey(){return 'ry-tr-mastery-'+(user?.id||'guest');}
+function trMasteryData(){try{return JSON.parse(localStorage.getItem(trMasteryKey())||'{}');}catch(e){return {};}}
+function saveTrMastery(d){try{localStorage.setItem(trMasteryKey(),JSON.stringify(d));}catch(e){}}
+function trSkillLabel(k){return ({listening:'شنیداری',reading:'درک مطلب',grammar:'گرامر',writing:'نوشتن'})[k]||k;}
+function renderTurkishMastery(level,lessons){
+ const d=trMasteryData(),scores=d.skillScores||{},weak=Object.entries(scores).filter(([,v])=>v&&v.total).sort((a,b)=>(a[1].correct/a[1].total)-(b[1].correct/b[1].total));
+ trEl('trWeaknessSummary').textContent=weak.length?'مهارت‌های نیازمند تمرین: '+weak.slice(0,2).map(([k,v])=>trSkillLabel(k)+' ('+Math.round(v.correct/v.total*100)+'٪)').join('، '):'برای شناسایی نقاط ضعف، آزمون چهارمهارتی ترکی را انجام بده.';
+ trEl('trProjectLevel').textContent=level;
+ const prompts={A0:'در ۵ تا ۸ جمله به ترکی خودت، خانواده و چیزهایی را که دوست داری معرفی کن.',A1:'در ۸ تا ۱۰ جمله برنامه روزانه و کارهایی را که دیروز انجام دادی بنویس.',A2:'در ۱۰ تا ۱۲ جمله درباره یک سفر یا تجربه و برنامه آینده‌ات بنویس.',B1:'به ترکی درباره یک فرصت یا چالش کاری نظر بده و دلیل بیاور.',B2:'متنی ۱۵۰ تا ۱۸۰ کلمه‌ای درباره مزایا و معایب آموزش آنلاین بنویس.',C1:'متنی استدلالی ۲۰۰ تا ۲۵۰ کلمه‌ای درباره نقش فناوری در آموزش بنویس.'};
+ trEl('trProjectPrompt').textContent=prompts[level]||prompts.A0;
+ const p=d.project&&d.project.level===level?d.project:null;
+ trEl('trProjectText').value=p?.text||'';trEl('trProjectFeedback').textContent=p?.feedback||'پروژه این سطح هنوز ثبت نشده است.';
+ renderTrCertificate(level,d);
+ trEl('trStartSkillsTest').onclick=()=>startTurkishSkillsTest(level,lessons);
+ trEl('trStartReview').onclick=()=>startTurkishSpacedReview(lessons);
+ trEl('trSubmitProject').onclick=()=>{
+  const value=trEl('trProjectText').value.trim(),words=value.split(/\\s+/).filter(Boolean),sentences=value.split(/[.!?]+/).filter(x=>x.trim()).length,min={A0:12,A1:22,A2:35,B1:55,B2:90,C1:130}[level]||12;
+  const ok=words.length>=min&&sentences>=3,feedback=ok?'پروژه از نظر حجم و ساختار اولیه پذیرفته شد؛ این بررسی جایگزین تصحیح تخصصی دستور زبان و معنا نیست.':'متن هنوز کوتاه است؛ حداقل '+min+' واژه و ۳ جمله کامل به ترکی بنویس.';
+  if(ok){d.project={level,text:value,feedback,passed:true,submittedAt:new Date().toISOString()};saveTrMastery(d);}trEl('trProjectFeedback').textContent=feedback;renderTrCertificate(level,d);
+ };
+}
+function startTurkishSkillsTest(level,lessons){
+ const area=trEl('trSkillsTestArea'),d=trMasteryData(),lesson=lessons[(Number(turkishProfile?.lesson_index||0))%lessons.length],tier=Math.max(0,languageLevels.indexOf(level)),gq=turkishQuestions.find(q=>q.tier===tier)||turkishQuestions[0];
+ const tasks=[
+  {skill:'listening',title:'شنیداری ترکی',prompt:'به جمله ترکی گوش بده و معنی درست را انتخاب کن.',display:lesson[2],choices:[lesson[3],lesson[1],'من فردا به خانه می‌روم.'],correct:0,audio:true},
+  {skill:'reading',title:'درک مطلب ترکی',prompt:'جمله را بخوان: '+lesson[2]+' معنی درست آن چیست؟',choices:[lesson[3],lesson[1],'او دیروز به مدرسه رفت.'],correct:0},
+  {skill:'grammar',title:'گرامر ترکی',prompt:gq.q,choices:gq.a,correct:gq.correct},
+  {skill:'writing',title:'نوشتن ترکی',prompt:'سه جمله مرتبط با موضوع درس به زبان ترکی بنویس.',writing:true}
+ ];
+ let n=0,score=0;
+ function record(skill,ok){d.skillScores=d.skillScores||{};const x=d.skillScores[skill]||{correct:0,total:0};x.total++;if(ok)x.correct++;d.skillScores[skill]=x;saveTrMastery(d);}
+ function draw(){
+  const q=tasks[n];area.innerHTML='<h4>آزمون '+(n+1)+' از ۴ · '+q.title+'</h4><p>'+safeText(q.prompt)+'</p>'+(q.display?'<p class="lang-word" dir="ltr">'+safeText(q.display)+'</p>':'')+(q.audio?'<button type="button" id="trPlayListening">🔊 پخش دوباره جمله</button>':'')+(q.writing?'<textarea id="trSkillWriting" rows="4" dir="ltr" placeholder="Türkçe yaz..."></textarea><button type="button" id="trSubmitWriting">ثبت پاسخ</button>':q.choices.map((v,i)=>'<button type="button" class="lang-option" data-tr-skill="'+i+'">'+safeText(v)+'</button>').join(''));
+  if(q.audio)area.querySelector('#trPlayListening').onclick=()=>speakLesson(q.display,'tr-TR');
+  if(q.writing)area.querySelector('#trSubmitWriting').onclick=()=>{const v=area.querySelector('#trSkillWriting').value.trim(),ok=v.split(/\\s+/).filter(Boolean).length>=10&&/[.!?]/.test(v);record('writing',ok);if(ok)score++;n++;n<4?draw():finish();};
+  area.querySelectorAll('[data-tr-skill]').forEach(b=>b.onclick=()=>{const ok=Number(b.dataset.trSkill)===q.correct;record(q.skill,ok);if(ok)score++;n++;n<4?draw():finish();});
+ }
+ function finish(){d.lastSkillsTest={level,score,total:4,passed:score>=3,at:new Date().toISOString()};saveTrMastery(d);area.innerHTML='<h4>'+(score>=3?'🎉 آزمون قبول شد':'نیاز به تمرین بیشتر')+'</h4><p>نتیجه: '+score+' از ۴؛ قبولی نیازمند حداقل ۳ پاسخ درست است.</p><button id="trSkillsAgain">تکرار آزمون</button><p class="lang-muted">ارزیابی نوشتن بر اساس حجم و نشانه‌گذاری اولیه است؛ تصحیح تخصصی هوش مصنوعی هنوز متصل نیست.</p>';area.querySelector('#trSkillsAgain').onclick=()=>startTurkishSkillsTest(level,lessons);renderTurkishMastery(level,lessons);}
+ draw();
+}
+function startTurkishSpacedReview(lessons){
+ const area=trEl('trReviewArea'),d=trMasteryData(),now=Date.now();d.review=d.review||[];
+ let due=d.review.filter(x=>x.dueAt<=now);
+ if(!due.length){due=lessons.slice(0,Math.min(5,lessons.length)).map(x=>({word:x[0],meaning:x[1],example:x[2],streak:0,dueAt:now}));d.review.push(...due);saveTrMastery(d);}
+ let i=0,known=0;
+ function draw(){if(i>=due.length){area.innerHTML='<p>مرور تمام شد: '+known+' از '+due.length+' واژه را به یاد داشتی.</p>';return;}
+ const item=due[i];area.innerHTML='<h4>مرور ترکی '+(i+1)+' از '+due.length+'</h4><b dir="ltr">'+safeText(item.word)+'</b><p><button id="trShowMeaning">نمایش معنی و مثال</button></p><div id="trReviewMeaning"></div>';
+ area.querySelector('#trShowMeaning').onclick=()=>{area.querySelector('#trReviewMeaning').innerHTML='<p>'+safeText(item.meaning)+'</p><p dir="ltr">'+safeText(item.example)+'</p><button id="trRemembered">بلدم</button> <button id="trForgot">فراموش کرده بودم</button>';area.querySelector('#trRemembered').onclick=()=>grade(true);area.querySelector('#trForgot').onclick=()=>grade(false);};}
+ function grade(ok){const x=d.review.find(y=>y.word===due[i].word&&y.meaning===due[i].meaning);if(x){x.streak=ok?(x.streak||0)+1:0;x.dueAt=Date.now()+(ok?[1,3,7,14,30][Math.min(x.streak-1,4)]:0)*86400000;}if(ok)known++;saveTrMastery(d);i++;draw();}
+ draw();
+}
+function renderTrCertificate(level,d){
+ const box=trEl('trCertificateArea'),test=d.lastSkillsTest,project=d.project&&d.project.level===level&&d.project.passed,eligible=!!(test&&test.level===level&&test.passed&&project);
+ box.innerHTML=eligible?'<div class="lang-panel"><h3>🏅 گواهی داخلی پایان سطح ترکی '+safeText(level)+'</h3><p>آزمون چهارمهارتی و پروژه عملی این سطح با موفقیت ثبت شده‌اند.</p><b>'+safeText(user?.user_metadata?.full_name||user?.email||'زبان‌آموز رفیق‌یار')+'</b><p>تاریخ: '+new Date(test.at).toLocaleDateString('fa-IR')+'</p><p class="lang-muted">این گواهی داخلی رفیق‌یار است و مدرک رسمی بین‌المللی محسوب نمی‌شود.</p><button id="trPrintCertificate">چاپ گواهی</button></div>':'<p class="lang-muted">برای دریافت گواهی این سطح، آزمون چهارمهارتی را با حداقل ۳ از ۴ بگذران و پروژه عملی را ثبت کن.</p>';
+ const b=box.querySelector('#trPrintCertificate');if(b)b.onclick=()=>window.print();
 }
 
 function beginTurkishPlacement(){
