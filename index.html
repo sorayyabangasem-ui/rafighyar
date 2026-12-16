@@ -720,7 +720,7 @@ async function loadDailyQuiz(){
   dailyQuizServerState=data;
   dailyQuizBank=data.questions.map(q=>({id:q.question_key,topic:q.topic,q:q.prompt,o:q.options,why:''}));
   dailyQuizClientState={date:data.quiz_date,index:Number(data.current_index)||0,score:Number(data.score)||0,
-    answered:false,lastCorrect:false,explanation:'',complete:!!data.completed,passed:!!data.passed,
+    answered:false,lastCorrect:false,correctAnswer:'',explanation:'',complete:!!data.completed,passed:!!data.passed,
     coin_reward:Number(data.coin_reward)||0};
   renderDailyQuiz();
  }catch(e){
@@ -765,7 +765,7 @@ function renderDailyQuiz(){
  feedback.textContent='';actions.innerHTML='';
  if(state.answered){
   options.querySelectorAll('button').forEach(btn=>btn.disabled=true);
-  feedback.textContent=(state.lastCorrect?t('quizCorrect'):'این پاسخ درست نبود. ')+state.explanation;
+  feedback.textContent=(state.lastCorrect?t('quizCorrect'):t('quizIncorrect',{answer:state.correctAnswer||''}))+state.explanation;
   if(state.complete&&state.passed&&state.coin_reward>0)feedback.textContent+=' +'+state.coin_reward+' 🪙';
   actions.innerHTML='<button type="button" id="dailyQuizNext">'+(state.complete?t('quizSeeResult'):t('quizNext'))+'</button>';
  }else{
@@ -780,7 +780,7 @@ function renderDailyQuiz(){
     }),'ثبت پاسخ آزمون');
     if(error)throw error;
     if(!data?.success)throw new Error(data?.already_answered?'این سؤال قبلاً پاسخ داده شده است.':'پاسخ ثبت نشد؛ آزمون را تازه‌سازی کن.');
-    current.answered=true;current.lastCorrect=!!data.is_correct;current.explanation=data.explanation||'';
+    current.answered=true;current.lastCorrect=!!data.is_correct;current.correctAnswer=data.correct_answer||'';current.explanation=data.explanation||'';
     current.score=Number(data.score)||0;current.complete=!!data.completed;current.passed=!!data.passed;
     current.coin_reward=Number(data.coin_reward)||0;
     if(current.coin_reward>0)await refreshWalletAndStore().catch(()=>{});
@@ -795,7 +795,7 @@ function renderDailyQuiz(){
  if(next)next.addEventListener('click',()=>{
   const current=getDailyQuiz();if(!current.answered)return;
   if(current.complete){finishDailyQuiz(current);return;}
-  current.index++;current.answered=false;current.lastCorrect=false;current.explanation='';
+  current.index++;current.answered=false;current.lastCorrect=false;current.correctAnswer='';current.explanation='';
   renderDailyQuiz();
  });
 }
