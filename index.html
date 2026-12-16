@@ -626,9 +626,10 @@ async function refreshCoinPackageCurrency(){
    // NerkhAra wraps the rate in `item`; accept both wrapped and flat responses.
    const data=payload?.item||payload;
    const tomanPerUsd=Number(data?.price);
-   const updatedAt=data?.updated_utc?Date.parse(data.updated_utc):NaN;
-   const isFresh=Number.isFinite(updatedAt)&&(Date.now()-updatedAt)<2*60*60*1000;
-   if(data?.unit!=='IRT'||!Number.isFinite(tomanPerUsd)||tomanPerUsd<=0||data?.stale===true||!isFresh)throw new Error('Iran market rate is stale or invalid');
+   const updatedRaw=String(data?.updated_utc||'');
+   const updatedAt=updatedRaw?Date.parse(/[zZ]|[+-]\\d{2}:?\\d{2}$/.test(updatedRaw)?updatedRaw:updatedRaw+'Z'):NaN;
+   // Trust NerkhAra's explicit stale flag; do not reject a valid market quote because of device clock/time-zone differences.
+   if(data?.unit!=='IRT'||!Number.isFinite(tomanPerUsd)||tomanPerUsd<=0||data?.stale===true||!Number.isFinite(updatedAt))throw new Error('Iran market rate is stale or invalid');
    const rialPerUsd=tomanPerUsd*10;
    const formatter=new Intl.NumberFormat(locale,{maximumFractionDigits:0});
    priceNodes.forEach(el=>el.textContent=formatter.format(Math.round(Number(el.dataset.usdPrice)*rialPerUsd))+' ریال');
@@ -636,7 +637,7 @@ async function refreshCoinPackageCurrency(){
    const sourceText=language==='fa'?'منبع نرخ: ':'Rate source: ';
    if(note)note.innerHTML=m.iran+' '+sourceText+'<a href="https://nerkhara.com/en/" target="_blank" rel="noopener noreferrer">NerkhAra</a> · '+updated;
   }catch(error){
-   priceNodes.forEach(el=>el.textContent=Number(el.dataset.usdPrice).toFixed(2)+' USD');
+   priceNodes.forEach(el=>el.textContent=language==='fa'?'نرخ ریال در دسترس نیست':language==='tr'?'Riyal kuru kullanılamıyor':language==='de'?'Rial-Kurs nicht verfügbar':'Rial rate unavailable');
    if(note)note.textContent=m.failed;
   }
   return;
