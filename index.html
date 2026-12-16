@@ -212,6 +212,21 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
 .ry-book-bot{margin:0 0 18px;padding:16px;border:1px solid #dcd9ff;border-radius:21px;background:linear-gradient(145deg,#f5f2ff,#effaff 75%,#f3fffb);box-shadow:0 8px 25px #5146c818}
 .ry-book-bot-head{display:flex;align-items:center;gap:10px}.ry-book-bot-avatar{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#fff;font-size:29px;box-shadow:0 3px 12px #5146c81c}.ry-book-bot-head>div:nth-child(2){display:flex;flex:1;flex-direction:column;gap:4px}.ry-book-bot-head b{font-size:15px;color:#4035a9}.ry-book-bot-head small,.ry-bot-limit{font-size:10px;line-height:1.8;color:#68708c}.ry-book-bot-tag{font-size:9px;color:#fff;background:#5146c8;padding:5px 7px;border-radius:20px;white-space:nowrap}.ry-book-bot-intro{font-size:12px;line-height:1.9;color:#505978;margin:12px 0}.ry-book-bot label{display:block;font-size:11px;font-weight:bold;margin:8px 0 5px}.ry-book-bot select,.ry-bot-form input{width:100%;min-width:0;padding:11px;border:1px solid #dedff3;border-radius:11px;background:white;font:inherit;font-size:12px}.ry-book-bot-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:11px 0}.ry-book-bot-actions button{font-size:11px;padding:9px 6px;min-height:40px;background:white;color:#4439ad;border:1px solid #e0ddfb;box-shadow:none}.ry-bot-chat{display:flex;flex-direction:column;gap:8px;max-height:250px;overflow:auto;padding:10px;border-radius:13px;background:#ffffffa8;border:1px solid #e8e7f7}.ry-bot-message{max-width:94%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.9;padding:10px 12px;border-radius:13px;background:#eeedff;color:#303654;align-self:flex-start}.ry-bot-message.user{background:#e5f7f3;align-self:flex-end}.ry-bot-form{display:flex;gap:7px;margin:9px 0}.ry-bot-form input{flex:1}.ry-bot-form button{min-width:65px;padding:9px 12px}.ry-bot-limit{display:block}.ry-bot-quiz{margin:10px 0;padding:12px;border-radius:13px;background:#fff;border:1px solid #e1e4f4;font-size:12px;line-height:1.9}.ry-bot-quiz p{line-height:1.9}.ry-bot-answer{display:block;width:100%;margin:6px 0;text-align:start;background:#f4f5ff;color:#303654;box-shadow:none;font-size:11px}
 @media(max-width:360px){.ry-book-bot{padding:12px}.ry-book-bot-actions{gap:5px}.ry-book-bot-actions button{font-size:10px}}
+
+/* نقشه راه یکپارچه آموزش */
+#ryCurriculumRoadmap .ry-roadmap-intro{line-height:1.9;color:var(--muted);font-size:13px}
+#ryCurriculumRoadmap .ry-course-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+#ryCurriculumRoadmap .ry-course-link{display:flex;align-items:center;gap:10px;padding:13px;border:1px solid #e5e7f5;border-radius:15px;background:#fafaff;color:var(--ink);text-align:start;box-shadow:none}
+#ryCurriculumRoadmap .ry-course-link span{font-size:27px}
+#ryCurriculumRoadmap .ry-course-link b{display:block;font-size:13px}
+#ryCurriculumRoadmap .ry-course-link small{display:block;margin-top:4px;line-height:1.6}
+#ryCurriculumRoadmap .ry-level-path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+#ryCurriculumRoadmap .ry-level-step{padding:11px 8px;border:1px solid #e8eaf5;border-radius:13px;background:#f8f9ff;text-align:center;min-width:0}
+#ryCurriculumRoadmap .ry-level-step b{display:block;color:var(--purple);font-size:15px;margin-bottom:5px}
+#ryCurriculumRoadmap .ry-level-step small{display:block;line-height:1.7;font-size:10px}
+#ryCurriculumRoadmap .ry-roadmap-note{margin-top:12px;padding:11px;border-radius:12px;background:#f0f8f6;color:#286b60;font-size:12px;line-height:1.9}
+@media(max-width:370px){#ryCurriculumRoadmap .ry-course-actions{grid-template-columns:1fr}#ryCurriculumRoadmap .ry-level-step{padding:9px 5px}}
+
 </style>
 </head>
 <body>
@@ -322,6 +337,26 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
 </section>
 <section class="card" id="dailyQuizCard" data-ry-page="home"><h2>🧠 آزمون کوتاه روزانه</h2><div class="level-line"><b id="dailyQuizTopic">آزمون ترکیبی</b><small id="dailyQuizCount">سؤال ۱ از ۳</small></div><div class="lang-progress"><div id="dailyQuizBar" style="width:0%"></div></div><p id="dailyQuizQuestion" class="quiz-question"></p><div id="dailyQuizOptions"></div><p id="dailyQuizFeedback" aria-live="polite"></p><div id="dailyQuizActions"></div><small>برای هر سؤال فقط یک انتخاب داری. با پاسخ به حداقل ۲ سؤال، مأموریت آزمون کامل می‌شود. پاداش ۲۰ امتیازی آزمون فقط برای اولین قبولی است.</small></section>
 <section class="card" id="dailyWordCard" data-ry-page="home"><h2>📘 واژه انگلیسی امروز</h2><div class="word"><b>Improve</b><p>یعنی «بهتر کردن / پیشرفت کردن».</p><small>مثال: I want to improve. یعنی می‌خواهم پیشرفت کنم.</small></div></section>
+
+
+<section class="card" id="ryCurriculumRoadmap" data-ry-page="education">
+ <h2>🧭 نقشه راه آموزش رفیق‌یار</h2>
+ <p class="ry-roadmap-intro">یادگیری مرحله‌به‌مرحله طراحی شده است: از آشنایی و پایه‌سازی تا استفاده مستقل، روان و پیشرفته از زبان. پیشرفت هر زبان جداگانه نگهداری می‌شود.</p>
+ <div class="ry-course-actions">
+  <button type="button" class="ry-course-link" data-ry-open-course="en"><span>🇬🇧</span><span><b>آکادمی انگلیسی</b><small>دوره فعال · شش سطح A0 تا C1</small></span></button>
+  <button type="button" class="ry-course-link" data-ry-open-course="tr"><span>🇹🇷</span><span><b>آکادمی ترکی استانبولی</b><small>دوره فعال · شش سطح A0 تا C1</small></span></button>
+ </div>
+ <h3 style="font-size:14px;margin:18px 0 8px">مسیر پیشرفت در هر زبان</h3>
+ <div class="ry-level-path">
+  <div class="ry-level-step"><b>A0</b><small>آشنایی اولیه، الفبا و عبارت‌های پایه</small></div>
+  <div class="ry-level-step"><b>A1</b><small>نیازهای روزمره و جمله‌های ساده</small></div>
+  <div class="ry-level-step"><b>A2</b><small>گفت‌وگوهای معمول و موقعیت‌های آشنا</small></div>
+  <div class="ry-level-step"><b>B1</b><small>ارتباط مستقل در کار و زندگی</small></div>
+  <div class="ry-level-step"><b>B2</b><small>درک متن و گفت‌وگوی پیچیده‌تر</small></div>
+  <div class="ry-level-step"><b>C1</b><small>کاربرد پیشرفته و بیان دقیق</small></div>
+ </div>
+ <div class="ry-roadmap-note">🎯 هر سطح باید شامل درس، واژگان، گرامر، شنیدار، خواندن، نوشتن، مکالمه، تمرین و آزمون پایانی باشد. گواهی داخلی رفیق‌یار با مدرک رسمی بین‌المللی یکسان نیست.</div>
+</section>
 
 <section class="card" id="languageChooser" data-ry-page="education">
  <h2>🌍 انتخاب زبان برای یادگیری</h2>
@@ -2315,6 +2350,20 @@ if ('serviceWorker' in navigator) {
       .catch(error => console.warn('ثبت سرویس‌ورکر انجام نشد:', error));
   });
 }
+</script>
+
+
+<script>
+(()=> {
+ const hub=document.getElementById('ryCurriculumRoadmap');
+ if(!hub)return;
+ hub.querySelectorAll('[data-ry-open-course]').forEach(btn=>btn.addEventListener('click',()=>{
+  const code=btn.dataset.ryOpenCourse;
+  const choice=document.querySelector('[data-ry-language="'+code+'"]');
+  if(choice)choice.click();
+  else document.getElementById('languageChooser')?.scrollIntoView({behavior:'smooth',block:'start'});
+ }));
+})();
 </script>
 
 </body>
