@@ -176,6 +176,10 @@ img,video,canvas,svg,iframe{max-width:100%}
   .quick-nav{max-width:100%;overscroll-behavior-x:contain}
 }
 
+
+/* Keep the selected user avatar visible in the bottom Profile tab. */
+.ry-bottom-nav button .ry-nav-avatar{display:grid;place-items:center;width:27px;height:27px;font-size:21px;line-height:1;border-radius:9px;background:#ffffffb8;box-shadow:0 1px 4px #25315b18}
+.ry-bottom-nav button.ry-active .ry-nav-avatar{background:#ffffff30}
 </style>
 </head>
 <body>
@@ -367,7 +371,7 @@ img,video,canvas,svg,iframe{max-width:100%}
  <button type="button" data-ry-go="education"><span>📚</span><small data-ry-label="education">آموزش</small></button>
  <button type="button" data-ry-go="competitions"><span>🏆</span><small data-ry-label="competitions">مسابقات</small></button>
  <button type="button" data-ry-go="friends"><span>🤝</span><small data-ry-label="friends">دوستان</small></button>
- <button type="button" data-ry-go="profile"><span>👤</span><small data-ry-label="profile">پروفایل</small></button>
+ <button type="button" data-ry-go="profile"><span id="profileNavAvatar" class="ry-nav-avatar" aria-hidden="true">😎</span><small data-ry-label="profile">پروفایل</small></button>
  </nav>
  <footer>رفیق‌یار؛ هر روز یک قدم بهتر ✨</footer>
 </main>
@@ -665,7 +669,7 @@ function update(silent=false){
  document.getElementById('level').textContent=t('levelLabel',{level:levelName});document.getElementById('levelName').textContent=levelName;
  const pct=n>=1000?100:Math.max(0,Math.min(100,(n-lv.base)/(lv.next-lv.base)*100));document.getElementById('progressBar').style.width=pct+'%';
  document.getElementById('progressText').textContent=n>=1000?t('topLevel'):t('toNext',{points:fa(lv.next-n)});
- document.getElementById('avatar').textContent=avatar;const nm=nameInput.value.trim();document.getElementById('welcome').textContent=nm?t('hello',{name:nm}):t('helloFriend');
+ document.getElementById('avatar').textContent=avatar;const navAvatar=document.getElementById('profileNavAvatar');if(navAvatar)navAvatar.textContent=avatar;const nm=nameInput.value.trim();document.getElementById('welcome').textContent=nm?t('hello',{name:nm}):t('helloFriend');
  document.getElementById('taskCount').textContent=t('taskCount',{done:fa(completed)});document.getElementById('quizStatus').textContent=quizDone?t('done'):t('waiting');
  const earned={'badge-first':completed>=1,'badge-three':completed===3,'badge-quiz':quizDone,'badge-100':n>=100,'badge-250':n>=250,'badge-500':n>=500};
  const storedBadges=getEarnedBadges();
