@@ -687,6 +687,9 @@ async function loadLanguagePreferences(){
   // Country, interface language, and learning language are independent preferences.
   // Changing the country must never filter or overwrite either language selection.
   fillPreferenceSelect(appEl,languages,'language_code',r=>languageLabels[r.language_code]||r.native_name,appLanguage);
+  // Load localized coin prices only after the saved country has populated the selector.
+  await refreshCoinPackageCurrency();
+  countryEl.onchange=()=>{refreshCoinPackageCurrency();};
   // Preferences may arrive from Supabase after the localization engine initializes.
   // Re-apply the selected app language after the options and saved value are ready.
   window.rafighyarPendingAppLanguage=appLanguage;
