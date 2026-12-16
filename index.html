@@ -1307,6 +1307,9 @@ langEl('completeLanguageLesson').addEventListener('click',()=>{
 });
 langEl('languageRetest').addEventListener('click',()=>resetLanguageAssessment().catch(e=>langEl('languageStatus').textContent=window.rafighyarT('genericError',{error:e.message})));
 
+window.addEventListener('rafighyar-app-language-change',()=>{
+ try{if(languageProfile)renderLanguage();if(turkishProfile)renderTurkish();renderEnDialogue();renderTrDialogue();}catch(error){console.warn('Rafiqyar language refresh:',error);}
+});
 update();start().then(async()=>{
  await loadLanguageProfile().catch(e=>{langEl('languageGate').textContent=window.rafighyarT('academyLoadError',{error:e.message});langEl('languageStatus').textContent=window.rafighyarT('academyConnectionError');});
  await loadTurkishProfile().catch(e=>{trEl('turkishGate').textContent=window.rafighyarT('turkishLoadError',{error:e.message});trEl('turkishStatus').textContent=window.rafighyarT('turkishConnectionError');});
@@ -1386,6 +1389,7 @@ function apply(v){
  });
  if(document.body)observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label','alt']});
  applying=false;
+ window.dispatchEvent(new Event('rafighyar-app-language-change'));
 }
 function init(){
  const select=document.getElementById('appLanguagePreference');
