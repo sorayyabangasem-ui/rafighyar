@@ -136,6 +136,8 @@ body.ry-dark .ry-profile-link,body.ry-dark .ry-help-block{background:#293149;col
 
 
 .ry-profile-name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ry-edit-profile-button{width:34px;height:34px;min-height:34px;padding:0;display:inline-grid;place-items:center;border-radius:10px;background:#f0efff;color:#5146c8;font-size:17px;box-shadow:none}.ry-profile-editor{margin:14px 0 8px;padding:13px;border:1px solid var(--line);border-radius:14px;background:#fafbff}.ry-profile-editor[hidden]{display:none!important}.ry-profile-editor input{width:100%;padding:12px;border:1px solid #dfe2f2;border-radius:12px;font:inherit;margin:8px 0}.ry-overflow-wrap{z-index:120}.ry-overflow-menu{z-index:121;max-height:min(65vh,360px);overflow:auto;pointer-events:auto}.ry-overflow-menu button{min-height:46px;position:relative;z-index:1;pointer-events:auto}
+
+.ry-header{position:relative;z-index:130;isolation:isolate}.ry-overflow-wrap{z-index:140}.ry-overflow-menu{z-index:150;display:block;visibility:visible;opacity:1;background:#fff!important;color:#202544!important}.ry-overflow-menu[hidden]{display:none!important}.ry-overflow-menu button{display:flex!important;visibility:visible!important;opacity:1!important;background:#fff!important;color:#202544!important;min-height:48px;padding:12px 14px}
 </style>
 </head>
 <body>
@@ -356,6 +358,7 @@ body.ry-dark .ry-profile-link,body.ry-dark .ry-help-block{background:#293149;col
  const renderPage=(page)=>{
   if(!pageNames.includes(page))page='home';
   current=page;
+  try{localStorage.setItem('ryLastPageV1',page);}catch(e){}
   main.querySelectorAll(':scope > [data-ry-page]').forEach(el=>el.classList.toggle('ry-page-active',el.dataset.ryPage===page));
   document.querySelectorAll('.ry-bottom-nav [data-ry-go]').forEach(b=>b.classList.toggle('ry-active',b.dataset.ryGo===page));
   const menu=document.getElementById('ryOverflowMenu');if(menu)menu.hidden=true;
@@ -386,7 +389,8 @@ body.ry-dark .ry-profile-link,body.ry-dark .ry-help-block{background:#293149;col
   event.stopImmediatePropagation();
   if(current!=='home')goBack();
  },true);
- renderPage('home');
+ let initialPage='home';try{const savedPage=localStorage.getItem('ryLastPageV1');if(pageNames.includes(savedPage))initialPage=savedPage;}catch(e){}
+ renderPage(initialPage);
  document.querySelectorAll('[data-ry-go]').forEach(b=>b.addEventListener('click',()=>{
   const target=b.dataset.ryTarget;
   go(b.dataset.ryGo);
