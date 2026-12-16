@@ -627,7 +627,7 @@ async function refreshCoinPackageCurrency(){
    const data=payload?.item||payload;
    const tomanPerUsd=Number(data?.price);
    const updatedRaw=String(data?.updated_utc||'');
-   const updatedAt=updatedRaw?Date.parse(/[zZ]|[+-]\\d{2}:?\\d{2}$/.test(updatedRaw)?updatedRaw:updatedRaw+'Z'):NaN;
+   const updatedAt=updatedRaw?Date.parse(/[zZ]|[+-]\d{2}:?\d{2}$/.test(updatedRaw)?updatedRaw:updatedRaw+'Z'):NaN;
    // Trust NerkhAra's explicit stale flag; do not reject a valid market quote because of device clock/time-zone differences.
    if(data?.unit!=='IRT'||!Number.isFinite(tomanPerUsd)||tomanPerUsd<=0||data?.stale===true||!Number.isFinite(updatedAt))throw new Error('Iran market rate is stale or invalid');
    const rialPerUsd=tomanPerUsd*10;
