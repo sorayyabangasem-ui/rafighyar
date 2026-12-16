@@ -3,11 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+(()=>{try{const saved=localStorage.getItem('ryAppLanguage');if(['en','tr','de'].includes(saved)){document.documentElement.lang=saved;document.documentElement.dir='ltr';document.documentElement.classList.add('ry-language-pending');}}catch(e){}})();
+</script>
 <meta name="theme-color" content="#5146c8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <title>رفیق‌یار</title>
 <style>
+html.ry-language-pending body{visibility:hidden}
 :root{--purple:#5146c8;--blue:#2879d0;--teal:#20b7ad;--ink:#202544;--muted:#6b7190;--line:#edf0fa}
 *{box-sizing:border-box}body{margin:0;background:#f3f5ff;color:var(--ink);font-family:Tahoma,Arial,sans-serif}
 header{background:linear-gradient(125deg,#5146c8,#2879d0 65%,#20b7ad);color:white;padding:27px 20px 42px;border-radius:0 0 30px 30px}
@@ -314,6 +318,7 @@ function apply(v){
  observer?.disconnect();
  if(document.body)scan(document.body);
  applyStaticKeys();
+ document.documentElement.classList.remove('ry-language-pending');
  observer=new MutationObserver(records=>{
   for(const m of records){
    if(m.type==='characterData')translateNode(m.target);
