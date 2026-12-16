@@ -723,10 +723,14 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
    if(!data?.answer)throw new Error(data?.error||'پاسخی دریافت نشد.');
    botSay(data.answer);
   }catch(err){
-   const msg=String(err?.message||'');
-   if(/AI_KEY_MISSING|کلید سرویس/.test(msg))botSay('اتصال فنی آماده است، اما کلید رایگان سرویس هنوز در تنظیمات امن Supabase ثبت نشده. پس از ثبت کلید، پاسخ‌گویی هوشمند فعال می‌شود.');
-   else if(/429|AI_RATE_LIMIT|Too Many Requests/i.test(msg))botSay('سهمیه رایگان امروز موقتاً تمام شده است. بعداً دوباره امتحان کن.');
-   else botSay('فعلاً نتوانستم از دستیار هوشمند پاسخ بگیرم. اتصال اینترنت و تنظیمات سرویس را بررسی کن؛ می‌توانی دوباره تلاش کنی.');
+   let msg=String(err?.message||'خطای نامشخص');
+   try{if(err?.context&&typeof err.context.json==='function'){const detail=await err.context.json();msg=String(detail?.error||detail?.message||msg);if(detail?.code)msg+=' ('+detail.code+')';}}catch(_){ }
+   if(/AI_KEY_MISSING|کلید OpenRouter/.test(msg))botSay('کلید OpenRouter در تنظیمات امن سرور پیدا نشد. نام Secret باید دقیقاً OPENROUTER_API_KEY باشد.');
+   else if(/401|invalid.*key|authentication|API key/i.test(msg))botSay('سرویس OpenRouter کلید ثبت‌شده را نپذیرفت. باید مقدار کامل یک کلید فعال OpenRouter در Secret قرار گرفته باشد.');
+   else if(/402|insufficient credits|credit/i.test(msg))botSay('OpenRouter اعلام کرد اعتبار قابل‌استفاده کافی نیست. سقف ۵۰ دلاری کلید به‌تنهایی به معنی داشتن ۵۰ دلار اعتبار نیست.');
+   else if(/429|AI_RATE_LIMIT|rate limit|Too Many Requests/i.test(msg))botSay('سهمیه درخواست رایگان فعلاً تمام شده یا سرویس محدودیت موقت گذاشته است. کمی بعد دوباره امتحان کن.');
+   else if(/404|No endpoints|no available provider|model/i.test(msg))botSay('مدل انتخاب‌شده فعلاً پاسخ‌گو نیست یا در دسترس نیست. جزئیات فنی: '+msg.slice(0,220));
+   else botSay('خطای سرویس هوش مصنوعی: '+msg.slice(0,260));
    console.warn('Rafighyar library AI:',err);
   }finally{send.disabled=false;send.textContent='ارسال';}
  });
