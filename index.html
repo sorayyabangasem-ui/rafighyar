@@ -325,7 +325,13 @@ footer{padding:24px 12px 35px}
   document.querySelectorAll('.ry-bottom-nav [data-ry-go]').forEach(b=>b.classList.toggle('ry-active',b.dataset.ryGo===page));
   const menu=document.getElementById('ryOverflowMenu');if(menu)menu.hidden=true;
   const trigger=document.getElementById('ryOverflowButton');if(trigger)trigger.setAttribute('aria-expanded','false');
-  if(backButton){backButton.disabled=false;backButton.setAttribute('aria-disabled','false');backButton.title=pageStack.length?'بازگشت به صفحه قبل':'بازگشت به خانه';}
+  if(backButton){
+   const showBack=page!=='home';
+   backButton.hidden=!showBack;
+   backButton.disabled=!showBack;
+   backButton.setAttribute('aria-hidden',String(!showBack));
+   backButton.title=pageStack.length?'بازگشت به صفحه قبل':'بازگشت به خانه';
+  }
   window.scrollTo({top:0,behavior:document.documentElement.classList.contains('ry-reduce-motion')?'auto':'smooth'});
  };
  const go=(page)=>{
