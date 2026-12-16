@@ -328,28 +328,28 @@ footer{padding:24px 12px 35px}
   if(backButton){backButton.disabled=false;backButton.setAttribute('aria-disabled','false');backButton.title=pageStack.length?'بازگشت به صفحه قبل':'بازگشت به خانه';}
   window.scrollTo({top:0,behavior:document.documentElement.classList.contains('ry-reduce-motion')?'auto':'smooth'});
  };
- history.replaceState({...history.state,ryApp:true,ryPage:'home'},'',location.href);
  const go=(page)=>{
   if(!pageNames.includes(page)||page===current)return;
   pageStack.push(current);
-  history.pushState({ryApp:true,ryPage:page},'',location.href);
   renderPage(page);
  };
- let ignoreNextPop=false;
  const goBack=()=>{
-  if(pageStack.length){
-   const previous=pageStack.pop();
-   renderPage(previous);
-   if(history.state?.ryApp){
-    ignoreNextPop=true;
-    history.back();
-   }else{
-    history.replaceState({...history.state,ryApp:true,ryPage:previous},'',location.href);
-   }
-   return;
-  }
-  if(current!=='home'){
-   renderPage('home');
+  const previous=pageStack.length?pageStack.pop():'home';
+  if(previous!==current)renderPage(previous);
+ };
+ if(backButton){
+  backButton.onclick=null;
+  backButton.onclick=event=>{
+   event.preventDefault();
+   event.stopPropagation();
+   goBack();
+  };
+ }
+ window.addEventListener('popstate',()=>{
+  pageStack.length=0;
+  renderPage('home');
+ });
+ renderPage('home');
    history.replaceState({...history.state,ryApp:true,ryPage:'home'},'',location.href);
   }
  };
