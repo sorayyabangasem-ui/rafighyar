@@ -116,7 +116,9 @@ footer{padding:24px 12px 35px}
 .custom-avatar-box{margin-top:18px;padding:14px;border:1px dashed #c8cce0;border-radius:16px}.custom-avatar-preview{text-align:center;font-size:58px;padding:10px}.custom-avatar-box label{display:block;margin:10px 0 5px;font-size:13px;font-weight:700}.custom-avatar-box select{width:100%;padding:11px;border-radius:10px;border:1px solid #d9dceb;background:white;margin-bottom:6px}.custom-avatar-box button{width:100%;margin-top:12px}
 
 .preference-select{width:100%;padding:12px;border:1px solid #dfe2f2;border-radius:12px;background:white;color:var(--ink);font:inherit;margin:6px 0 12px}.preference-select:focus{outline:2px solid var(--purple);outline-offset:2px}#languageSettingsCard label{display:block;font-size:13px;font-weight:700;margin-top:8px}
-\n.profile-wallet{display:flex;align-items:center;gap:6px;flex-shrink:0;margin-inline-start:auto;padding:5px 6px 5px 9px;border:1px solid #e4e4fb;border-radius:16px;background:linear-gradient(135deg,#f7f5ff,#eef8ff);box-shadow:0 3px 10px #5146c814}.profile-wallet-balance{display:flex;align-items:center;gap:4px;color:#5546d7;font-weight:800;font-size:14px;white-space:nowrap}.profile-wallet-buy{width:34px;min-width:34px;height:34px;min-height:34px;padding:0;border-radius:11px;background:linear-gradient(135deg,#5546d7,#287fd0);font-size:25px;line-height:1;box-shadow:0 3px 8px #5146c833}.profile-wallet-buy:focus-visible{outline:3px solid #8e85f5;outline-offset:2px}@media(max-width:370px){.profile-top{gap:8px}.avatar{width:58px;height:58px}.profile-info b{font-size:15px}.profile-wallet{padding:4px 5px}.profile-wallet-balance{font-size:12px}.profile-wallet-buy{width:31px;min-width:31px;height:31px;min-height:31px}}\n</style>
+
+.profile-wallet{display:flex;align-items:center;gap:6px;flex-shrink:0;margin-inline-start:auto;padding:5px 6px 5px 9px;border:1px solid #e4e4fb;border-radius:16px;background:linear-gradient(135deg,#f7f5ff,#eef8ff);box-shadow:0 3px 10px #5146c814}.profile-wallet-balance{display:flex;align-items:center;gap:4px;color:#5546d7;font-weight:800;font-size:14px;white-space:nowrap}.profile-wallet-buy{width:34px;min-width:34px;height:34px;min-height:34px;padding:0;border-radius:11px;background:linear-gradient(135deg,#5546d7,#287fd0);font-size:25px;line-height:1;box-shadow:0 3px 8px #5146c833}.profile-wallet-buy:focus-visible{outline:3px solid #8e85f5;outline-offset:2px}@media(max-width:370px){.profile-top{gap:8px}.avatar{width:58px;height:58px}.profile-info b{font-size:15px}.profile-wallet{padding:4px 5px}.profile-wallet-balance{font-size:12px}.profile-wallet-buy{width:31px;min-width:31px;height:31px;min-height:31px}}
+</style>
 </head>
 <body>
 <header><h1>رفیق‌یار ✨</h1><p>هر روز یک قدم بهتر؛ برنامه‌ریزی، یادگیری و سرگرمی</p></header>
@@ -469,7 +471,8 @@ async function withTimeout(task,label,ms=12000){
  return await Promise.race([Promise.resolve(task),new Promise((_,reject)=>setTimeout(()=>reject(new Error(window.rafighyarT('timeout',{label}))),ms))]);
 }
 
-let coinBalance=0, avatarCatalog=[], customAvatarCatalog=[], ownedAvatarKeys=new Set(), avatarFilter='all';\ndocument.getElementById('profileBuyCoins')?.addEventListener('click',()=>{const wallet=document.getElementById('coinWalletCard');wallet?.scrollIntoView({behavior:'smooth',block:'start'});const status=document.getElementById('coinStatus');if(status)status.textContent=window.rafighyarT('coinPurchaseUnavailable');});
+let coinBalance=0, avatarCatalog=[], customAvatarCatalog=[], ownedAvatarKeys=new Set(), avatarFilter='all';
+document.getElementById('profileBuyCoins')?.addEventListener('click',()=>{const wallet=document.getElementById('coinWalletCard');wallet?.scrollIntoView({behavior:'smooth',block:'start'});const status=document.getElementById('coinStatus');if(status)status.textContent=window.rafighyarT('coinPurchaseUnavailable');});
 async function refreshWalletAndStore(){
  if(!user)return;
  const [walletResult,catalogResult,inventoryResult,customResult]=await Promise.all([
@@ -483,7 +486,8 @@ async function refreshWalletAndStore(){
  if(inventoryResult.error)throw inventoryResult.error;
  if(customResult.error)throw customResult.error;
  coinBalance=Number(walletResult.data?.balance||0);
- document.getElementById('coinBalance').textContent=fa(coinBalance);\n const profileCoinBalance=document.getElementById('profileCoinBalance');if(profileCoinBalance)profileCoinBalance.textContent=fa(coinBalance);
+ document.getElementById('coinBalance').textContent=fa(coinBalance);
+ const profileCoinBalance=document.getElementById('profileCoinBalance');if(profileCoinBalance)profileCoinBalance.textContent=fa(coinBalance);
  avatarCatalog=catalogResult.data||[];
  ownedAvatarKeys=new Set((inventoryResult.data||[]).map(x=>x.avatar_key));
  customAvatarCatalog=customResult.data||[];
