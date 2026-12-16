@@ -648,8 +648,6 @@ function renderDailyQuiz(){
  const next=document.getElementById('dailyQuizNext');if(next)next.addEventListener('click',()=>{const current=getDailyQuiz();if(!current.answered)return;if(current.index===2){finishDailyQuiz(current);return;}current.index++;current.answered=false;current.lastCorrect=false;saveDailyQuiz(current);renderDailyQuiz();});
 }
 
-}
-
 renderDailyQuiz();
 // پیام آزمون روزانه از طریق dailyQuizFeedback مدیریت می‌شود؛ عنصر feedback قدیمی حذف شده است.
 boxes.forEach(b=>b.addEventListener('change',update));
