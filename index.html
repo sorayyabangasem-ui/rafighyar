@@ -180,7 +180,7 @@ img,video,canvas,svg,iframe{max-width:100%}
 /* Keep the selected user avatar visible in the bottom Profile tab. */
 .ry-bottom-nav button .ry-nav-avatar{display:grid;place-items:center;width:27px;height:27px;font-size:21px;line-height:1;border-radius:9px;background:#ffffffb8;box-shadow:0 1px 4px #25315b18}
 .ry-bottom-nav button.ry-active .ry-nav-avatar{background:#ffffff30}
-</style>
+.ry-profile-editor select{width:100%;padding:12px;border:1px solid #dfe2f2;border-radius:12px;font:inherit;margin:8px 0;background:#fff;color:#202544}.ry-profile-editor label{display:block;margin-top:10px;font-weight:700}.ry-profile-editor .note{font-size:12px;line-height:1.7}</style>
 </head>
 <body>
 <header class="ry-header"><div class="ry-brand"><h1>رفیق‌یار ✨</h1><p>هر روز یک قدم بهتر؛ برنامه‌ریزی، یادگیری و سرگرمی</p></div><button type="button" id="ryBackButton" class="ry-back-button" aria-label="بازگشت به صفحه قبل" title="بازگشت به صفحه قبل" hidden><span aria-hidden="true">←</span></button><div class="ry-overflow-wrap"><button type="button" id="ryOverflowButton" class="ry-overflow-button" aria-label="تنظیمات و گزینه‌های بیشتر" aria-expanded="false">⋮</button><div id="ryOverflowMenu" class="ry-overflow-menu" hidden><button type="button" data-ry-go="settings">⚙️ <span data-ry-label="settings">تنظیمات</span></button><button type="button" data-ry-go="personalize">🎨 <span data-ry-label="personalize">شخصی‌سازی</span></button><button type="button" data-ry-go="store">🪙 <span data-ry-label="store">فروشگاه و کیف پول</span></button></div></div></header>
@@ -188,7 +188,7 @@ img,video,canvas,svg,iframe{max-width:100%}
 <section class="card" data-ry-page="profile">
  <h2 id="profileCard">👤 پروفایل من</h2>
  <div class="profile-top"><div class="avatar" id="avatar">😎</div><div class="profile-info"><div class="ry-profile-name-row"><b id="welcome">سلام رفیق!</b><button type="button" id="ryEditProfileButton" class="ry-edit-profile-button" aria-label="ویرایش پروفایل" title="ویرایش پروفایل">✏️</button></div><div><span class="mini-label" id="level">سطح: تازه‌کار</span></div></div><div class="profile-wallet" aria-label="کیف پول کاربر"><div class="profile-wallet-balance"><span>🪙</span><strong id="profileCoinBalance">۰</strong></div><button type="button" class="profile-wallet-buy" id="profileBuyCoins" aria-label="خرید سکه" title="خرید سکه" data-i18n-title="profileCoinBuy">＋</button></div></div>
- <div id="ryProfileEditor" class="ry-profile-editor" hidden><label for="name">نام نمایشی</label><input id="name" type="text" maxlength="40" placeholder="اسم خودت را بنویس"><p class="note">انتخاب آواتار</p><div class="avatars" aria-label="انتخاب شکلک"><button type="button" data-avatar="😎">😎</button><button type="button" data-avatar="🚀">🚀</button><button type="button" data-avatar="🦊">🦊</button><button type="button" data-avatar="🐼">🐼</button><button type="button" data-avatar="⭐">⭐</button></div></div>
+ <div id="ryProfileEditor" class="ry-profile-editor" hidden><label for="name">نام نمایشی</label><input id="name" type="text" maxlength="40" placeholder="اسم خودت را بنویس"><label for="profilePhone">شماره تلفن</label><input id="profilePhone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="مثلاً ۰۹۱۲۱۲۳۴۵۶۷"><label for="profileGender">جنسیت</label><select id="profileGender"><option value="">انتخاب نشده</option><option value="male">مرد</option><option value="female">زن</option><option value="prefer_not">ترجیح می‌دهم نگویم</option></select><label for="profileBirthDate">تاریخ تولد</label><input id="profileBirthDate" type="date" autocomplete="bday"><p class="note">این اطلاعات خصوصی هستند و در پروفایل عمومی یا جدول رتبه‌بندی نمایش داده نمی‌شوند.</p><p class="note">انتخاب آواتار</p><div class="avatars" aria-label="انتخاب شکلک"><button type="button" data-avatar="😎">😎</button><button type="button" data-avatar="🚀">🚀</button><button type="button" data-avatar="🦊">🦊</button><button type="button" data-avatar="🐼">🐼</button><button type="button" data-avatar="⭐">⭐</button></div><button type="button" id="saveProfileDetails" style="width:100%;margin-top:12px">ذخیره اطلاعات</button><div id="profileDetailsStatus" class="note" role="status" aria-live="polite"></div></div>
 
  <div class="ry-profile-tools" aria-label="دسترسی‌های پروفایل">
   <h3 data-ry-profile-title>امکانات و دسترسی‌ها</h3>
@@ -585,6 +585,9 @@ let avatar=localStorage.getItem('ryAvatar')||'😎';
 let user=null, syncTimer=null, serverBestScore=0;
 const nameInput=document.getElementById('name');
 nameInput.value=localStorage.getItem('ryName')||'';
+const profilePhone=document.getElementById('profilePhone'),profileGender=document.getElementById('profileGender'),profileBirthDate=document.getElementById('profileBirthDate');
+profilePhone.value=localStorage.getItem('ryProfilePhone')||'';profileGender.value=localStorage.getItem('ryProfileGender')||'';profileBirthDate.value=localStorage.getItem('ryProfileBirthDate')||'';
+profileBirthDate.max=new Date().toISOString().slice(0,10);
 function fa(n){return new Intl.NumberFormat('fa-IR').format(n)}
 function safeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function getScore(){const localScore=boxes.reduce((s,b)=>s+(b.checked?Number(b.dataset.points):0),0)+(quizDone?20:0);return Math.max(localScore,serverBestScore)}
@@ -941,6 +944,10 @@ async function start(){
    if(error) throw error;
    user=data.user;
   }
+  const profileMeta=user.user_metadata||{};
+  if(!localStorage.getItem('ryProfilePhone')&&profileMeta.ry_profile_phone){localStorage.setItem('ryProfilePhone',profileMeta.ry_profile_phone);profilePhone.value=profileMeta.ry_profile_phone;}
+  if(!localStorage.getItem('ryProfileGender')&&profileMeta.ry_profile_gender){localStorage.setItem('ryProfileGender',profileMeta.ry_profile_gender);profileGender.value=profileMeta.ry_profile_gender;}
+  if(!localStorage.getItem('ryProfileBirthDate')&&profileMeta.ry_profile_birth_date){localStorage.setItem('ryProfileBirthDate',profileMeta.ry_profile_birth_date);profileBirthDate.value=profileMeta.ry_profile_birth_date;}
   update();await loadDailyQuiz();
   await loadLanguagePreferences();
   await refreshWalletAndStore().catch(e=>{document.getElementById('coinStatus').textContent=window.rafighyarT('coinLoadError',{error:e.message});});
@@ -1088,6 +1095,7 @@ renderDailyQuiz();
 // پیام آزمون روزانه از طریق dailyQuizFeedback مدیریت می‌شود؛ عنصر feedback قدیمی حذف شده است.
 boxes.forEach(b=>b.addEventListener('change',update));
 nameInput.addEventListener('input',()=>{localStorage.setItem('ryName',nameInput.value);update()});
+document.getElementById('saveProfileDetails').addEventListener('click',async()=>{const button=document.getElementById('saveProfileDetails'),status=document.getElementById('profileDetailsStatus');const phone=profilePhone.value.trim(),gender=profileGender.value,birth=profileBirthDate.value;if(phone&&!/^[+0-9۰-۹٠-٩()\-\s]{7,20}$/.test(phone)){status.textContent='شماره تلفن را با فرمت معتبر وارد کن.';return;}if(birth&&birth>new Date().toISOString().slice(0,10)){status.textContent='تاریخ تولد نمی‌تواند در آینده باشد.';return;}localStorage.setItem('ryName',nameInput.value.trim());localStorage.setItem('ryProfilePhone',phone);localStorage.setItem('ryProfileGender',gender);localStorage.setItem('ryProfileBirthDate',birth);update();button.disabled=true;status.textContent='در حال ذخیره اطلاعات خصوصی...';try{if(user){const {data,error}=await supabaseClient.auth.updateUser({data:{ry_profile_phone:phone,ry_profile_gender:gender,ry_profile_birth_date:birth}});if(error)throw error;user=data.user||user;}status.textContent=user?'اطلاعات پروفایل با موفقیت ذخیره شد. ✓':'اطلاعات روی همین دستگاه ذخیره شد.';}catch(e){status.textContent='روی این دستگاه ذخیره شد؛ همگام‌سازی حساب انجام نشد: '+(e.message||e);}finally{button.disabled=false;}});
 document.querySelectorAll('[data-avatar]').forEach(btn=>btn.addEventListener('click',()=>{avatar=btn.dataset.avatar;localStorage.setItem('ryAvatar',avatar);update()}));
 
 document.getElementById('addFriendBtn').addEventListener('click',()=>addFriend().catch(e=>document.getElementById('friendStatus').textContent='خطا: '+e.message));
