@@ -335,22 +335,39 @@ footer{padding:24px 12px 35px}
   history.pushState({ryApp:true,ryPage:page},'',location.href);
   renderPage(page);
  };
+ let ignoreNextPop=false;
  const goBack=()=>{
-  if(pageStack.length && history.state?.ryApp){
-   history.back();
+  if(pageStack.length){
+   const previous=pageStack.pop();
+   renderPage(previous);
+   if(history.state?.ryApp){
+    ignoreNextPop=true;
+    history.back();
+   }else{
+    history.replaceState({...history.state,ryApp:true,ryPage:previous},'',location.href);
+   }
    return;
   }
   if(current!=='home'){
-   pageStack.length=0;
    renderPage('home');
    history.replaceState({...history.state,ryApp:true,ryPage:'home'},'',location.href);
   }
  };
  window.addEventListener('popstate',event=>{
+  if(ignoreNextPop){
+   ignoreNextPop=false;
+   renderPage(event.state?.ryApp?event.state.ryPage:'home');
+   return;
+  }
   if(pageStack.length)pageStack.pop();
   renderPage(event.state?.ryApp?event.state.ryPage:'home');
  });
- backButton?.addEventListener('click',goBack);
+ document.addEventListener('click',event=>{
+  const target=event.target.closest?.('#ryBackButton');
+  if(!target)return;
+  event.preventDefault();
+  goBack();
+ },true);
  renderPage('home');
  document.querySelectorAll('[data-ry-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.ryGo)));
  const trigger=document.getElementById('ryOverflowButton'),menu=document.getElementById('ryOverflowMenu');
