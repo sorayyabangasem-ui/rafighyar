@@ -516,7 +516,11 @@ function renderAvatarCatalog(){
    : '<button type="button" data-buy-avatar="'+safeText(item.avatar_key)+'" '+(locked||coinBalance<Number(item.price)?'disabled':'')+'>'+(locked?t('avatarUnlock',{score:fa(item.min_score)}):t('avatarBuy',{price:fa(item.price)}))+'</button>';
   return '<div class="store-avatar '+(has?'owned':locked?'locked':'')+'"><div class="store-emoji">'+safeText(item.emoji)+'</div><b>'+safeText(item.display_name)+'</b><small>'+(has?t('avatarOwned'):locked?t('avatarLocked',{score:fa(item.min_score)}):t('avatarPrice',{price:fa(item.price)}))+'</small>'+action+'</div>';
  }).join('');
- const customHtml=(avatarFilter==='all'||avatarFilter==='fantasy'?customAvatarCatalog:[]).map(item=>'<div class="store-avatar owned"><div class="store-emoji">'+safeText(item.avatar_code)+'</div><b>'+t('customAvatarOwnedName')+'</b><small>'+t('avatarOwned')+'</small><button type="button" data-equip-avatar="custom:'+safeText(item.avatar_code)+'">'+t('avatarEquip')+'</button></div>').join('');
+ const feminineBases=new Set(['👩‍🎤','👩‍🚀','🧝‍♀️','🧙‍♀️']);
+ const customHtml=customAvatarCatalog.filter(item=>{
+  if(avatarFilter==='all'||avatarFilter==='fantasy')return true;
+  return avatarFilter==='feminine'?feminineBases.has(item.base_emoji):!feminineBases.has(item.base_emoji);
+ }).map(item=>'<div class="store-avatar owned"><div class="store-emoji">'+safeText(item.base_emoji)+safeText(item.accessory_emoji)+'</div><b>'+t('customAvatarOwnedName')+'</b><small>'+t('avatarOwned')+'</small><button type="button" data-equip-avatar="custom:'+safeText(item.avatar_code)+'">'+t('avatarEquip')+'</button></div>').join('');
  document.getElementById('avatarStore').innerHTML=catalogHtml+customHtml||t('avatarEmpty');
 }
 document.getElementById('avatarFilters').addEventListener('click',event=>{
