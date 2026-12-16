@@ -338,36 +338,12 @@ footer{padding:24px 12px 35px}
   if(previous!==current)renderPage(previous);
  };
  if(backButton){
-  backButton.onclick=null;
   backButton.onclick=event=>{
    event.preventDefault();
    event.stopPropagation();
    goBack();
   };
  }
- window.addEventListener('popstate',()=>{
-  pageStack.length=0;
-  renderPage('home');
- });
- renderPage('home');
-   history.replaceState({...history.state,ryApp:true,ryPage:'home'},'',location.href);
-  }
- };
- window.addEventListener('popstate',event=>{
-  if(ignoreNextPop){
-   ignoreNextPop=false;
-   renderPage(event.state?.ryApp?event.state.ryPage:'home');
-   return;
-  }
-  if(pageStack.length)pageStack.pop();
-  renderPage(event.state?.ryApp?event.state.ryPage:'home');
- });
- document.addEventListener('click',event=>{
-  const target=event.target.closest?.('#ryBackButton');
-  if(!target)return;
-  event.preventDefault();
-  goBack();
- },true);
  renderPage('home');
  document.querySelectorAll('[data-ry-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.ryGo)));
  const trigger=document.getElementById('ryOverflowButton'),menu=document.getElementById('ryOverflowMenu');
