@@ -622,7 +622,9 @@ async function refreshCoinPackageCurrency(){
   try{
    const response=await fetch('https://nerkhara.com/api/v1/latest/usd.json',{cache:'no-store'});
    if(!response.ok)throw new Error('Iran market rate unavailable');
-   const data=await response.json();
+   const payload=await response.json();
+   // NerkhAra wraps the rate in `item`; accept both wrapped and flat responses.
+   const data=payload?.item||payload;
    const tomanPerUsd=Number(data?.price);
    const updatedAt=data?.updated_utc?Date.parse(data.updated_utc):NaN;
    const isFresh=Number.isFinite(updatedAt)&&(Date.now()-updatedAt)<2*60*60*1000;
