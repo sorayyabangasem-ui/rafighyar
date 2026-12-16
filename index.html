@@ -472,7 +472,7 @@ async function withTimeout(task,label,ms=12000){
 let coinBalance=0, avatarCatalog=[], customAvatarCatalog=[], ownedAvatarKeys=new Set(), avatarFilter='all';
 async function refreshWalletAndStore(){
  if(!user)return;
- const [walletResult,catalogResult,inventoryResult]=await Promise.all([
+ const [walletResult,catalogResult,inventoryResult,customResult]=await Promise.all([
   withTimeout(supabaseClient.from('coin_wallets').select('balance').eq('user_id',user.id).maybeSingle(),'دریافت کیف پول'),
   withTimeout(supabaseClient.from('avatar_catalog').select('avatar_key,display_name,emoji,style,price,min_score').eq('is_active',true).order('sort_order'),'دریافت فروشگاه'),
   withTimeout(supabaseClient.from('user_avatar_inventory').select('avatar_key').eq('user_id',user.id),'دریافت آواتارها'),
