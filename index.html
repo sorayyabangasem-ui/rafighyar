@@ -155,6 +155,12 @@ body.ry-dark .ry-bottom-nav button.ry-active{color:#d2ccff!important;background:
 body.ry-dark .ry-bottom-nav button[data-ry-go="profile"]{color:#e6e2ff!important;background:#37345f!important;border-color:#625aa0!important}
 body.ry-dark .ry-bottom-nav button[data-ry-go="profile"] span,body.ry-dark .ry-bottom-nav button[data-ry-go="profile"] small{color:#e6e2ff!important}
 
+
+/* تثبیت نمایش در موبایل: حذف اسکرول نرم و جابه‌جایی‌های ناخواسته */
+html{scroll-behavior:auto!important;overflow-anchor:none!important}
+body{overflow-anchor:none!important;overscroll-behavior-y:contain}
+.ry-main,.ry-main>[data-ry-page],.card{animation:none!important;transition:none!important}
+button:active{transform:none!important;filter:none!important}
 </style>
 </head>
 <body>
@@ -388,7 +394,7 @@ body.ry-dark .ry-bottom-nav button[data-ry-go="profile"] span,body.ry-dark .ry-b
    backButton.setAttribute('aria-hidden',String(!showBack));
    backButton.title=pageStack.length?'بازگشت به صفحه قبل':'بازگشت به خانه';
   }
-  window.scrollTo({top:0,behavior:document.documentElement.classList.contains('ry-reduce-motion')?'auto':'smooth'});
+  window.scrollTo({top:0,left:0,behavior:'auto'});
  };
  const go=(page)=>{
   if(!pageNames.includes(page)||page===current)return;
