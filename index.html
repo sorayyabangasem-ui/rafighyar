@@ -614,8 +614,8 @@ function parseJalaliBirthDate(value){
  const normalized=String(value||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[.\-]/g,'/').trim();
  const m=normalized.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
  if(!m)return null;
- const iso=jalaliToGregorian(+m[1],+m[2],+m[3]);
- if(!iso||iso>new Date().toISOString().slice(0,10))return null;
+ const jy=+m[1],jm=+m[2],jd=+m[3],iso=jalaliToGregorian(jy,jm,jd);
+ if(!iso||gregorianIsoToJalali(iso)!==String(jy).padStart(4,'0')+'/'+String(jm).padStart(2,'0')+'/'+String(jd).padStart(2,'0')||iso>new Date().toISOString().slice(0,10))return null;
  return iso;
 }
 const jalaliMonthNames=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
