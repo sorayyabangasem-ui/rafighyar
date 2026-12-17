@@ -5,7 +5,7 @@
   "interfaceLanguage": "fa",
   "level": "A0",
   "status": "ui-integrated-draft",
-  "note": "محتوای A0 در رابط رفیق‌یار به‌صورت واژگان تصویری برداری، تلفظ مرورگر، مکالمه، گرامر نمونه‌دار، تمرین گفتاری و نوشتاری و آزمون متصل شده است. تلفظ با موتور گفتار مرورگر اجرا می‌شود و کیفیت آن به دستگاه و مرورگر بستگی دارد؛ تصاویر، تصویرسازی برداری اختصاصی هستند نه عکس واقعی. بازبینی مدرس پیش از انتشار عمومی توصیه می‌شود.",
+  "note": "این کتاب شامل ۱۸ درس تألیفی در شش فصل آموزشی پیشنهادی است. متن شنیداری برای پخش با موتور گفتار مرورگر آماده است و فایل صوتی ضبط‌شده ضمیمه نشده؛ imageBrief شرح تصویر موردنیاز است، نه فایل تصویر واقعی. پیش از انتشار عمومی، بازبینی مدرس زبان توصیه می‌شود.",
   "learningOutcomes": [
     "سلام و احوال‌پرسی",
     "شناخت حروف و اعداد پایه",
@@ -16,12 +16,12 @@
   ],
   "teachingDesign": {
     "lessonFlow": [
-      "هدف",
-      "واژگان",
-      "نکته زبانی",
-      "گفت‌وگو",
-      "شنیدن و تکرار",
-      "سه تمرین چهارگزینه‌ای",
+      "هدف درس",
+      "واژگان با معنی",
+      "گرامر همراه مثال روشن",
+      "گفت‌وگوی کاربردی",
+      "متن شنیداری و تکرار",
+      "سه پرسش چندگزینه‌ای",
       "تمرین گفتاری",
       "تمرین نوشتاری",
       "مرور"
@@ -432,7 +432,7 @@
           "از آشنایی خوشوقتم"
         ]
       ],
-      "grammar": "Use a before a consonant sound and an before a vowel sound.",
+      "grammar": "Use a before a consonant sound and an before a vowel sound. The choice depends on the sound, not simply the first written letter.",
       "dialogue": [
         [
           "Speaker 1",
@@ -483,7 +483,7 @@
       "speaking": "خودت را با نام و کشور معرفی کن.",
       "writing": "سه جمله درباره نام، کشور و زبانت بنویس.",
       "review": "معرفی خودت را با صدای بلند تمرین کن.",
-      "grammarExample": "My name is Sara. · I am from Iran."
+      "grammarExample": "a book · an apple · a car · an egg"
     },
     {
       "n": 7,
@@ -508,7 +508,7 @@
           "یک تخم‌مرغ"
         ]
       ],
-      "grammar": "Use this for something near you and that for something farther away.",
+      "grammar": "Use this for one thing near you and that for one thing farther away.",
       "dialogue": [
         [
           "Speaker 1",
@@ -559,7 +559,7 @@
       "speaking": "چهار شیء را با a یا an معرفی کن.",
       "writing": "دو مثال با a و دو مثال با an بنویس.",
       "review": "صدای آغازین اسم را گوش کن و a/an را انتخاب کن.",
-      "grammarExample": "a book · an apple · a car · an egg"
+      "grammarExample": "This is a book. · That is a car."
     },
     {
       "n": 8,
@@ -584,7 +584,7 @@
           "کیف"
         ]
       ],
-      "grammar": "What asks about things, where asks about places, and who asks about people.",
+      "grammar": "Use what to ask about things, where to ask about places, and who to ask about people.",
       "dialogue": [
         [
           "Speaker 1",
@@ -635,7 +635,7 @@
       "speaking": "یک شیء نزدیک و یک شیء دور را معرفی کن.",
       "writing": "دو جمله با this و that بنویس.",
       "review": "در اتاق به اشیای نزدیک و دور اشاره کن.",
-      "grammarExample": "This is my phone. · That is my bag."
+      "grammarExample": "What is this? · Where are you? · Who is he?"
     },
     {
       "n": 9,
@@ -660,7 +660,7 @@
           "اینجا"
         ]
       ],
-      "grammar": "Use please to make a request polite; say thank you after receiving something.",
+      "grammar": "Use Can I have ... , please? to ask for something politely. Say Thank you after receiving it.",
       "dialogue": [
         [
           "Speaker 1",
@@ -711,7 +711,7 @@
       "speaking": "سه سؤال ساده با What، Where و Who بساز.",
       "writing": "به سه پرسش کوتاه پاسخ بنویس.",
       "review": "پرسش‌ها را بلند بخوان و پاسخ بده.",
-      "grammarExample": "What is this? · Where are you? · Who is he?"
+      "grammarExample": "Can I have some water, please? · Thank you."
     },
     {
       "n": 10,
@@ -728,12 +728,16 @@
           "آب"
         ],
         [
-          "please",
-          "لطفاً"
+          "tea",
+          "چای"
         ],
         [
           "thank you",
           "متشکرم"
+        ],
+        [
+          "Here you are.",
+          "بفرمایید"
         ]
       ],
       "dialogue": [
@@ -788,6 +792,634 @@
       "review": "نقش مشتری و فروشنده را بازی کن.",
       "grammar": "Use Can I have ... , please? to ask for something politely. Say Thank you after receiving it.",
       "grammarExample": "Can I have some water, please? · Thank you."
+    },
+    {
+      "n": 11,
+      "title": "Classroom objects and plurals",
+      "titleFa": "Classroom objects and plurals",
+      "goal": "Name classroom objects and form simple plurals.",
+      "vocab": [
+        [
+          "desk",
+          "میز تحریر"
+        ],
+        [
+          "chair",
+          "صندلی"
+        ],
+        [
+          "pencil",
+          "مداد"
+        ],
+        [
+          "bag",
+          "کیف"
+        ],
+        [
+          "book",
+          "کتاب"
+        ]
+      ],
+      "grammar": "For most countable nouns, add -s: book becomes books. Use plural nouns after two or more.",
+      "grammarExample": "What is this? — It is a pencil. What are these? — They are books.",
+      "dialogue": [
+        [
+          "Speaker 1",
+          "What is this? — It is a pencil"
+        ],
+        [
+          "Speaker 2",
+          "What are these? — They are books"
+        ]
+      ],
+      "audio": "This is a desk. These are books.",
+      "imageBrief": "Clear classroom objects: desk, chair, pencil, bag and books",
+      "activities": [
+        {
+          "type": "mcq",
+          "q": "What does “desk” mean?",
+          "opts": [
+            "میز تحریر",
+            "صندلی",
+            "مداد"
+          ],
+          "a": 0,
+          "why": "desk means میز تحریر."
+        },
+        {
+          "type": "mcq",
+          "q": "Which word belongs to this lesson?",
+          "opts": [
+            "bag",
+            "xyz",
+            "qwerty"
+          ],
+          "a": 0,
+          "why": "bag is part of this lesson's vocabulary."
+        },
+        {
+          "type": "mcq",
+          "q": "What is the goal of this lesson?",
+          "opts": [
+            "Classroom objects and plurals",
+            "An unrelated topic",
+            "Only the alphabet"
+          ],
+          "a": 0,
+          "why": "This matches the lesson goal."
+        }
+      ],
+      "speaking": "Name three objects and make one plural",
+      "writing": "Write two This is and two These are sentences",
+      "review": "Review singular and plural nouns"
+    },
+    {
+      "n": 12,
+      "title": "My family and possessives",
+      "titleFa": "My family and possessives",
+      "goal": "Introduce family members using my and your.",
+      "vocab": [
+        [
+          "mother",
+          "مادر"
+        ],
+        [
+          "father",
+          "پدر"
+        ],
+        [
+          "sister",
+          "خواهر"
+        ],
+        [
+          "brother",
+          "برادر"
+        ],
+        [
+          "parents",
+          "والدین"
+        ]
+      ],
+      "grammar": "My and your come before a noun: my mother, your brother. Say This is my family.",
+      "grammarExample": "Who is this? — This is my sister. Who is he? — He is my father.",
+      "dialogue": [
+        [
+          "Speaker 1",
+          "Who is this? — This is my sister"
+        ],
+        [
+          "Speaker 2",
+          "Who is he? — He is my father"
+        ]
+      ],
+      "audio": "This is my mother. They are my parents.",
+      "imageBrief": "A family portrait with clearly visible family members",
+      "activities": [
+        {
+          "type": "mcq",
+          "q": "What does “mother” mean?",
+          "opts": [
+            "مادر",
+            "پدر",
+            "خواهر"
+          ],
+          "a": 0,
+          "why": "mother means مادر."
+        },
+        {
+          "type": "mcq",
+          "q": "Which word belongs to this lesson?",
+          "opts": [
+            "brother",
+            "xyz",
+            "qwerty"
+          ],
+          "a": 0,
+          "why": "brother is part of this lesson's vocabulary."
+        },
+        {
+          "type": "mcq",
+          "q": "What is the goal of this lesson?",
+          "opts": [
+            "My family and possessives",
+            "An unrelated topic",
+            "Only the alphabet"
+          ],
+          "a": 0,
+          "why": "This matches the lesson goal."
+        }
+      ],
+      "speaking": "Introduce three family members",
+      "writing": "Write three sentences with my",
+      "review": "Review family words"
+    },
+    {
+      "n": 13,
+      "title": "Colours and adjectives",
+      "titleFa": "Colours and adjectives",
+      "goal": "Name common colours and describe objects.",
+      "vocab": [
+        [
+          "red",
+          "قرمز"
+        ],
+        [
+          "blue",
+          "آبی"
+        ],
+        [
+          "green",
+          "سبز"
+        ],
+        [
+          "yellow",
+          "زرد"
+        ],
+        [
+          "black",
+          "سیاه"
+        ]
+      ],
+      "grammar": "An adjective usually comes before a noun: a red apple. In a sentence: The bag is blue.",
+      "grammarExample": "What colour is the bag? — It is blue.",
+      "dialogue": [
+        [
+          "Speaker 1",
+          "What colour is the bag? — It is blue"
+        ]
+      ],
+      "audio": "A red apple. A blue bag. The sky is blue.",
+      "imageBrief": "Six objects in clear basic colours",
+      "activities": [
+        {
+          "type": "mcq",
+          "q": "What does “red” mean?",
+          "opts": [
+            "قرمز",
+            "آبی",
+            "سبز"
+          ],
+          "a": 0,
+          "why": "red means قرمز."
+        },
+        {
+          "type": "mcq",
+          "q": "Which word belongs to this lesson?",
+          "opts": [
+            "yellow",
+            "xyz",
+            "qwerty"
+          ],
+          "a": 0,
+          "why": "yellow is part of this lesson's vocabulary."
+        },
+        {
+          "type": "mcq",
+          "q": "What is the goal of this lesson?",
+          "opts": [
+            "Colours and adjectives",
+            "An unrelated topic",
+            "Only the alphabet"
+          ],
+          "a": 0,
+          "why": "This matches the lesson goal."
+        }
+      ],
+      "speaking": "Describe three objects by colour",
+      "writing": "Write three colour and noun phrases",
+      "review": "Review adjective position"
+    },
+    {
+      "n": 14,
+      "title": "Numbers 11–20 and age",
+      "titleFa": "Numbers 11–20 and age",
+      "goal": "Read numbers and ask and answer about age.",
+      "vocab": [
+        [
+          "eleven",
+          "یازده"
+        ],
+        [
+          "twelve",
+          "دوازده"
+        ],
+        [
+          "thirteen",
+          "سیزده"
+        ],
+        [
+          "fifteen",
+          "پانزده"
+        ],
+        [
+          "twenty",
+          "بیست"
+        ]
+      ],
+      "grammar": "Ask How old are you? Answer I'm twelve years old. Use be for age, not have.",
+      "grammarExample": "How old are you? — I'm thirteen.",
+      "dialogue": [
+        [
+          "Speaker 1",
+          "How old are you? — I'm thirteen"
+        ]
+      ],
+      "audio": "Eleven, twelve, thirteen, fourteen, fifteen, twenty.",
+      "imageBrief": "Number candles and countable groups",
+      "activities": [
+        {
+          "type": "mcq",
+          "q": "What does “eleven” mean?",
+          "opts": [
+            "یازده",
+            "دوازده",
+            "سیزده"
+          ],
+          "a": 0,
+          "why": "eleven means یازده."
+        },
+        {
+          "type": "mcq",
+          "q": "Which word belongs to this lesson?",
+          "opts": [
+            "fifteen",
+            "xyz",
+            "qwerty"
+          ],
+          "a": 0,
+          "why": "fifteen is part of this lesson's vocabulary."
+        },
+        {
+          "type": "mcq",
+          "q": "What is the goal of this lesson?",
+          "opts": [
+            "Numbers 11–20 and age",
+            "An unrelated topic",
+            "Only the alphabet"
+          ],
+          "a": 0,
+          "why": "This matches the lesson goal."
+        }
+      ],
+      "speaking": "Say numbers and give an example age",
+      "writing": "Write four numbers in words",
+      "review": "Practise numbers out of order"
+    },
+    {
+      "n": 15,
+      "title": "Days of the week",
+      "titleFa": "Days of the week",
+      "goal": "Name days and say today and tomorrow.",
+      "vocab": [
+        [
+          "Monday",
+          "دوشنبه"
+        ],
+        [
+          "Tuesday",
+          "سه‌شنبه"
+        ],
+        [
+          "Wednesday",
+          "چهارشنبه"
+        ],
+        [
+          "Friday",
+          "جمعه"
+        ],
+        [
+          "Saturday",
+          "شنبه"
+        ]
+      ],
+      "grammar": "Days begin with a capital letter. Use on before a day for scheduled events: on Monday.",
+      "grammarExample": "What day is it? — Monday. What day is tomorrow? — Tuesday.",
+      "dialogue": [
+        [
+          "Speaker 1",
+          "What day is it? — Monday"
+        ],
+        [
+          "Speaker 2",
+          "What day is tomorrow? — Tuesday"
+        ]
+      ],
+      "audio": "Today is Monday. Tomorrow is Tuesday.",
+      "imageBrief": "A weekly calendar with seven visual spaces",
+      "activities": [
+        {
+          "type": "mcq",
+          "q": "What does “Monday” mean?",
+          "opts": [
+            "دوشنبه",
+            "سه‌شنبه",
+            "چهارشنبه"
+          ],
+          "a": 0,
+          "why": "Monday means دوشنبه."
+        },
+        {
+          "type": "mcq",
+          "q": "Which word belongs to this lesson?",
+          "opts": [
+            "Friday",
+            "xyz",
+            "qwerty"
+          ],
+          "a": 0,
+          "why": "Friday is part of this lesson's vocabulary."
+        },
+        {
+          "type": "mcq",
+          "q": "What is the goal of this lesson?",
+          "opts": [
+            "Days of the week",
+            "An unrelated topic",
+            "Only the alphabet"
+          ],
+          "a": 0,
+          "why": "This matches the lesson goal."
+        }
+      ],
+      "speaking": "Say today and tomorrow",
+      "writing": "Write three sentences with days",
+      "review": "Review spelling and capital letters"
+    },
+    {
+      "n": 16,
+      "title": "Places and there is / there are",
+      "titleFa": "Places and there is / there are",
+      "goal": "Describe what exists in a place.",
+      "vocab": [
+        [
+          "house",
+          "خانه"
+        ],
+        [
+          "school",
+          "مدرسه"
+        ],
+        [
+          "park",
+          "پارک"
+        ],
+        [
+          "shop",
+          "مغازه"
+        ],
+        [
+          "street",
+          "خیابان"
+        ]
+      ],
+      "grammar": "Use There is for one thing and There are for more than one. Negative forms are isn't and aren't.",
+      "grammarExample": "Is there a park? — Yes, there is. Are there shops? — Yes, there are.",
+      "dialogue": [
+        [
+          "Speaker 1",
+          "Is there a park? — Yes, there is"
+        ],
+        [
+          "Speaker 2",
+          "Are there shops? — Yes, there are"
+        ]
+      ],
+      "audio": "There is a school. There are two shops.",
+      "imageBrief": "A neighbourhood with a house, school, park and shops",
+      "activities": [
+        {
+          "type": "mcq",
+          "q": "What does “house” mean?",
+          "opts": [
+            "خانه",
+            "مدرسه",
+            "پارک"
+          ],
+          "a": 0,
+          "why": "house means خانه."
+        },
+        {
+          "type": "mcq",
+          "q": "Which word belongs to this lesson?",
+          "opts": [
+            "shop",
+            "xyz",
+            "qwerty"
+          ],
+          "a": 0,
+          "why": "shop is part of this lesson's vocabulary."
+        },
+        {
+          "type": "mcq",
+          "q": "What is the goal of this lesson?",
+          "opts": [
+            "Places and there is / there are",
+            "An unrelated topic",
+            "Only the alphabet"
+          ],
+          "a": 0,
+          "why": "This matches the lesson goal."
+        }
+      ],
+      "speaking": "Describe a picture using there is and there are",
+      "writing": "Write one singular and one plural sentence",
+      "review": "Review is and are"
+    },
+    {
+      "n": 17,
+      "title": "Food and likes",
+      "titleFa": "Food and likes",
+      "goal": "Name food and express likes and dislikes.",
+      "vocab": [
+        [
+          "bread",
+          "نان"
+        ],
+        [
+          "water",
+          "آب"
+        ],
+        [
+          "milk",
+          "شیر"
+        ],
+        [
+          "apple",
+          "سیب"
+        ],
+        [
+          "tea",
+          "چای"
+        ]
+      ],
+      "grammar": "Use I like + noun: I like tea. For a negative sentence say I don't like coffee.",
+      "grammarExample": "Do you like tea? — Yes, I do. Do you like milk? — No, I don't.",
+      "dialogue": [
+        [
+          "Speaker 1",
+          "Do you like tea? — Yes, I do"
+        ],
+        [
+          "Speaker 2",
+          "Do you like milk? — No, I don't"
+        ]
+      ],
+      "audio": "I like apples. I like tea. I don't like coffee.",
+      "imageBrief": "A breakfast table with bread, milk, apples and tea",
+      "activities": [
+        {
+          "type": "mcq",
+          "q": "What does “bread” mean?",
+          "opts": [
+            "نان",
+            "آب",
+            "شیر"
+          ],
+          "a": 0,
+          "why": "bread means نان."
+        },
+        {
+          "type": "mcq",
+          "q": "Which word belongs to this lesson?",
+          "opts": [
+            "apple",
+            "xyz",
+            "qwerty"
+          ],
+          "a": 0,
+          "why": "apple is part of this lesson's vocabulary."
+        },
+        {
+          "type": "mcq",
+          "q": "What is the goal of this lesson?",
+          "opts": [
+            "Food and likes",
+            "An unrelated topic",
+            "Only the alphabet"
+          ],
+          "a": 0,
+          "why": "This matches the lesson goal."
+        }
+      ],
+      "speaking": "Say three foods you like and one you don't",
+      "writing": "Write four sentences with like and don't like",
+      "review": "Review food words and short answers"
+    },
+    {
+      "n": 18,
+      "title": "Daily routines and simple present",
+      "titleFa": "Daily routines and simple present",
+      "goal": "Describe simple daily routines.",
+      "vocab": [
+        [
+          "wake up",
+          "بیدار شدن"
+        ],
+        [
+          "eat",
+          "غذا خوردن"
+        ],
+        [
+          "work",
+          "کار کردن"
+        ],
+        [
+          "study",
+          "درس خواندن"
+        ],
+        [
+          "sleep",
+          "خوابیدن"
+        ]
+      ],
+      "grammar": "Use the simple present for habits: I work. I study English. With I, you, we and they, use the base verb.",
+      "grammarExample": "What do you do every day? — I work and study English.",
+      "dialogue": [
+        [
+          "Speaker 1",
+          "What do you do every day? — I work and study English"
+        ]
+      ],
+      "audio": "I wake up. I eat breakfast. I work. I study English.",
+      "imageBrief": "Four panels showing waking up, breakfast, work and study",
+      "activities": [
+        {
+          "type": "mcq",
+          "q": "What does “wake up” mean?",
+          "opts": [
+            "بیدار شدن",
+            "غذا خوردن",
+            "کار کردن"
+          ],
+          "a": 0,
+          "why": "wake up means بیدار شدن."
+        },
+        {
+          "type": "mcq",
+          "q": "Which word belongs to this lesson?",
+          "opts": [
+            "study",
+            "xyz",
+            "qwerty"
+          ],
+          "a": 0,
+          "why": "study is part of this lesson's vocabulary."
+        },
+        {
+          "type": "mcq",
+          "q": "What is the goal of this lesson?",
+          "opts": [
+            "Daily routines and simple present",
+            "An unrelated topic",
+            "Only the alphabet"
+          ],
+          "a": 0,
+          "why": "This matches the lesson goal."
+        }
+      ],
+      "speaking": "Describe your routine in four sentences",
+      "writing": "Write four sentences about every day",
+      "review": "Review routine verbs"
     }
   ]
 }
