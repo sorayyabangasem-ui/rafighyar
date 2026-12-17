@@ -144,9 +144,9 @@ body.ry-dark .ry-profile-link,body.ry-dark .ry-help-block{background:#293149;col
 .ry-overflow-menu button{display:flex!important;box-sizing:border-box;width:100%;visibility:visible!important;opacity:1!important;background:#fff!important;color:#202544!important;min-height:48px;padding:12px 14px}
 .ry-bottom-nav button{color:#555d7b!important}
 .ry-bottom-nav button small{color:inherit!important}
-.ry-bottom-nav button.ry-active{color:#5146c8!important;background:#f0efff!important}
+.ry-bottom-nav button.ry-active{color:#fff!important;background:#5146c8!important;box-shadow:0 3px 12px #5146c855!important;border:1px solid #5146c8!important}
 body.ry-dark .ry-bottom-nav button{color:#d0d5e8!important}
-body.ry-dark .ry-bottom-nav button.ry-active{color:#d2ccff!important;background:#34335e!important}
+body.ry-dark .ry-bottom-nav button.ry-active{color:#fff!important;background:#5146c8!important;border-color:#5146c8!important}
 /* All bottom navigation items share one selected-state style; none is highlighted by default. */
 .ry-bottom-nav button[data-ry-go="profile"]{color:inherit!important;background:transparent!important;border:0!important;opacity:1!important;visibility:visible!important}
 .ry-bottom-nav button[data-ry-go="profile"] span,.ry-bottom-nav button[data-ry-go="profile"] small{color:inherit!important;opacity:1!important;visibility:visible!important;font-weight:inherit!important}
@@ -584,8 +584,23 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
   return 'home';
  };
  renderPage(readSavedPage());
- window.addEventListener('pageshow',()=>{const savedPage=readSavedPage();if(pageNames.includes(savedPage)&&savedPage!==current)renderPage(savedPage);});
- window.addEventListener('popstate',()=>{const hashPage=new URLSearchParams(location.hash.replace(/^#/,'')).get('ry-page');if(pageNames.includes(hashPage)&&hashPage!==current)renderPage(hashPage);});
+ // Persist the chosen tab at the moment of the tap, not after navigation handlers.
+ document.addEventListener('click',event=>{
+  const button=event.target instanceof Element?event.target.closest('[data-ry-go]'):null;
+  if(!button)return;
+  const page=button.dataset.ryGo;
+  if(!pageNames.includes(page))return;
+  try{
+   localStorage.setItem('ryLastPageV1',page);
+   sessionStorage.setItem('ryLastPageV1',page);
+   history.replaceState({ryPage:page},'',location.pathname+location.search+'#ry-page='+page);
+  }catch(e){}
+ },true);
+ const restoreSavedPage=()=>{const savedPage=readSavedPage();if(savedPage!==current)renderPage(savedPage);};
+ window.addEventListener('pageshow',restoreSavedPage);
+ window.addEventListener('pagehide',()=>{try{localStorage.setItem('ryLastPageV1',current);sessionStorage.setItem('ryLastPageV1',current);}catch(e){}});
+ window.addEventListener('beforeunload',()=>{try{localStorage.setItem('ryLastPageV1',current);sessionStorage.setItem('ryLastPageV1',current);}catch(e){}});
+ window.addEventListener('popstate',restoreSavedPage);
  document.querySelectorAll('[data-ry-go]').forEach(b=>b.addEventListener('click',()=>{
   const target=b.dataset.ryTarget;
   go(b.dataset.ryGo);
