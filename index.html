@@ -1847,6 +1847,13 @@ async function migrateLegacyLanguageProgress(profile,language,lessonMap){
  }
  return profile;
 }
+function clearLanguageLocalProgress(language){
+ const uid=user?.id||'guest';
+ const keys=language==='tr'
+  ? ['ry-tr-mastery-'+uid,'rafighyar-tr-speaking-'+uid,'rafighyar-review-'+uid+'-tr','rafighyar-chapter-test-'+uid+'-tr']
+  : ['ry-en-mastery-'+uid,'rafighyar-en-speaking-'+uid,'rafighyar-review-'+uid+'-en','rafighyar-chapter-test-'+uid+'-en'];
+ keys.forEach(key=>{try{localStorage.removeItem(key);}catch(e){}});
+}
 async function loadLanguageProfile(){
  if(!user)return;
  const {data,error}=await supabaseClient.from('language_profiles').select('*').eq('user_id',user.id).eq('language','en').maybeSingle();
@@ -1856,6 +1863,7 @@ async function loadLanguageProfile(){
   if(createError)throw createError;languageProfile=created;
  }else languageProfile=data;
  languageProfile=await migrateLegacyLanguageProgress(languageProfile,'en',languageLessons);
+ if(!languageProfile.assessment_completed)clearLanguageLocalProgress('en');
  renderLanguage();window.ryRefreshAcademyEn?.();
 }
 function renderLanguage(){
@@ -2422,6 +2430,7 @@ async function loadTurkishProfile(){
   if(createError)throw createError;turkishProfile=created;
  }else turkishProfile=data;
  turkishProfile=await migrateLegacyLanguageProgress(turkishProfile,'tr',turkishLessons);
+ if(!turkishProfile.assessment_completed)clearLanguageLocalProgress('tr');
  renderTurkish();window.ryRefreshAcademyTr?.();
 }
 function renderTurkish(){
