@@ -1807,6 +1807,26 @@ function renderTeacherLessonPanel(language,lesson,lessons){
    '</div>';
  }
 
+
+ if(isTrA0){
+  const full=pack.lesson;
+  const vocab=full.vocab.map(v=>'<div class="ry-vocab-item"><b dir="ltr" data-no-translate>'+safeText(v[0])+'</b><span>'+safeText(v[1])+'</span><small dir="ltr">'+safeText(v[2]||'')+'</small></div>').join('');
+  const dialogue=full.dialogue.map(row=>'<div class="ry-dialogue-line"><b>'+safeText(row[0])+'</b><p><span dir="ltr" data-no-translate>'+safeText(row[1])+'</span></p></div>').join('');
+  const questions=full.activities.map((q,qi)=>'<section class="teacher-check ry-a0-question" data-a0-question="'+qi+'"><p><b>تمرین '+(qi+1)+'</b> · '+safeText(q.q)+'</p>'+q.opts.map((v,oi)=>'<button type="button" class="lang-option" data-a0-choice="'+oi+'">'+safeText(v)+'</button>').join('')+'<div class="ry-teacher-feedback" data-a0-feedback aria-live="polite">یک پاسخ را انتخاب کن.</div></section>').join('');
+  return '<div class="lang-panel teacher-panel ry-structured-lesson" id="trTeacherPanel" data-structured-level="A0TR">'+
+   '<div class="ry-lesson-goal"><small>هدف این درس</small><p>'+safeText(full.goal)+'</p></div>'+
+   '<h4>۱. واژگان و حروف</h4><div class="ry-vocab-grid">'+vocab+'</div>'+
+   '<h4>۲. نکتهٔ آموزشی</h4><div class="ry-grammar-card"><p>'+safeText(full.grammar)+'</p></div>'+
+   '<h4>۳. گفت‌وگوی نمونه</h4><div class="ry-dialogue">'+dialogue+'</div>'+
+   '<h4>۴. گوش بده و تکرار کن</h4><button type="button" class="ry-audio-button" data-speak-a0>🔊 شنیدن تلفظ ترکی</button><p class="lang-muted" dir="ltr">'+safeText(full.audio)+'</p>'+
+   '<h4>۵. تمرین و آزمون</h4>'+questions+
+   '<h4>۶. تمرین مکالمه</h4><div class="ry-output-task"><p>'+safeText(full.speaking)+'</p></div>'+
+   '<h4>۷. تمرین نوشتن</h4><div class="ry-output-task"><p>'+safeText(full.writing)+'</p><textarea id="trA0LessonOutput" rows="4" placeholder="پاسخت را به ترکی بنویس..." dir="auto"></textarea></div>'+
+   '<h4>۸. مرور درس</h4><p>'+safeText(full.review)+'</p>'+
+   '<div class="ry-grammar-card"><small>راهنمای تصویر آموزشی</small><p>'+safeText(full.imageBrief)+'</p></div>'+
+   '</div>';
+ }
+
  if(pack){
   const dialogue=pack.dialogue.map(row=>'<div class="ry-dialogue-line"><b>'+safeText(row[0])+'</b><p><span dir="ltr" data-no-translate>'+safeText(row[1])+'</span><small>'+safeText(row[2])+'</small></p></div>').join('');
   const vocab=pack.vocab.map(row=>'<div class="ry-vocab-item"><b dir="ltr" data-no-translate>'+safeText(row[0])+'</b><span>'+safeText(row[1])+'</span></div>').join('');
