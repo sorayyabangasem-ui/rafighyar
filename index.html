@@ -1718,6 +1718,19 @@ function showLanguageGate(message,buttonText){
  langEl('languageGate').innerHTML=`<b>${t('placementTitle')}</b><p>${safeText(message)}</p><button type="button" id="startPlacement">${buttonText}</button>`;
  langEl('startPlacement').addEventListener('click',beginPlacement);
 }
+async function migrateLegacyLanguageProgress(profile,language,lessonMap){
+ if(!profile||!profile.assessment_completed)return profile;
+ const level=profile.level||'A0',lessons=lessonMap[level]||lessonMap.A0,idx=Number(profile.lesson_index||0);
+ const pending=getChapterTest(language);
+ if(idx>lessons.length&&(!pending||Number(pending.end||0)>lessons.length)){
+  if(pending)setChapterTest(language,null);
+  const normalized=idx%lessons.length;
+  const {data,error}=await supabaseClient.from('language_profiles').update({lesson_index:normalized,updated_at:new Date().toISOString()}).eq('user_id',user.id).eq('language',language).select().single();
+  if(error)throw error;
+  return data;
+ }
+ return profile;
+}
 async function loadLanguageProfile(){
  if(!user)return;
  const {data,error}=await supabaseClient.from('language_profiles').select('*').eq('user_id',user.id).eq('language','en').maybeSingle();
@@ -1726,6 +1739,7 @@ async function loadLanguageProfile(){
   const {data:created,error:createError}=await supabaseClient.from('language_profiles').insert({user_id:user.id,language:'en'}).select().single();
   if(createError)throw createError;languageProfile=created;
  }else languageProfile=data;
+ languageProfile=await migrateLegacyLanguageProgress(languageProfile,'en',languageLessons);
  renderLanguage();
 }
 function renderLanguage(){
@@ -1734,7 +1748,7 @@ function renderLanguage(){
  if(!languageProfile.assessment_completed){showLanguageGate(t('gateEnglish'));return;}
  langEl('languageGate').hidden=true;langEl('languageLessons').hidden=false;
  const level=languageProfile.level||'A0',xp=Number(languageProfile.xp||0),idx=Number(languageProfile.lesson_index||0),lessons=languageLessons[level]||languageLessons.A0;
- if(idx>=lessons.length){if(getChapterTest('en')){renderChapterTestGate('en');return;}langEl('languageLessonContent').innerHTML='<div class="lang-panel"><h3>🏆 این سطح را کامل کردی!</h3><p>همه درس‌ها و آزمون‌های این سطح را با موفقیت پشت سر گذاشتی.</p></div>';const doneBtn=document.getElementById('completeLanguageLesson');if(doneBtn)doneBtn.disabled=true;return;}
+ if(idx>=lessons.length){if(!getChapterTest('en')&&level!=='C1')setChapterTest('en',{level,start:Math.max(0,lessons.length-chapterSize(level)),end:lessons.length,createdAt:Date.now()});if(getChapterTest('en')){renderChapterTestGate('en');return;}langEl('languageLessonContent').innerHTML='<div class="lang-panel"><h3>🏆 این سطح را کامل کردی!</h3><p>همه درس‌ها و آزمون‌های این سطح را با موفقیت پشت سر گذاشتی.</p></div>';const doneBtn=document.getElementById('completeLanguageLesson');if(doneBtn)doneBtn.disabled=true;return;}
  const lesson=lessons[idx];
  langEl('languageLevel').textContent=level+' · '+t(languageLevelNames[level]);langEl('languageXp').textContent=fa(xp);langEl('languageProgress').style.width=(xp%100)+'%';langEl('languageLevelDescription').textContent=t(languageDescriptions[level]);
  langEl('languageLessonContent').innerHTML=(level==='A0'?'<div class="lang-panel"><b>'+t('levelA0Title')+'</b><p class="lang-muted">'+t('levelA0Hint')+'</p></div>':'')+'<h3>'+t('lessonTitle',{n:fa((idx%lessons.length)+1),total:fa(lessons.length)})+'</h3><div class="lang-word"><b><span data-no-translate>'+safeText(lesson[0])+'</span></b><p>'+safeText(lesson[1])+'</p><div class="lang-actions"><button type="button" id="speakEnglishLesson">'+t('listen')+'</button></div></div><p class="lang-muted">'+(level==='A0'?t('repeatBeginner'):t('repeatEnglish'))+'</p>';
@@ -2246,6 +2260,7 @@ async function loadTurkishProfile(){
   const {data:created,error:createError}=await supabaseClient.from('language_profiles').insert({user_id:user.id,language:'tr'}).select().single();
   if(createError)throw createError;turkishProfile=created;
  }else turkishProfile=data;
+ turkishProfile=await migrateLegacyLanguageProgress(turkishProfile,'tr',turkishLessons);
  renderTurkish();
 }
 function renderTurkish(){
@@ -2254,7 +2269,7 @@ function renderTurkish(){
  if(!turkishProfile.assessment_completed){showTurkishGate(t('gateTurkish'));return;}
  trEl('turkishGate').hidden=true;trEl('turkishLessons').hidden=false;
  const level=turkishProfile.level||'A0',xp=Number(turkishProfile.xp||0),idx=Number(turkishProfile.lesson_index||0),lessons=turkishLessons[level]||turkishLessons.A0;
- if(idx>=lessons.length){if(getChapterTest('tr')){renderChapterTestGate('tr');return;}trEl('turkishLessonContent').innerHTML='<div class="lang-panel"><h3>🏆 Bu seviyeyi tamamladın!</h3><p>این سطح را کامل کردی؛ تمام درس‌ها و آزمون‌های آن را گذرانده‌ای.</p></div>';const doneBtn=document.getElementById('completeTurkishLesson');if(doneBtn)doneBtn.disabled=true;return;}
+ if(idx>=lessons.length){if(!getChapterTest('tr')&&level!=='C1')setChapterTest('tr',{level,start:Math.max(0,lessons.length-chapterSize(level)),end:lessons.length,createdAt:Date.now()});if(getChapterTest('tr')){renderChapterTestGate('tr');return;}trEl('turkishLessonContent').innerHTML='<div class="lang-panel"><h3>🏆 Bu seviyeyi tamamladın!</h3><p>این سطح را کامل کردی؛ تمام درس‌ها و آزمون‌های آن را گذرانده‌ای.</p></div>';const doneBtn=document.getElementById('completeTurkishLesson');if(doneBtn)doneBtn.disabled=true;return;}
  const lesson=lessons[idx];
  trEl('trConversationTitle').textContent=['A0','A1','A2'].includes(level)?t('levelTrBeginner'):t('levelTrAdvanced');
  trEl('trConversationIntro').textContent=['A0','A1','A2'].includes(level)?t('trBeginnerIntro'):t('trAdvancedIntro');
