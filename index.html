@@ -1688,6 +1688,25 @@ const placementQuestions=[
  {tier:3,q:'What does “despite” mean?',a:['Because of','In spite of','Instead'],correct:1,why:'Despite یعنی با وجودِ.'},
  {tier:4,q:'Choose the best word: The evidence was ___, so the claim was convincing.',a:['compelling','ordinary','reluctant'],correct:0,why:'Compelling یعنی قانع‌کننده و متقاعدکننده.'},
  {tier:5,q:'What does “ambiguous” mean?',a:['Having more than one possible meaning','Extremely loud','Easy to measure'],correct:0,why:'Ambiguous یعنی مبهم یا دارای چند برداشت ممکن.'}
+,
+ {tier:0,q:'Choose the correct greeting for the morning.',a:['Good night','Good morning','See you'],correct:1,why:'Good morning برای سلام‌کردن در صبح است.'},
+ {tier:0,q:'What is the opposite of “big”?',a:['Small','Tall','Long'],correct:0,why:'Small یعنی کوچک.'},
+ {tier:0,q:'Complete: They ___ my friends.',a:['is','am','are'],correct:2,why:'برای They از are استفاده می‌کنیم.'},
+ {tier:1,q:'Choose the correct past form: Yesterday I ___ to work.',a:['go','went','gone'],correct:1,why:'گذشته ساده go برابر went است.'},
+ {tier:1,q:'Choose the correct question.',a:['Where you live?','Where do you live?','Where does you live?'],correct:1,why:'در سؤال حال ساده برای you از do استفاده می‌شود.'},
+ {tier:1,q:'What does “usually” mean?',a:['هرگز','معمولاً','به‌ندرت'],correct:1,why:'Usually یعنی معمولاً.'},
+ {tier:2,q:'Complete: I have known her ___ 2019.',a:['for','since','during'],correct:1,why:'Since با نقطه شروع زمان به کار می‌رود.'},
+ {tier:2,q:'Choose the correct comparative.',a:['more easy','easier','most easy'],correct:1,why:'صفت easy در حالت مقایسه‌ای به easier تبدیل می‌شود.'},
+ {tier:2,q:'If it rains, we ___ at home.',a:['stay','will stay','stayed'],correct:1,why:'شرطی نوع اول: if + حال ساده، will + فعل.'},
+ {tier:3,q:'Choose the correct reported speech: He said, “I am tired.”',a:['He said he was tired.','He said I am tired.','He says he tired.'],correct:0,why:'در نقل‌قول غیرمستقیم، am معمولاً به was برمی‌گردد.'},
+ {tier:3,q:'What does “whereas” express?',a:['Contrast','Result','Purpose'],correct:0,why:'Whereas برای نشان‌دادن تضاد یا تفاوت است.'},
+ {tier:3,q:'Complete: By next June, she ___ here for ten years.',a:['will work','will have worked','has worked'],correct:1,why:'برای مدت کامل‌شده تا زمان مشخص آینده از آینده کامل استفاده می‌کنیم.'},
+ {tier:4,q:'Choose the closest meaning of “mitigate”.',a:['Make less severe','Make public','Ignore completely'],correct:0,why:'Mitigate یعنی کاهش‌دادن شدت یا اثر چیزی.'},
+ {tier:4,q:'Which sentence is most formal?',a:['Send me the details.','I would appreciate it if you could provide the details.','Give details now.'],correct:1,why:'گزینه دوم درخواست رسمی و مؤدبانه‌تری است.'},
+ {tier:4,q:'Complete: The findings are consistent ___ previous research.',a:['to','with','for'],correct:1,why:'ترکیب درست consistent with است.'},
+ {tier:5,q:'Choose the best meaning of “ubiquitous”.',a:['Found everywhere','Rarely discussed','Difficult to explain'],correct:0,why:'Ubiquitous یعنی همه‌جا حاضر یا بسیار فراگیر.'},
+ {tier:5,q:'Complete: No sooner ___ the announcement than the audience applauded.',a:['had she made','she had made','did she made'],correct:0,why:'بعد از No sooner وارونگی با had + فاعل + قسمت سوم فعل می‌آید.'},
+ {tier:5,q:'What does “notwithstanding” mean?',a:['Despite','Because','Therefore'],correct:0,why:'Notwithstanding یعنی با وجودِ.'}
 ];
 let languageProfile=null, placementState=null;
 const langEl=id=>document.getElementById(id);
@@ -1779,7 +1798,7 @@ function renderEnglishMastery(level,lessons){
  };
 }
 function startEnglishSkillsTest(level,lessons){
- const area=langEl('enSkillsTestArea'),d=enMasteryData(),lesson=lessons[(Number(languageProfile?.lesson_index||0))%lessons.length],tier=Math.max(0,languageLevels.indexOf(level)),gq=placementQuestions.find(q=>q.tier===tier)||placementQuestions[0];
+ const area=langEl('enSkillsTestArea'),d=enMasteryData(),lesson=lessons[(Number(languageProfile?.lesson_index||0))%lessons.length],tier=Math.max(0,languageLevels.indexOf(level)),gq=(()=>{const bank=placementQuestions.filter(q=>q.tier===tier);return bank[Math.floor(Math.random()*bank.length)]||placementQuestions[0];})();
  const tasks=[
   {skill:'listening',title:'شنیداری',prompt:'به جمله گوش بده و معنی درست را انتخاب کن.',display:lesson[2],choices:[lesson[3],lesson[1],'من فردا به خانه می‌روم.'],correct:0,audio:true},
   {skill:'reading',title:'درک مطلب',prompt:'متن را بخوان: '+lesson[2]+' معنی درست آن چیست؟',choices:[lesson[3],lesson[1],'او دیروز به مدرسه رفت.'],correct:0},
@@ -2225,6 +2244,25 @@ const turkishQuestions=[
  {tier:4,q:'کدام گزینه طبیعی‌تر و درست‌تر است؟',a:['Toplantının ertelenmesini talep ettik.','Toplantı ertelemek talep ettik.','Toplantının erteledi talep ettik.'],correct:0,why:'Toplantının ertelenmesini talep ettik یعنی درخواست کردیم جلسه به تعویق بیفتد.'},
  {tier:5,q:'«Her ne kadar zor olsa da...» چه معنایی دارد؟',a:['چون آسان است...','هرچند دشوار باشد...','به محض اینکه تمام شد...'],correct:1,why:'Her ne kadar ... olsa da ساختار «هرچند ... باشد» است.'},
  {tier:5,q:'جای خالی را کامل کن: Bu konuyu ayrıntılı biçimde ele almamızın nedeni, sonuçlarının herkesi ___.',a:['ilgilendirmesidir','ilgilendirmekten','ilgilendirmiş'],correct:0,why:'ساختار اسمیِ sonuçlarının herkesi ilgilendirmesidir از نظر دستوری درست است.'}
+,
+ {tier:0,q:'«صبح بخیر» به ترکی کدام است؟',a:['İyi geceler','Günaydın','Hoşça kal'],correct:1,why:'Günaydın یعنی صبح بخیر.'},
+ {tier:0,q:'«متشکرم» به ترکی کدام است؟',a:['Lütfen','Merhaba','Teşekkür ederim'],correct:2,why:'Teşekkür ederim یعنی متشکرم.'},
+ {tier:0,q:'جای خالی را کامل کن: Ben ___.',a:['öğrenciyim','öğrencisin','öğrenciler'],correct:0,why:'برای «من دانش‌آموز هستم» می‌گوییم Ben öğrenciyim.'},
+ {tier:1,q:'گذشته فعل gitmek برای «من» کدام است؟',a:['Gidiyorum','Gittim','Gideceğim'],correct:1,why:'Gittim یعنی رفتم.'},
+ {tier:1,q:'«کجا زندگی می‌کنی؟» کدام است؟',a:['Nerede yaşıyorsun?','Ne zaman geliyorsun?','Kaç yaşındasın?'],correct:0,why:'Nerede yaşıyorsun یعنی کجا زندگی می‌کنی؟'},
+ {tier:1,q:'معنی «Genellikle» چیست؟',a:['هرگز','معمولاً','فردا'],correct:1,why:'Genellikle یعنی معمولاً.'},
+ {tier:2,q:'جای خالی: 2019 yılından ___ burada yaşıyorum.',a:['beri','kadar','göre'],correct:0,why:'Yılından beri یعنی از سالِ ... تا اکنون.'},
+ {tier:2,q:'کدام شکل مقایسه‌ای درست است؟',a:['daha güzel','en daha güzel','çok güzelden'],correct:0,why:'برای مقایسه معمولاً از daha + صفت استفاده می‌شود.'},
+ {tier:2,q:'Eğer vaktim olursa, seni ___.',a:['aradım','arayacağım','arıyorumdu'],correct:1,why:'در شرط احتمالی آینده، arayacağım مناسب است.'},
+ {tier:3,q:'کدام جمله مجهول است؟',a:['Kapı açıldı.','Kapıyı açtım.','Kapıyı açıyorum.'],correct:0,why:'Kapı açıldı یعنی در باز شد؛ ساختار مجهول است.'},
+ {tier:3,q:'«با وجود این» در ترکی کدام است؟',a:['Bu nedenle','Buna rağmen','Örneğin'],correct:1,why:'Buna rağmen یعنی با وجود این.'},
+ {tier:3,q:'جای خالی: Yarın bu saatlerde yola çıkmış ___.',a:['olacağım','oldum','oluyorum'],correct:0,why:'برای بیان کامل‌شدن عمل تا زمان آینده از olacağım در این ساختار استفاده می‌شود.'},
+ {tier:4,q:'«Azaltmak» به چه معناست؟',a:['افزایش دادن','کاهش دادن','پنهان کردن'],correct:1,why:'Azaltmak یعنی کاهش دادن.'},
+ {tier:4,q:'کدام درخواست رسمی‌تر است؟',a:['Dosyayı gönder.','Dosyayı göndermenizi rica ederim.','Dosyayı ver.'],correct:1,why:'گزینه دوم درخواست مؤدبانه و رسمی است.'},
+ {tier:4,q:'ترکیب درست کدام است؟',a:['tutarlı ile','tutarlı olarak','tutarlı için'],correct:1,why:'Tutarlı olarak به معنای به‌صورت منسجم است.'},
+ {tier:5,q:'«Kaçınılmaz» به چه معناست؟',a:['اجتناب‌ناپذیر','قابل اندازه‌گیری','بی‌اهمیت'],correct:0,why:'Kaçınılmaz یعنی اجتناب‌ناپذیر.'},
+ {tier:5,q:'کدام ساختار وارونگی و بیان رسمی‌تر دارد؟',a:['Ne kadar çalışsa da','Çalıştı ve gitti','Çalışmak istiyor'],correct:0,why:'Ne kadar ... sa da برای بیان «هرچقدر هم ...» به کار می‌رود.'},
+ {tier:5,q:'«Bununla birlikte» چه مفهومی دارد؟',a:['با این حال / علاوه بر این','در نتیجه','از آن زمان'],correct:0,why:'Bununla birlikte برای پیوند دادن نکته‌ای مکمل یا متضاد به کار می‌رود.'}
 ];
 
 /* بانک تکمیلی درس‌ها؛ برای جلوگیری از تکرار زودهنگام واژه‌ها */
@@ -2302,7 +2340,7 @@ function renderTurkishMastery(level,lessons){
  };
 }
 function startTurkishSkillsTest(level,lessons){
- const area=trEl('trSkillsTestArea'),d=trMasteryData(),lesson=lessons[(Number(turkishProfile?.lesson_index||0))%lessons.length],tier=Math.max(0,languageLevels.indexOf(level)),gq=turkishQuestions.find(q=>q.tier===tier)||turkishQuestions[0];
+ const area=trEl('trSkillsTestArea'),d=trMasteryData(),lesson=lessons[(Number(turkishProfile?.lesson_index||0))%lessons.length],tier=Math.max(0,languageLevels.indexOf(level)),gq=(()=>{const bank=turkishQuestions.filter(q=>q.tier===tier);return bank[Math.floor(Math.random()*bank.length)]||turkishQuestions[0];})();
  const tasks=[
   {skill:'listening',title:'شنیداری ترکی',prompt:'به جمله ترکی گوش بده و معنی درست را انتخاب کن.',display:lesson[2],choices:[lesson[3],lesson[1],'من فردا به خانه می‌روم.'],correct:0,audio:true},
   {skill:'reading',title:'درک مطلب ترکی',prompt:'جمله را بخوان: '+lesson[2]+' معنی درست آن چیست؟',choices:[lesson[3],lesson[1],'او دیروز به مدرسه رفت.'],correct:0},
