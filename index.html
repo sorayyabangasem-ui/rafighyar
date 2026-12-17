@@ -375,7 +375,7 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
   </div>
   <div class="lang-actions"><button type="button" id="completeLanguageLesson">درس را یاد گرفتم +۱۰ امتیاز</button><button type="button" id="languageRetest" style="background:#2879d0">تعیین سطح مجدد</button></div>
  </div>
- <div id="languageStatus">برای ورود به آموزش، تعیین سطح اولیه اجباری است.</div>
+ <div id="languageStatus">آماده شروع یادگیری انگلیسی هستی؟</div>
 </section>
 
 <section class="card" id="turkishAcademy" data-ry-page="education">
@@ -406,7 +406,7 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
   </div>
   <div class="lang-actions"><button type="button" id="completeTurkishLesson">درس را یاد گرفتم +۱۰ امتیاز</button><button type="button" id="turkishRetest" style="background:#2879d0">تعیین سطح مجدد</button></div>
  </div>
- <div id="turkishStatus">برای ورود به آموزش ترکی، تعیین سطح اولیه را انجام بده.</div>
+ <div id="turkishStatus">آماده شروع یادگیری ترکی هستی؟</div>
 
 
 </section>
@@ -2715,7 +2715,7 @@ header.ry-header{min-height:0!important;padding:17px 18px 25px!important;align-i
   const status=document.getElementById(cfg.status),conversation=document.getElementById(cfg.conversation),mastery=document.getElementById(cfg.mastery);
   function backButton(){const b=document.createElement('button');b.type='button';b.className='ry-language-back';b.textContent='← بازگشت به صفحه آکادمی';b.addEventListener('click',showDashboard);return b;}
   [lessonPage,speaking,tests,review].forEach(p=>p.appendChild(backButton()));
-  if(gate)dashboard.appendChild(gate);
+  if(gate)lessonPage.appendChild(gate);
   if(status)dashboard.appendChild(status);
   if(assessment)lessonPage.appendChild(assessment);
   if(lessons)lessonPage.appendChild(lessons);
