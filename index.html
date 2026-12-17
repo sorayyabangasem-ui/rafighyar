@@ -246,6 +246,13 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
 .ry-output-task{padding:12px;background:#f4f7ff;border-radius:13px}
 .ry-output-task textarea{width:100%;min-height:105px;margin-top:9px;padding:11px;border:1px solid #dfe2f2;border-radius:11px;font:inherit;line-height:1.8}
 .ry-output-task small{display:block;margin-top:7px;line-height:1.7}
+.ry-picture-card{align-items:center;text-align:center;min-height:150px}
+.ry-picture-card b{text-align:center;font-size:15px}
+.ry-picture-card span{font-size:13px}
+.ry-picture-art{width:100%;height:92px;display:grid;place-items:center;background:linear-gradient(145deg,#f3f8ff,#fff8e9);border-radius:10px}
+.ry-picture-art svg{width:120px;max-width:100%;height:90px}
+.ry-a0-confirm{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px}
+.ry-a0-confirm input{width:18px;height:18px;accent-color:#168477}
 @media(max-width:380px){.ry-vocab-grid{grid-template-columns:1fr}}
 </style>
 
@@ -1784,6 +1791,21 @@ function getEnglishA0Pack(index){
  const lesson=RAFIGHYAR_ENGLISH_A0_BOOK.lessons[index]||RAFIGHYAR_ENGLISH_A0_BOOK.lessons[0],first=lesson.activities[0];
  return {goal:lesson.goal,focus:lesson.vocab.map(v=>v[0]+' — '+v[1]).join(' | '),rule:lesson.grammar,audio:lesson.audio,q:first.q,options:first.opts,correct:first.a,why:first.why,task:lesson.speaking,lesson};
 }
+function turkishA0Picture(word){
+ const key=String(word||'').toLocaleLowerCase('tr-TR').trim();
+ const drawings={
+ 'çay':'<svg viewBox="0 0 120 90" role="img" aria-label="فنجان چای" xmlns="http://www.w3.org/2000/svg"><path d="M24 38h57v25a17 17 0 0 1-17 17H41a17 17 0 0 1-17-17z" fill="#fff" stroke="#8b5b3c" stroke-width="3"/><path d="M81 44h10a12 12 0 0 1 0 24H80" fill="none" stroke="#8b5b3c" stroke-width="4"/><path d="M27 42h51" stroke="#a65f27" stroke-width="7"/><path d="M43 28c-7-8 5-10 0-19M59 28c-7-8 5-10 0-19" fill="none" stroke="#9aa4b2" stroke-width="3" stroke-linecap="round"/><path d="M15 82h86" stroke="#8b5b3c" stroke-width="4" stroke-linecap="round"/></svg>',
+ 'şişe':'<svg viewBox="0 0 120 90" role="img" aria-label="بطری آب" xmlns="http://www.w3.org/2000/svg"><path d="M48 10h24v13l8 10v43a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8V33l8-10z" fill="#d8f1ff" stroke="#4385ad" stroke-width="3"/><path d="M48 10h24v9H48z" fill="#4385ad"/><path d="M43 51h34v23H43z" fill="#8ed5f2" opacity=".8"/><path d="M53 37v8" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>',
+ 'güneş':'<svg viewBox="0 0 120 90" role="img" aria-label="خورشید" xmlns="http://www.w3.org/2000/svg"><g stroke="#e6a323" stroke-width="5" stroke-linecap="round"><path d="M60 7v12M60 71v12M17 45h12M91 45h12M30 15l9 9M81 66l9 9M90 15l-9 9M39 66l-9 9"/></g><circle cx="60" cy="45" r="23" fill="#ffd65a" stroke="#e6a323" stroke-width="3"/><path d="M51 42h1m16 0h1M52 54q8 7 16 0" stroke="#80551b" stroke-width="3" stroke-linecap="round"/></svg>',
+ 'dağ':'<svg viewBox="0 0 120 90" role="img" aria-label="کوه" xmlns="http://www.w3.org/2000/svg"><path d="M7 78 43 22l17 25 13-18 40 49z" fill="#7ba6a0" stroke="#476e6a" stroke-width="3" stroke-linejoin="round"/><path d="m33 38 10-16 12 18-9-4-5 5zM64 43l9-14 12 18-10-5-5 5z" fill="#fff" stroke="#d8e8ee" stroke-width="2"/><path d="M7 78h106" stroke="#476e6a" stroke-width="3"/></svg>',
+ 'çiçek':'<svg viewBox="0 0 120 90" role="img" aria-label="گل" xmlns="http://www.w3.org/2000/svg"><path d="M60 45v39" stroke="#39865b" stroke-width="5" stroke-linecap="round"/><path d="M60 67q-20-17-28 0 15 12 28 0M60 73q18-18 29-3-13 14-29 3" fill="#77bd7d" stroke="#39865b" stroke-width="2"/><g fill="#f28aa8" stroke="#cf587e" stroke-width="2"><ellipse cx="60" cy="22" rx="10" ry="15"/><ellipse cx="60" cy="48" rx="10" ry="15"/><ellipse cx="47" cy="35" rx="15" ry="10"/><ellipse cx="73" cy="35" rx="15" ry="10"/></g><circle cx="60" cy="35" r="9" fill="#ffd45d" stroke="#d49a2a" stroke-width="2"/></svg>',
+ 'ışık':'<svg viewBox="0 0 120 90" role="img" aria-label="لامپ روشن" xmlns="http://www.w3.org/2000/svg"><g stroke="#e4a72b" stroke-width="4" stroke-linecap="round"><path d="M60 4v9M22 19l7 7M98 19l-7 7M14 48h10M96 48h10"/></g><path d="M39 39a21 21 0 1 1 42 0c0 9-6 13-9 20H48c-3-7-9-11-9-20z" fill="#ffe58a" stroke="#d49b27" stroke-width="3"/><path d="M49 61h22v8H49zM51 72h18v6H51z" fill="#a6aeb8" stroke="#697386" stroke-width="2"/><path d="M52 42q8 9 16 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+ 'şeker':'<svg viewBox="0 0 120 90" role="img" aria-label="قند" xmlns="http://www.w3.org/2000/svg"><path d="m25 52 28-27 34 10-28 29z" fill="#fff" stroke="#aab5c3" stroke-width="3"/><path d="m25 52 34 12v17L25 68z" fill="#e9eef5" stroke="#aab5c3" stroke-width="3"/><path d="m59 64 28-29v18L59 81z" fill="#dfe7f0" stroke="#aab5c3" stroke-width="3"/></svg>',
+ 'cam':'<svg viewBox="0 0 120 90" role="img" aria-label="شیشه" xmlns="http://www.w3.org/2000/svg"><rect x="25" y="13" width="70" height="64" rx="7" fill="#d9f0fa" stroke="#5997b3" stroke-width="3"/><path d="M37 24v40" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>',
+ 'jilet':'<svg viewBox="0 0 120 90" role="img" aria-label="تیغ اصلاح" xmlns="http://www.w3.org/2000/svg"><rect x="28" y="15" width="64" height="20" rx="6" fill="#c7d1dc" stroke="#667789" stroke-width="3"/><path d="M38 35 53 78h14l15-43" fill="#8aa5bd" stroke="#667789" stroke-width="3"/><path d="M36 24h48" stroke="#fff" stroke-width="3"/></svg>'
+ };
+ return drawings[key]||'';
+}
 function renderTeacherLessonPanel(language,lesson,lessons){
  const isTr=language==='tr',prefix=isTr?'tr':'en',levelLessons=isTr?turkishLessons:languageLessons;
  const idx=lessons.indexOf(lesson),isTrA0=isTr&&lessons===turkishLessons.A0,isA2=lessons===levelLessons.A2,pack=isTrA0?getTurkishA0Pack(idx):(isA2?getA2TeacherPack(language,lesson,idx):null);
@@ -1810,7 +1832,7 @@ function renderTeacherLessonPanel(language,lesson,lessons){
 
  if(isTrA0){
   const full=pack.lesson;
-  const vocab=full.vocab.map(v=>'<div class="ry-vocab-item"><b dir="ltr" data-no-translate>'+safeText(v[0])+'</b><span>'+safeText(v[1])+'</span><small dir="ltr">'+safeText(v[2]||'')+'</small></div>').join('');
+  const vocab=full.vocab.map(v=>'<div class="ry-vocab-item ry-picture-card">'+(turkishA0Picture(v[0])?'<div class="ry-picture-art">'+turkishA0Picture(v[0])+'</div>':'')+'<b dir="ltr" data-no-translate>'+safeText(v[0])+'</b><span>'+safeText(v[1])+'</span><small dir="ltr">'+safeText(v[2]||'')+'</small></div>').join('');
   const dialogue=full.dialogue.map(row=>'<div class="ry-dialogue-line"><b>'+safeText(row[0])+'</b><p><span dir="ltr" data-no-translate>'+safeText(row[1])+'</span></p></div>').join('');
   const questions=full.activities.map((q,qi)=>'<section class="teacher-check ry-a0-question" data-a0-question="'+qi+'"><p><b>تمرین '+(qi+1)+'</b> · '+safeText(q.q)+'</p>'+q.opts.map((v,oi)=>'<button type="button" class="lang-option" data-a0-choice="'+oi+'">'+safeText(v)+'</button>').join('')+'<div class="ry-teacher-feedback" data-a0-feedback aria-live="polite">یک پاسخ را انتخاب کن.</div></section>').join('');
   return '<div class="lang-panel teacher-panel ry-structured-lesson" id="trTeacherPanel" data-structured-level="A0TR">'+
@@ -1823,7 +1845,8 @@ function renderTeacherLessonPanel(language,lesson,lessons){
    '<h4>۶. تمرین مکالمه</h4><div class="ry-output-task"><p>'+safeText(full.speaking)+'</p></div>'+
    '<h4>۷. تمرین نوشتن</h4><div class="ry-output-task"><p>'+safeText(full.writing)+'</p><textarea id="trA0LessonOutput" rows="4" placeholder="پاسخت را به ترکی بنویس..." dir="auto"></textarea></div>'+
    '<h4>۸. مرور درس</h4><p>'+safeText(full.review)+'</p>'+
-   '<div class="ry-grammar-card"><small>راهنمای تصویر آموزشی</small><p>'+safeText(full.imageBrief)+'</p></div>'+
+   '<div class="ry-output-task"><b>تمرین گفتاری</b><p>'+safeText(full.speaking)+'</p><label class="ry-a0-confirm"><input type="checkbox" id="trA0SpeakingDone"> تمرین گفتاری را انجام دادم</label></div>'+
+   '<div class="ry-grammar-card" id="trA0CompletionProgress" aria-live="polite">برای تکمیل درس، هر سه سؤال را درست پاسخ بده، تمرین گفتاری را تأیید کن و پاسخ نوشتاری را وارد کن.</div>'+
    '</div>';
  }
 
@@ -1849,6 +1872,9 @@ function bindTeacherLessonPanel(language,lesson){
  const isTrA0=panel.dataset.structuredLevel==='A0TR';
  if(isTrA0 || panel.dataset.structuredLevel==='A0EN'){
   const isEnglish=panel.dataset.structuredLevel==='A0EN',idx=(isEnglish?languageLessons.A0:turkishLessons.A0).indexOf(lesson),pack=isEnglish?getEnglishA0Pack(idx):getTurkishA0Pack(idx),full=pack.lesson;
+  const proofState={correct:new Set(),speaking:false,writing:false},proofBox=panel.querySelector('#trA0CompletionProgress');
+  const proofUpdate=()=>{if(isEnglish)return;const ready=proofState.correct.size===full.activities.length&&proofState.speaking&&proofState.writing;panel.dataset.a0Ready=ready?'true':'false';if(proofBox)proofBox.textContent=ready?'آفرین! همه تمرین‌ها تکمیل شد. حالا دکمهٔ «درس را یاد گرفتم» را بزن.':'پیشرفت تکمیل درس: '+proofState.correct.size+' از '+full.activities.length+' پاسخ درست · گفتاری: '+(proofState.speaking?'انجام شد':'باقی مانده')+' · نوشتاری: '+(proofState.writing?'انجام شد':'باقی مانده');};
+  if(!isEnglish){panel.querySelector('#trA0SpeakingDone')?.addEventListener('change',e=>{proofState.speaking=e.target.checked;proofUpdate();});const writing=panel.querySelector('#trA0LessonOutput');writing?.addEventListener('input',()=>{proofState.writing=writing.value.trim().length>=10;proofUpdate();});proofUpdate();}
   panel.querySelector(isEnglish?'[data-speak-en-a0]':'[data-speak-a0]')?.addEventListener('click',()=>speakLesson(pack.audio,isEnglish?'en-US':'tr-TR'));
   const qSelector=isEnglish?'[data-en-a0-question]':'[data-a0-question]',choiceAttr=isEnglish?'data-en-a0-choice':'data-a0-choice',feedbackSelector=isEnglish?'[data-en-a0-feedback]':'[data-a0-feedback]',retryAttr=isEnglish?'data-en-a0-retry':'data-a0-retry';
   panel.querySelectorAll(qSelector).forEach(section=>{
@@ -1857,8 +1883,8 @@ function bindTeacherLessonPanel(language,lesson){
     if(btn.disabled)return;
     const chosen=Number(btn.getAttribute(choiceAttr)),correct=chosen===q.a;
     buttons.forEach(b=>{b.disabled=true;b.style.borderColor=Number(b.getAttribute(choiceAttr))===q.a?'#16834f':'';});
-    if(correct){feedback.innerHTML='<b style="color:#16834f">آفرین! پاسخ درست است.</b><p>'+safeText(q.why)+'</p>';}
-    else{feedback.innerHTML='<b style="color:#9a6b20">این پاسخ درست نیست.</b><p>'+safeText(q.why)+'</p><button type="button" '+retryAttr+'>دوباره تلاش کن</button>';feedback.querySelector('button').addEventListener('click',()=>{buttons.forEach(b=>{b.disabled=false;b.style.borderColor='';});feedback.textContent='با توجه به توضیح معلم دوباره انتخاب کن.';bindChoices();});}
+    if(correct){if(!isEnglish){proofState.correct.add(qi);proofUpdate();}feedback.innerHTML='<b style="color:#16834f">آفرین! پاسخ درست است.</b><p>'+safeText(q.why)+'</p>';}
+    else{if(!isEnglish)proofState.correct.delete(qi);feedback.innerHTML='<b style="color:#9a6b20">این پاسخ درست نیست.</b><p>'+safeText(q.why)+'</p><button type="button" '+retryAttr+'>دوباره تلاش کن</button>';feedback.querySelector('button').addEventListener('click',()=>{buttons.forEach(b=>{b.disabled=false;b.style.borderColor='';});feedback.textContent='با توجه به توضیح معلم دوباره انتخاب کن.';bindChoices();});}
    }));
    bindChoices();
   });
@@ -2712,6 +2738,14 @@ renderTrDialogue();
 
 trEl('completeTurkishLesson').addEventListener('click',()=>{
  const status=trEl('turkishStatus');
+ if((turkishProfile?.level||'A0')==='A0'){
+  const panel=trEl('turkishLessonContent')?.querySelector('#trTeacherPanel');
+  if(!panel||panel.dataset.a0Ready!=='true'){status.textContent='برای دریافت امتیاز، ابتدا سه سؤال درس را درست پاسخ بده، تمرین گفتاری را تأیید کن و پاسخ نوشتاری را بنویس.';return;}
+  lessonProof.tr=Number(turkishProfile.lesson_index||0);
+  const button=trEl('completeTurkishLesson');button.disabled=true;
+  completeTurkishLesson().finally(()=>{const current=document.getElementById('completeTurkishLesson');if(current)current.disabled=false;});
+  return;
+ }
  status.textContent=window.rafighyarT('lessonPreparingTr');
  try{startLessonQuiz('tr');}
  catch(e){console.error('Turkish lesson quiz error:',e);status.textContent=window.rafighyarT('lessonOpenTr',{error:e?.message||String(e)});}
