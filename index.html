@@ -1498,7 +1498,15 @@ async function start(){
    const {data:refreshed,error:refreshError}=await supabaseClient.auth.refreshSession();
    if(refreshError)throw refreshError;
    if(refreshed?.session?.user)user=refreshed.session.user;
-   updateGoogleLinkUi('اتصال گوگل با همان شناسه حساب انجام شد. نشست حساب به‌روزرسانی شد. ✓');
+   if(user.id!==expectedGoogleUserId)throw new Error('شناسه حساب پس از تازه‌سازی نشست تغییر کرده است؛ اتصال تأیید نشد.');
+   const {data:verified,error:verifyError}=await supabaseClient.auth.getUser();
+   if(verifyError)throw verifyError;
+   if(!verified?.user?.identities?.some(identity=>identity?.provider==='google')){
+    updateGoogleLinkUi('گوگل هنوز به این حساب متصل نشده است. اگر عملیات را لغو کردی، دوباره تلاش کن.');
+    throw new Error('هویت گوگل در حساب تأیید نشد.');
+   }
+   user=verified.user;
+   updateGoogleLinkUi('اتصال گوگل با همان شناسه حساب تأیید شد. نشست حساب به‌روزرسانی شد. ✓');
   }else{
    updateGoogleLinkUi();
   }
