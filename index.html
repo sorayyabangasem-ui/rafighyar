@@ -256,6 +256,21 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
 @media(max-width:380px){.ry-vocab-grid{grid-template-columns:1fr}}
 </style>
 
+<style id="ry-smart-dictionary-style">
+.ry-dictionary-page input[type=search]{width:100%;padding:13px;border:1px solid #dfe2f2;border-radius:13px;font:inherit;margin:10px 0;background:#fbfcff;color:var(--ink)}
+.ry-dictionary-page label{display:block;font-size:13px;font-weight:700;margin-top:12px}
+.ry-dict-result{padding:14px;margin:10px 0;border:1px solid var(--line);border-radius:15px;background:#fafbff}
+.ry-dict-result-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ry-dict-result-head strong{font-size:19px;color:var(--purple);direction:ltr;unicode-bidi:plaintext}
+.ry-dict-result p{line-height:1.8;margin:8px 0}
+.ry-dict-result .ry-dict-example{padding:9px;border-radius:10px;background:#f0f3ff;direction:ltr;text-align:left}
+.ry-dict-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ry-dict-actions button{flex:1;min-width:110px;font-size:12px;padding:9px}
+.ry-dict-inline{display:inline;border:0;min-height:0;padding:0 2px;margin:0;border-radius:4px;background:#eeeaff;color:#5146c8;font:inherit;font-weight:700;text-decoration:underline;text-decoration-style:dotted;box-shadow:none;cursor:pointer}
+.ry-dict-inline:focus-visible{outline:2px solid #8e85f5}
+body.ry-dark .ry-dict-result,body.ry-dark .ry-dict-result .ry-dict-example{background:#293149;color:var(--ink);border-color:#414966}
+body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var(--ink);border-color:#414966}
+</style>
 </head>
 <body>
 <header class="ry-header"><div class="ry-brand"><h1 class="ry-brand-title"><span class="ry-logo-mark" aria-hidden="true"><span>✦</span><i></i></span><span>رفیق‌یار</span></h1><p>هر روز یک قدم بهتر؛ برنامه‌ریزی، یادگیری و سرگرمی</p></div><button type="button" id="ryBackButton" class="ry-back-button" aria-label="بازگشت به صفحه قبل" title="بازگشت به صفحه قبل" hidden><span aria-hidden="true">←</span></button><div class="ry-overflow-wrap"><button type="button" id="ryOverflowButton" class="ry-overflow-button" aria-label="تنظیمات و گزینه‌های بیشتر" aria-expanded="false">⋮</button><div id="ryOverflowMenu" class="ry-overflow-menu" hidden><button type="button" data-ry-go="settings">⚙️ <span data-ry-label="settings">تنظیمات</span></button><button type="button" data-ry-go="personalize">🎨 <span data-ry-label="personalize">شخصی‌سازی</span></button><button type="button" data-ry-go="store">🪙 <span data-ry-label="store">فروشگاه و کیف پول</span></button></div></div></header>
@@ -272,6 +287,7 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
   <button type="button" class="ry-profile-link" data-ry-go="education"><span>🧭</span><span><b>انتخاب سطح و آزمون تعیین سطح</b><small>تنظیم مسیر یادگیری</small></span><i>‹</i></button>
   <button type="button" class="ry-profile-link" data-ry-go="education"><span>🤖</span><span><b>استاد راهنمای هوشمند</b><small>راهنمایی آموزشی در درس‌ها</small></span><i>‹</i></button>
   <button type="button" class="ry-profile-link" data-ry-go="home" data-ry-target="dailyWordCard"><span>📖</span><span><b>واژه‌نامه روزانه</b><small>واژه و مثال آموزشی امروز</small></span><i>‹</i></button>
+  <button type="button" class="ry-profile-link" data-ry-go="dictionary"><span>📖</span><span><b>دیکشنری هوشمند</b><small>جست‌وجو، تلفظ و کلمات ذخیره‌شده</small></span><i>‹</i></button>
   <button type="button" class="ry-profile-link" data-ry-go="friends"><span>🌐</span><span><b>فهرست آنلاین و رتبه‌بندی</b><small>دوستان و جدول امتیازها</small></span><i>‹</i></button>
   <button type="button" class="ry-profile-link" data-ry-go="help"><span>💬</span><span><b>پشتیبانی، قوانین و درباره رفیق‌یار</b><small>راهنما و اصول استفاده</small></span><i>‹</i></button>
   <button type="button" class="ry-profile-link" data-ry-go="personalize"><span>🌙</span><span><b>حالت شب و ظاهر برنامه</b><small>شخصی‌سازی تجربه کاربری</small></span><i>‹</i></button>
@@ -503,6 +519,18 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
  <button type="button" class="ry-help-back" data-ry-go="profile">بازگشت به پروفایل</button>
 </section>
 
+<section class="card ry-dictionary-page" id="ryDictionaryPage" data-ry-page="dictionary">
+ <h2>📚 دیکشنری هوشمند رفیق‌یار</h2>
+ <p class="lang-muted">واژهٔ انگلیسی یا ترکی را جست‌وجو کن، معنی فارسی و مثال را ببین و تلفظش را بشنو.</p>
+ <label for="ryDictLanguage">زبان دیکشنری</label>
+ <select id="ryDictLanguage" class="preference-select"><option value="en">🇬🇧 انگلیسی</option><option value="tr">🇹🇷 ترکی استانبولی</option></select>
+ <input id="ryDictSearch" type="search" placeholder="کلمه را بنویس..." autocomplete="off" aria-label="جست‌وجوی واژه">
+ <div class="lang-actions"><button type="button" id="ryDictSearchButton">جست‌وجو</button><button type="button" id="ryDictShowFavorites">⭐ کلمات موردعلاقه</button></div>
+ <div id="ryDictStatus" class="lang-muted" role="status" aria-live="polite">برای شروع، یک کلمه جست‌وجو کن.</div>
+ <div id="ryDictResults" aria-live="polite"></div>
+ <div id="ryDictFavorites" hidden><h3>⭐ کلمات ذخیره‌شده</h3><div id="ryDictFavoriteList"></div></div>
+ <button type="button" class="ry-language-back" data-ry-go="education">بازگشت به آموزش</button>
+</section>
  <nav class="ry-bottom-nav" aria-label="منوی اصلی">
  <button type="button" data-ry-go="home"><span>⌂</span><small data-ry-label="home">خانه</small></button>
  <button type="button" data-ry-go="education"><span>📚</span><small data-ry-label="education">آموزش</small></button>
@@ -530,7 +558,7 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
  assign('#languageAcademy','education');assign('#turkishAcademy','education');assign('#friendsCard','friends');
  const firstProfile=sections.find(x=>x.querySelector('#profileCard'));if(firstProfile)firstProfile.dataset.ryPage='profile';
  sections.forEach(el=>{if(el.dataset.ryPage){el.classList.remove('ry-page-active');}});
- const pageNames=['home','education','library','competitions','friends','profile','settings','personalize','store','help'];
+ const pageNames=['home','education','library','competitions','friends','profile','settings','personalize','store','help','dictionary'];
  let current='home';
  const pageStack=[];
  const backButton=document.getElementById('ryBackButton');
@@ -3085,5 +3113,95 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
  chooser.hidden=false;
  chooser.querySelectorAll('[data-ry-select-language]').forEach(button=>button.addEventListener('click',()=>openLanguage(button.dataset.rySelectLanguage)));
 })();
-</script></body>
+</script><script id="ry-smart-dictionary-script">
+(()=> {
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const langSelect=$('ryDictLanguage'),search=$('ryDictSearch'),results=$('ryDictResults'),status=$('ryDictStatus'),favorites=$('ryDictFavorites'),favoriteList=$('ryDictFavoriteList');
+ if(!langSelect||!search||!results)return;
+ const words={en:[],tr:[]};
+ const add=(lang,word,meaning,example,exampleFa)=>{
+  word=String(word||'').trim();meaning=String(meaning||'').trim();
+  if(!word||!meaning||word.length>90)return;
+  const key=word.toLocaleLowerCase(lang==='tr'?'tr-TR':'en-US');
+  const existing=words[lang].find(x=>x.key===key);
+  if(existing){if(!existing.example&&example)existing.example=example;if(!existing.exampleFa&&exampleFa)existing.exampleFa=exampleFa;return;}
+  words[lang].push({key,word,meaning,example:String(example||''),exampleFa:String(exampleFa||''),lang});
+ };
+ function loadSource(lang,bank){
+  if(!bank||typeof bank!=='object')return;
+  Object.keys(bank).forEach(level=>{
+   const rows=bank[level];if(!Array.isArray(rows))return;
+   rows.forEach(row=>{if(Array.isArray(row))add(lang,row[0],row[1],row[2],row[3]);});
+  });
+ }
+ try{
+  if(typeof languageLessons!=='undefined')loadSource('en',languageLessons);
+  if(typeof turkishLessons!=='undefined')loadSource('tr',turkishLessons);
+  if(typeof getEnglishA0Pack==='function'&&typeof languageLessons!=='undefined')languageLessons.A0?.forEach((_,i)=>{try{const p=getEnglishA0Pack(i)?.lesson;p?.vocab?.forEach(v=>add('en',v[0],v[1],p.dialogue?.[0]?.[1]||'',p.dialogue?.[0]?.[0]||''));}catch(e){}});
+  if(typeof getTurkishA0Pack==='function'&&typeof turkishLessons!=='undefined')turkishLessons.A0?.forEach((_,i)=>{try{const p=getTurkishA0Pack(i)?.lesson;p?.vocab?.forEach(v=>add('tr',v[0],v[1],p.dialogue?.[0]?.[1]||'',p.dialogue?.[0]?.[0]||''));}catch(e){}});
+ }catch(e){console.warn('Dictionary source load:',e);}
+ const storageKey=()=> 'ry-smart-dictionary-v1-'+(typeof user!=='undefined'&&user?.id?user.id:'guest');
+ const readFavorites=()=>{try{const v=JSON.parse(localStorage.getItem(storageKey())||'[]');return Array.isArray(v)?v:[];}catch(e){return[];}};
+ const saveFavorites=v=>{try{localStorage.setItem(storageKey(),JSON.stringify(v.slice(0,500)));}catch(e){status.textContent='فضای ذخیره‌سازی دستگاه در دسترس نیست.';}};
+ const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const speak=(entry)=>{
+  if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){status.textContent='پخش تلفظ در این مرورگر پشتیبانی نمی‌شود.';return;}
+  window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(entry.word);u.lang=entry.lang==='tr'?'tr-TR':'en-US';u.rate=.82;window.speechSynthesis.speak(u);
+ };
+ const card=entry=>{
+  const saved=readFavorites().some(x=>x.lang===entry.lang&&x.key===entry.key);
+  return '<article class="ry-dict-result"><div class="ry-dict-result-head"><strong>'+escapeHtml(entry.word)+'</strong><small>'+(entry.lang==='en'?'🇬🇧 انگلیسی':'🇹🇷 ترکی استانبولی')+'</small></div><p><b>معنی فارسی:</b> '+escapeHtml(entry.meaning)+'</p>'+
+   (entry.example?'<p class="ry-dict-example">'+escapeHtml(entry.example)+'</p>':'')+(entry.exampleFa?'<small>'+escapeHtml(entry.exampleFa)+'</small>':'')+
+   '<div class="ry-dict-actions"><button type="button" data-dict-speak="'+escapeHtml(entry.key)+'" data-dict-lang="'+entry.lang+'">🔊 شنیدن تلفظ</button><button type="button" data-dict-fav="'+escapeHtml(entry.key)+'" data-dict-lang="'+entry.lang+'">'+(saved?'★ حذف از علاقه‌مندی‌ها':'☆ ذخیره کلمه')+'</button></div></article>';
+ };
+ const find=(lang,q)=>{const normalized=q.toLocaleLowerCase(lang==='tr'?'tr-TR':'en-US').trim();return words[lang].filter(x=>x.key===normalized||x.word.toLocaleLowerCase(lang==='tr'?'tr-TR':'en-US').includes(normalized)).sort((a,b)=>(a.key===normalized?-1:0)-(b.key===normalized?-1:0)).slice(0,30);};
+ function searchWords(q){favorites.hidden=true;const lang=langSelect.value;const found=find(lang,q);results.innerHTML=found.map(card).join('');status.textContent=found.length?found.length+' واژه پیدا شد.':'واژه‌ای در واژگان فعلی رفیق‌یار پیدا نشد؛ فعلاً جست‌وجو در بانک آموزشی برنامه انجام می‌شود.';}
+ function showFavorites(){results.innerHTML='';favorites.hidden=false;const saved=readFavorites();favoriteList.innerHTML=saved.map(x=>{const found=words[x.lang]?.find(w=>w.key===x.key);return found?card(found):'';}).join('');status.textContent='کلمات موردعلاقه روی همین دستگاه ذخیره می‌شوند.';if(!favoriteList.innerHTML)favoriteList.innerHTML='<p class="lang-muted">هنوز کلمه‌ای ذخیره نکرده‌ای.</p>';}
+ function openWord(lang,word){langSelect.value=lang;search.value=word;document.querySelector('[data-ry-go="dictionary"]')?.click();requestAnimationFrame(()=>{searchWords(word);search.focus({preventScroll:true});});}
+ $('ryDictSearchButton')?.addEventListener('click',()=>{const q=search.value.trim();if(q)searchWords(q);});
+ search.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const q=search.value.trim();if(q)searchWords(q);}});
+ $('ryDictShowFavorites')?.addEventListener('click',showFavorites);
+ document.addEventListener('click',e=>{
+  const speakBtn=e.target.closest('[data-dict-speak]');
+  if(speakBtn){const entry=words[speakBtn.dataset.dictLang]?.find(x=>x.key===speakBtn.dataset.dictSpeak);if(entry)speak(entry);return;}
+  const favBtn=e.target.closest('[data-dict-fav]');
+  if(favBtn){const lang=favBtn.dataset.dictLang,key=favBtn.dataset.dictFav,entry=words[lang]?.find(x=>x.key===key);if(!entry)return;let saved=readFavorites();const exists=saved.some(x=>x.lang===lang&&x.key===key);saved=exists?saved.filter(x=>!(x.lang===lang&&x.key===key)):[...saved,{lang,key}];saveFavorites(saved);if(favorites.hidden)searchWords(search.value.trim());else showFavorites();return;}
+  const inline=e.target.closest('[data-ry-dict-word]');
+  if(inline){openWord(inline.dataset.ryDictLang,inline.dataset.ryDictWord);}
+ });
+ function decorate(container,lang){
+  if(!container)return;
+  const entries=words[lang].slice().sort((a,b)=>b.word.length-a.word.length);
+  if(!entries.length)return;
+  let pattern;
+  try{pattern=new RegExp('(^|[^\\p{L}\\p{N}_])('+entries.map(x=>x.word.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\</body>')).join('|')+')(?=$|[^\\p{L}\\p{N}_])','giu');}catch(e){return;}
+  const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT,{acceptNode(node){
+   const p=node.parentElement;if(!p||p.closest('button,a,textarea,input,select,script,style,[data-ry-dict-word],.ry-dict-inline'))return NodeFilter.FILTER_REJECT;
+   if(!node.nodeValue.trim())return NodeFilter.FILTER_REJECT;
+   return NodeFilter.FILTER_ACCEPT;
+  }});
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(node=>{
+   const text=node.nodeValue;pattern.lastIndex=0;if(!pattern.test(text))return;pattern.lastIndex=0;
+   const frag=document.createDocumentFragment();let last=0,m;
+   while((m=pattern.exec(text))){const start=m.index+m[1].length,end=start+m[2].length;if(start>last)frag.append(document.createTextNode(text.slice(last,start)));const term=m[2],entry=words[lang].find(x=>x.key===term.toLocaleLowerCase(lang==='tr'?'tr-TR':'en-US'));if(entry){const b=document.createElement('button');b.type='button';b.className='ry-dict-inline';b.dataset.ryDictWord=entry.word;b.dataset.ryDictLang=lang;b.textContent=term;frag.append(b);}else frag.append(document.createTextNode(term));last=end;}
+   if(last<text.length)frag.append(document.createTextNode(text.slice(last)));node.replaceWith(frag);
+  });
+ }
+ const observe=()=>{
+  const en=$('languageLessonContent'),tr=$('turkishLessonContent');
+  if(en&&!en.dataset.ryDictObserved){en.dataset.ryDictObserved='1';new MutationObserver(()=>{if(en.isConnected)decorate(en,'en');}).observe(en,{childList:true,subtree:true});decorate(en,'en');}
+  if(tr&&!tr.dataset.ryDictObserved){tr.dataset.ryDictObserved='1';new MutationObserver(()=>{if(tr.isConnected)decorate(tr,'tr');}).observe(tr,{childList:true,subtree:true});decorate(tr,'tr');}
+ };
+ observe();
+ document.querySelectorAll('.ry-academy-tools').forEach(tool=>{
+  if(tool.querySelector('[data-ry-open-dictionary]'))return;
+  const b=document.createElement('button');b.type='button';b.dataset.ryOpenDictionary='1';b.innerHTML='📖<b>دیکشنری هوشمند</b><small>جست‌وجو و کلمات ذخیره‌شده</small>';b.addEventListener('click',()=>document.querySelector('[data-ry-go="dictionary"]')?.click());tool.appendChild(b);
+ });
+ window.ryOpenDictionary=openWord;
+ window.ryDictionaryStats={english:words.en.length,turkish:words.tr.length};
+})();
+</script>
+</body>
 </html>
