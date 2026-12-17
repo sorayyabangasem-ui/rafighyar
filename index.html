@@ -541,7 +541,7 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
  const renderPage=(page)=>{
   if(!pageNames.includes(page))page='home';
   current=page;
-  try{localStorage.setItem('ryLastPageV1',page);sessionStorage.setItem('ryLastPageV1',page);history.replaceState(null,'',location.pathname+location.search+'#ry-page='+page);}catch(e){}
+  try{localStorage.setItem('ryLastPageV1',page);sessionStorage.setItem('ryLastPageV1',page);history.replaceState({ryPage:page},'',location.pathname+location.search+'#ry-page='+page);}catch(e){}
   main.querySelectorAll(':scope > [data-ry-page]').forEach(el=>el.classList.toggle('ry-page-active',el.dataset.ryPage===page));
   document.querySelectorAll('.ry-bottom-nav [data-ry-go]').forEach(b=>b.classList.toggle('ry-active',b.dataset.ryGo===page));
   const menu=document.getElementById('ryOverflowMenu');if(menu)menu.hidden=true;
@@ -573,8 +573,10 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
   event.stopImmediatePropagation();
   if(current!=='home')goBack();
  },true);
- let initialPage='home';try{const hashPage=new URLSearchParams(location.hash.slice(1)).get('ry-page');const savedPage=hashPage||sessionStorage.getItem('ryLastPageV1')||localStorage.getItem('ryLastPageV1');if(pageNames.includes(savedPage))initialPage=savedPage;}catch(e){}
+ let initialPage='home';try{const hashPage=new URLSearchParams(location.hash.replace(/^#/,'')).get('ry-page');const statePage=history.state?.ryPage;const savedPage=hashPage||statePage||sessionStorage.getItem('ryLastPageV1')||localStorage.getItem('ryLastPageV1');if(pageNames.includes(savedPage))initialPage=savedPage;}catch(e){}
  renderPage(initialPage);
+ window.addEventListener('pageshow',()=>{try{const hashPage=new URLSearchParams(location.hash.replace(/^#/,'')).get('ry-page');const savedPage=hashPage||history.state?.ryPage||sessionStorage.getItem('ryLastPageV1')||localStorage.getItem('ryLastPageV1');if(pageNames.includes(savedPage)&&savedPage!==current)renderPage(savedPage);}catch(e){}});
+ window.addEventListener('popstate',()=>{try{const hashPage=new URLSearchParams(location.hash.replace(/^#/,'')).get('ry-page');if(pageNames.includes(hashPage)&&hashPage!==current)renderPage(hashPage);}catch(e){}});
  document.querySelectorAll('[data-ry-go]').forEach(b=>b.addEventListener('click',()=>{
   const target=b.dataset.ryTarget;
   go(b.dataset.ryGo);
@@ -1066,7 +1068,7 @@ async function withTimeout(task,label,ms=12000){
 }
 
 let coinBalance=0, avatarCatalog=[], customAvatarCatalog=[], ownedAvatarKeys=new Set(), avatarFilter='all';
-document.getElementById('profileBuyCoins')?.addEventListener('click',()=>{const wallet=document.getElementById('coinWalletCard');wallet?.scrollIntoView({behavior:'smooth',block:'start'});const status=document.getElementById('coinStatus');if(status)status.textContent=window.rafighyarT('coinPurchaseUnavailable');});
+document.getElementById('profileBuyCoins')?.addEventListener('click',()=>{const storeNav=document.querySelector('.ry-bottom-nav [data-ry-go="store"]');if(storeNav){storeNav.click();}else{const wallet=document.getElementById('coinWalletCard');if(wallet){document.querySelectorAll('.ry-main>[data-ry-page]').forEach(el=>el.classList.toggle('ry-page-active',el.dataset.ryPage==='store'));wallet.classList.add('ry-page-active');}try{localStorage.setItem('ryLastPageV1','store');sessionStorage.setItem('ryLastPageV1','store');history.replaceState({ryPage:'store'},'',location.pathname+location.search+'#ry-page=store');}catch(e){}}requestAnimationFrame(()=>document.getElementById('coinWalletCard')?.scrollIntoView({behavior:'smooth',block:'start'}));const status=document.getElementById('coinStatus');if(status)status.textContent=window.rafighyarT('coinPurchaseUnavailable');});
 async function refreshWalletAndStore(){
  if(!user)return;
  const [walletResult,catalogResult,inventoryResult,customResult]=await Promise.all([
