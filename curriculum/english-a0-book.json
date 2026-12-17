@@ -4,8 +4,8 @@
   "language": "en-US",
   "interfaceLanguage": "fa",
   "level": "A0",
-  "status": "authored-content-draft",
-  "note": "محتوای تألیفی مقدماتی؛ هنوز به رابط کاربری متصل نشده است. صدا با موتور گفتار مرورگر پخش می‌شود و تصویرها فعلاً شرح تصویر هستند، نه فایل تصویری واقعی. بازبینی مدرس انگلیسی پیش از انتشار عمومی توصیه می‌شود.",
+  "status": "ui-integrated-draft",
+  "note": "محتوای A0 در رابط رفیق‌یار به‌صورت واژگان تصویری برداری، تلفظ مرورگر، مکالمه، گرامر نمونه‌دار، تمرین گفتاری و نوشتاری و آزمون متصل شده است. تلفظ با موتور گفتار مرورگر اجرا می‌شود و کیفیت آن به دستگاه و مرورگر بستگی دارد؛ تصاویر، تصویرسازی برداری اختصاصی هستند نه عکس واقعی. بازبینی مدرس پیش از انتشار عمومی توصیه می‌شود.",
   "learningOutcomes": [
     "سلام و احوال‌پرسی",
     "شناخت حروف و اعداد پایه",
@@ -68,41 +68,42 @@
       "activities": [
         {
           "type": "mcq",
-          "q": "برای سلام کردن چه می‌گوییم؟",
+          "q": "What does “Hello” mean? ",
           "opts": [
-            "Hello",
-            "Book",
-            "Blue"
+            "سلام",
+            "خداحافظ",
+            "کتاب"
           ],
           "a": 0,
-          "why": "Hello یعنی سلام."
+          "why": "Hello is a greeting; it means سلام."
         },
         {
           "type": "mcq",
-          "q": "کدام تمرین به هدف این درس کمک می‌کند؟",
+          "q": "How can you answer “How are you?”",
           "opts": [
-            "تمرین واژه‌ها و جمله‌های همین درس",
-            "حفظ واژه‌های نامرتبط",
-            "نادیده گرفتن تلفظ"
+            "I'm fine, thank you.",
+            "Good night.",
+            "My name is book."
           ],
           "a": 0,
-          "why": "تمرین هدفمند با واژه‌ها و جمله‌های همین درس باعث تثبیت یادگیری می‌شود."
+          "why": "I'm fine, thank you is a natural answer about how you feel."
         },
         {
           "type": "mcq",
-          "q": "پس از شنیدن نمونه‌ها چه کار مفیدی انجام می‌دهی؟",
+          "q": "When do we say “Good morning”?",
           "opts": [
-            "تکرار با صدای بلند",
-            "رد کردن تمرین",
-            "حذف واژه‌ها"
+            "In the morning",
+            "Before sleeping",
+            "When asking the price"
           ],
           "a": 0,
-          "why": "شنیدن و تکرار به تقویت تلفظ و یادآوری کمک می‌کند."
+          "why": "Good morning is a greeting used in the morning."
         }
       ],
       "speaking": "به دو نفر سلام کن و حالشان را بپرس.",
       "writing": "یک گفت‌وگوی دوخطی سلام بنویس.",
-      "review": "عبارت‌های سلام و خداحافظی را بدون نگاه کردن بگو."
+      "review": "عبارت‌های سلام و خداحافظی را بدون نگاه کردن بگو.",
+      "grammarExample": "Hello! How are you? — I'm fine, thank you."
     },
     {
       "n": 2,
@@ -143,41 +144,42 @@
       "activities": [
         {
           "type": "mcq",
-          "q": "کدام واژه با صدای B شروع می‌شود؟",
+          "q": "Which word begins with the letter B?",
           "opts": [
             "Book",
             "Apple",
             "Egg"
           ],
           "a": 0,
-          "why": "Book با حرف B شروع می‌شود."
+          "why": "Book begins with the letter B."
         },
         {
           "type": "mcq",
-          "q": "کدام تمرین به هدف این درس کمک می‌کند؟",
+          "q": "Which letter comes after B?",
           "opts": [
-            "تمرین واژه‌ها و جمله‌های همین درس",
-            "حفظ واژه‌های نامرتبط",
-            "نادیده گرفتن تلفظ"
+            "C",
+            "A",
+            "D"
           ],
           "a": 0,
-          "why": "تمرین هدفمند با واژه‌ها و جمله‌های همین درس باعث تثبیت یادگیری می‌شود."
+          "why": "The alphabet order here is A, B, C, D."
         },
         {
           "type": "mcq",
-          "q": "پس از شنیدن نمونه‌ها چه کار مفیدی انجام می‌دهی؟",
+          "q": "Which word begins with the letter A?",
           "opts": [
-            "تکرار با صدای بلند",
-            "رد کردن تمرین",
-            "حذف واژه‌ها"
+            "Apple",
+            "Book",
+            "Dog"
           ],
           "a": 0,
-          "why": "شنیدن و تکرار به تقویت تلفظ و یادآوری کمک می‌کند."
+          "why": "Apple begins with A."
         }
       ],
       "speaking": "حروف A تا D را بلند بخوان.",
       "writing": "چهار حرف A تا D را بنویس.",
-      "review": "حروف را با صدای آغازین واژه‌ها مرور کن."
+      "review": "حروف را با صدای آغازین واژه‌ها مرور کن.",
+      "grammarExample": "A is for apple. B is for book."
     },
     {
       "n": 3,
@@ -218,41 +220,42 @@
       "activities": [
         {
           "type": "mcq",
-          "q": "عدد two یعنی چه؟",
+          "q": "What number is “two”?",
           "opts": [
-            "دو",
-            "سه",
-            "پنج"
+            "2",
+            "3",
+            "5"
           ],
           "a": 0,
-          "why": "Two یعنی دو."
+          "why": "Two is the number 2."
         },
         {
           "type": "mcq",
-          "q": "کدام تمرین به هدف این درس کمک می‌کند؟",
+          "q": "How do you say 3 in English?",
           "opts": [
-            "تمرین واژه‌ها و جمله‌های همین درس",
-            "حفظ واژه‌های نامرتبط",
-            "نادیده گرفتن تلفظ"
+            "three",
+            "one",
+            "zero"
           ],
           "a": 0,
-          "why": "تمرین هدفمند با واژه‌ها و جمله‌های همین درس باعث تثبیت یادگیری می‌شود."
+          "why": "Three is the English word for 3."
         },
         {
           "type": "mcq",
-          "q": "پس از شنیدن نمونه‌ها چه کار مفیدی انجام می‌دهی؟",
+          "q": "Complete the answer: How many apples? — ___ apples.",
           "opts": [
-            "تکرار با صدای بلند",
-            "رد کردن تمرین",
-            "حذف واژه‌ها"
+            "Three",
+            "Blue",
+            "Good"
           ],
           "a": 0,
-          "why": "شنیدن و تکرار به تقویت تلفظ و یادآوری کمک می‌کند."
+          "why": "Three apples answers the question about quantity."
         }
       ],
       "speaking": "اشیای اطرافت را تا ده بشمار.",
       "writing": "اعداد یک تا پنج را با حروف انگلیسی بنویس.",
-      "review": "اعداد را از صفر تا ده بلند بشمار."
+      "review": "اعداد را از صفر تا ده بلند بشمار.",
+      "grammarExample": "I have two books. · Three apples."
     },
     {
       "n": 4,
@@ -293,41 +296,42 @@
       "activities": [
         {
           "type": "mcq",
-          "q": "کدام واژه به معنی آبی است؟",
+          "q": "Which word means آبی?",
           "opts": [
-            "Blue",
-            "Green",
-            "Red"
+            "blue",
+            "green",
+            "red"
           ],
           "a": 0,
-          "why": "Blue یعنی آبی."
+          "why": "Blue means آبی."
         },
         {
           "type": "mcq",
-          "q": "کدام تمرین به هدف این درس کمک می‌کند؟",
+          "q": "What colour is grass usually?",
           "opts": [
-            "تمرین واژه‌ها و جمله‌های همین درس",
-            "حفظ واژه‌های نامرتبط",
-            "نادیده گرفتن تلفظ"
+            "green",
+            "yellow",
+            "red"
           ],
           "a": 0,
-          "why": "تمرین هدفمند با واژه‌ها و جمله‌های همین درس باعث تثبیت یادگیری می‌شود."
+          "why": "Grass is usually green."
         },
         {
           "type": "mcq",
-          "q": "پس از شنیدن نمونه‌ها چه کار مفیدی انجام می‌دهی؟",
+          "q": "Which word names the colour of a ripe lemon?",
           "opts": [
-            "تکرار با صدای بلند",
-            "رد کردن تمرین",
-            "حذف واژه‌ها"
+            "yellow",
+            "blue",
+            "green"
           ],
           "a": 0,
-          "why": "شنیدن و تکرار به تقویت تلفظ و یادآوری کمک می‌کند."
+          "why": "Yellow is the usual colour of a ripe lemon."
         }
       ],
       "speaking": "سه شیء اطرافت را با رنگشان توصیف کن.",
       "writing": "چهار رنگ را به انگلیسی بنویس.",
-      "review": "در اتاق پنج رنگ پیدا کن و نام ببر."
+      "review": "در اتاق پنج رنگ پیدا کن و نام ببر.",
+      "grammarExample": "The sky is blue. · A red apple."
     },
     {
       "n": 5,
@@ -368,41 +372,42 @@
       "activities": [
         {
           "type": "mcq",
-          "q": "معنی sister چیست؟",
+          "q": "What does “father” mean?",
           "opts": [
-            "خواهر",
-            "برادر",
-            "مادر"
+            "پدر",
+            "مادر",
+            "خواهر"
           ],
           "a": 0,
-          "why": "Sister یعنی خواهر."
+          "why": "Father means پدر."
         },
         {
           "type": "mcq",
-          "q": "کدام تمرین به هدف این درس کمک می‌کند؟",
+          "q": "Which word means خواهر?",
           "opts": [
-            "تمرین واژه‌ها و جمله‌های همین درس",
-            "حفظ واژه‌های نامرتبط",
-            "نادیده گرفتن تلفظ"
+            "sister",
+            "brother",
+            "mother"
           ],
           "a": 0,
-          "why": "تمرین هدفمند با واژه‌ها و جمله‌های همین درس باعث تثبیت یادگیری می‌شود."
+          "why": "Sister means خواهر."
         },
         {
           "type": "mcq",
-          "q": "پس از شنیدن نمونه‌ها چه کار مفیدی انجام می‌دهی؟",
+          "q": "Complete: This is my ___. (برادر)",
           "opts": [
-            "تکرار با صدای بلند",
-            "رد کردن تمرین",
-            "حذف واژه‌ها"
+            "brother",
+            "father",
+            "mother"
           ],
           "a": 0,
-          "why": "شنیدن و تکرار به تقویت تلفظ و یادآوری کمک می‌کند."
+          "why": "Brother means برادر."
         }
       ],
       "speaking": "با جمله This is my ... یکی از اعضای خانواده را معرفی کن.",
       "writing": "دو جمله درباره خانواده بنویس.",
-      "review": "چهار عضو خانواده را نام ببر."
+      "review": "چهار عضو خانواده را نام ببر.",
+      "grammarExample": "This is my mother. · This is my brother."
     },
     {
       "n": 6,
@@ -443,41 +448,42 @@
       "activities": [
         {
           "type": "mcq",
-          "q": "برای گفتن «من اهل ایران هستم» کدام جمله درست است؟",
+          "q": "Which sentence means «من اهل ایران هستم»?",
           "opts": [
             "I am from Iran.",
             "I from Iran.",
             "I is Iran."
           ],
           "a": 0,
-          "why": "ساختار درست I am from Iran است."
+          "why": "The correct structure is I am from + place."
         },
         {
           "type": "mcq",
-          "q": "کدام تمرین به هدف این درس کمک می‌کند؟",
+          "q": "How do you say «اسم من سارا است»?",
           "opts": [
-            "تمرین واژه‌ها و جمله‌های همین درس",
-            "حفظ واژه‌های نامرتبط",
-            "نادیده گرفتن تلفظ"
+            "My name is Sara.",
+            "I name Sara.",
+            "My Sara name."
           ],
           "a": 0,
-          "why": "تمرین هدفمند با واژه‌ها و جمله‌های همین درس باعث تثبیت یادگیری می‌شود."
+          "why": "My name is ... is the standard introduction."
         },
         {
           "type": "mcq",
-          "q": "پس از شنیدن نمونه‌ها چه کار مفیدی انجام می‌دهی؟",
+          "q": "What does “Nice to meet you” express?",
           "opts": [
-            "تکرار با صدای بلند",
-            "رد کردن تمرین",
-            "حذف واژه‌ها"
+            "خوشوقتم از آشنایی",
+            "من اهل اینجا هستم",
+            "حالت چطور است"
           ],
           "a": 0,
-          "why": "شنیدن و تکرار به تقویت تلفظ و یادآوری کمک می‌کند."
+          "why": "Nice to meet you is said when meeting someone."
         }
       ],
       "speaking": "خودت را با نام و کشور معرفی کن.",
       "writing": "سه جمله درباره نام، کشور و زبانت بنویس.",
-      "review": "معرفی خودت را با صدای بلند تمرین کن."
+      "review": "معرفی خودت را با صدای بلند تمرین کن.",
+      "grammarExample": "My name is Sara. · I am from Iran."
     },
     {
       "n": 7,
@@ -518,41 +524,42 @@
       "activities": [
         {
           "type": "mcq",
-          "q": "کدام عبارت درست است؟",
+          "q": "Which phrase is correct?",
           "opts": [
             "an apple",
             "a apple",
             "an book"
           ],
           "a": 0,
-          "why": "پیش از صدای واکه در apple از an استفاده می‌کنیم."
+          "why": "Apple begins with a vowel sound, so we use an."
         },
         {
           "type": "mcq",
-          "q": "کدام تمرین به هدف این درس کمک می‌کند؟",
+          "q": "Which phrase is correct?",
           "opts": [
-            "تمرین واژه‌ها و جمله‌های همین درس",
-            "حفظ واژه‌های نامرتبط",
-            "نادیده گرفتن تلفظ"
+            "a book",
+            "an book",
+            "a egg"
           ],
           "a": 0,
-          "why": "تمرین هدفمند با واژه‌ها و جمله‌های همین درس باعث تثبیت یادگیری می‌شود."
+          "why": "Book begins with a consonant sound, so we use a."
         },
         {
           "type": "mcq",
-          "q": "پس از شنیدن نمونه‌ها چه کار مفیدی انجام می‌دهی؟",
+          "q": "Choose the correct phrase.",
           "opts": [
-            "تکرار با صدای بلند",
-            "رد کردن تمرین",
-            "حذف واژه‌ها"
+            "an egg",
+            "a egg",
+            "an car"
           ],
           "a": 0,
-          "why": "شنیدن و تکرار به تقویت تلفظ و یادآوری کمک می‌کند."
+          "why": "Egg begins with a vowel sound, so we use an."
         }
       ],
       "speaking": "چهار شیء را با a یا an معرفی کن.",
       "writing": "دو مثال با a و دو مثال با an بنویس.",
-      "review": "صدای آغازین اسم را گوش کن و a/an را انتخاب کن."
+      "review": "صدای آغازین اسم را گوش کن و a/an را انتخاب کن.",
+      "grammarExample": "a book · an apple · a car · an egg"
     },
     {
       "n": 8,
@@ -593,41 +600,42 @@
       "activities": [
         {
           "type": "mcq",
-          "q": "برای شیء نزدیک کدام واژه را به کار می‌بریم؟",
+          "q": "Which word points to something near you?",
+          "opts": [
+            "this",
+            "that",
+            "where"
+          ],
+          "a": 0,
+          "why": "This points to something near the speaker."
+        },
+        {
+          "type": "mcq",
+          "q": "Which word points to something farther away?",
+          "opts": [
+            "that",
+            "this",
+            "who"
+          ],
+          "a": 0,
+          "why": "That points to something farther away."
+        },
+        {
+          "type": "mcq",
+          "q": "Complete: ___ is my phone. (گوشی نزدیک من است)",
           "opts": [
             "This",
-            "That",
-            "Where"
+            "Where",
+            "Who"
           ],
           "a": 0,
-          "why": "This برای اشاره به چیز نزدیک است."
-        },
-        {
-          "type": "mcq",
-          "q": "کدام تمرین به هدف این درس کمک می‌کند؟",
-          "opts": [
-            "تمرین واژه‌ها و جمله‌های همین درس",
-            "حفظ واژه‌های نامرتبط",
-            "نادیده گرفتن تلفظ"
-          ],
-          "a": 0,
-          "why": "تمرین هدفمند با واژه‌ها و جمله‌های همین درس باعث تثبیت یادگیری می‌شود."
-        },
-        {
-          "type": "mcq",
-          "q": "پس از شنیدن نمونه‌ها چه کار مفیدی انجام می‌دهی؟",
-          "opts": [
-            "تکرار با صدای بلند",
-            "رد کردن تمرین",
-            "حذف واژه‌ها"
-          ],
-          "a": 0,
-          "why": "شنیدن و تکرار به تقویت تلفظ و یادآوری کمک می‌کند."
+          "why": "This is used for a nearby object."
         }
       ],
       "speaking": "یک شیء نزدیک و یک شیء دور را معرفی کن.",
       "writing": "دو جمله با this و that بنویس.",
-      "review": "در اتاق به اشیای نزدیک و دور اشاره کن."
+      "review": "در اتاق به اشیای نزدیک و دور اشاره کن.",
+      "grammarExample": "This is my phone. · That is my bag."
     },
     {
       "n": 9,
@@ -668,41 +676,42 @@
       "activities": [
         {
           "type": "mcq",
-          "q": "Where یعنی چه؟",
+          "q": "Which question asks about a place?",
           "opts": [
-            "کجا",
-            "چه کسی",
-            "چه چیزی"
+            "Where",
+            "Who",
+            "What"
           ],
           "a": 0,
-          "why": "Where برای پرسیدن مکان است."
+          "why": "Where asks about a place."
         },
         {
           "type": "mcq",
-          "q": "کدام تمرین به هدف این درس کمک می‌کند؟",
+          "q": "Which question asks about a person?",
           "opts": [
-            "تمرین واژه‌ها و جمله‌های همین درس",
-            "حفظ واژه‌های نامرتبط",
-            "نادیده گرفتن تلفظ"
+            "Who",
+            "Where",
+            "What"
           ],
           "a": 0,
-          "why": "تمرین هدفمند با واژه‌ها و جمله‌های همین درس باعث تثبیت یادگیری می‌شود."
+          "why": "Who asks about a person."
         },
         {
           "type": "mcq",
-          "q": "پس از شنیدن نمونه‌ها چه کار مفیدی انجام می‌دهی؟",
+          "q": "Which question asks about a thing?",
           "opts": [
-            "تکرار با صدای بلند",
-            "رد کردن تمرین",
-            "حذف واژه‌ها"
+            "What",
+            "Who",
+            "Where"
           ],
           "a": 0,
-          "why": "شنیدن و تکرار به تقویت تلفظ و یادآوری کمک می‌کند."
+          "why": "What asks about a thing or information."
         }
       ],
       "speaking": "سه سؤال ساده با What، Where و Who بساز.",
       "writing": "به سه پرسش کوتاه پاسخ بنویس.",
-      "review": "پرسش‌ها را بلند بخوان و پاسخ بده."
+      "review": "پرسش‌ها را بلند بخوان و پاسخ بده.",
+      "grammarExample": "What is this? · Where are you? · Who is he?"
     },
     {
       "n": 10,
@@ -742,42 +751,43 @@
       "activities": [
         {
           "type": "mcq",
-          "q": "کدام عبارت برای درخواست مؤدبانه مناسب است؟",
+          "q": "Which sentence is a polite request?",
           "opts": [
             "Can I have some water, please?",
             "Give water now.",
             "Water me."
           ],
           "a": 0,
-          "why": "Can I have ... please? یک درخواست مؤدبانه است."
+          "why": "Can I have ... please? is a polite request."
         },
         {
           "type": "mcq",
-          "q": "کدام تمرین به هدف این درس کمک می‌کند؟",
+          "q": "What should you say after receiving something?",
           "opts": [
-            "تمرین واژه‌ها و جمله‌های همین درس",
-            "حفظ واژه‌های نامرتبط",
-            "نادیده گرفتن تلفظ"
+            "Thank you.",
+            "Good morning.",
+            "Where are you?"
           ],
           "a": 0,
-          "why": "تمرین هدفمند با واژه‌ها و جمله‌های همین درس باعث تثبیت یادگیری می‌شود."
+          "why": "Thank you expresses gratitude."
         },
         {
           "type": "mcq",
-          "q": "پس از شنیدن نمونه‌ها چه کار مفیدی انجام می‌دهی؟",
+          "q": "What does “Here you are” mean when serving a customer?",
           "opts": [
-            "تکرار با صدای بلند",
-            "رد کردن تمرین",
-            "حذف واژه‌ها"
+            "بفرمایید",
+            "حالت چطور است؟",
+            "خداحافظ"
           ],
           "a": 0,
-          "why": "شنیدن و تکرار به تقویت تلفظ و یادآوری کمک می‌کند."
+          "why": "Here you are is used when handing something to someone."
         }
       ],
       "speaking": "درخواست آب و چای را تمرین کن.",
       "writing": "یک درخواست مؤدبانه در کافه بنویس.",
       "review": "نقش مشتری و فروشنده را بازی کن.",
-      "grammar": "Use Can I have ... , please? to ask for something politely. Say Thank you after receiving it."
+      "grammar": "Use Can I have ... , please? to ask for something politely. Say Thank you after receiving it.",
+      "grammarExample": "Can I have some water, please? · Thank you."
     }
   ]
 }
