@@ -213,23 +213,16 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
 .ry-book-bot-head{display:flex;align-items:center;gap:10px}.ry-book-bot-avatar{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#fff;font-size:29px;box-shadow:0 3px 12px #5146c81c}.ry-book-bot-head>div:nth-child(2){display:flex;flex:1;flex-direction:column;gap:4px}.ry-book-bot-head b{font-size:15px;color:#4035a9}.ry-book-bot-head small,.ry-bot-limit{font-size:10px;line-height:1.8;color:#68708c}.ry-book-bot-tag{font-size:9px;color:#fff;background:#5146c8;padding:5px 7px;border-radius:20px;white-space:nowrap}.ry-book-bot-intro{font-size:12px;line-height:1.9;color:#505978;margin:12px 0}.ry-book-bot label{display:block;font-size:11px;font-weight:bold;margin:8px 0 5px}.ry-book-bot select,.ry-bot-form input{width:100%;min-width:0;padding:11px;border:1px solid #dedff3;border-radius:11px;background:white;font:inherit;font-size:12px}.ry-book-bot-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:11px 0}.ry-book-bot-actions button{font-size:11px;padding:9px 6px;min-height:40px;background:white;color:#4439ad;border:1px solid #e0ddfb;box-shadow:none}.ry-bot-chat{display:flex;flex-direction:column;gap:8px;max-height:250px;overflow:auto;padding:10px;border-radius:13px;background:#ffffffa8;border:1px solid #e8e7f7}.ry-bot-message{max-width:94%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.9;padding:10px 12px;border-radius:13px;background:#eeedff;color:#303654;align-self:flex-start}.ry-bot-message.user{background:#e5f7f3;align-self:flex-end}.ry-bot-form{display:flex;gap:7px;margin:9px 0}.ry-bot-form input{flex:1}.ry-bot-form button{min-width:65px;padding:9px 12px}.ry-bot-limit{display:block}.ry-bot-quiz{margin:10px 0;padding:12px;border-radius:13px;background:#fff;border:1px solid #e1e4f4;font-size:12px;line-height:1.9}.ry-bot-quiz p{line-height:1.9}.ry-bot-answer{display:block;width:100%;margin:6px 0;text-align:start;background:#f4f5ff;color:#303654;box-shadow:none;font-size:11px}
 @media(max-width:360px){.ry-book-bot{padding:12px}.ry-book-bot-actions{gap:5px}.ry-book-bot-actions button{font-size:10px}}
 
-/* نقشه راه یکپارچه آموزش */
-#ryCurriculumRoadmap .ry-roadmap-intro{line-height:1.9;color:var(--muted);font-size:13px}
-#ryCurriculumRoadmap .ry-course-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
-#ryCurriculumRoadmap .ry-course-link{display:flex;align-items:center;gap:10px;padding:13px;border:1px solid #e5e7f5;border-radius:15px;background:#fafaff;color:var(--ink);text-align:start;box-shadow:none}
-#ryCurriculumRoadmap .ry-course-link span{font-size:27px}
-#ryCurriculumRoadmap .ry-course-link b{display:block;font-size:13px}
-#ryCurriculumRoadmap .ry-course-link small{display:block;margin-top:4px;line-height:1.6}
-#ryCurriculumRoadmap .ry-level-path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
-#ryCurriculumRoadmap .ry-level-step{padding:11px 8px;border:1px solid #e8eaf5;border-radius:13px;background:#f8f9ff;text-align:center;min-width:0}
-#ryCurriculumRoadmap .ry-level-step b{display:block;color:var(--purple);font-size:15px;margin-bottom:5px}
-#ryCurriculumRoadmap .ry-level-step small{display:block;line-height:1.7;font-size:10px}
-#ryCurriculumRoadmap .ry-roadmap-note{margin-top:12px;padding:11px;border-radius:12px;background:#f0f8f6;color:#286b60;font-size:12px;line-height:1.9}
-@media(max-width:370px){#ryCurriculumRoadmap .ry-course-actions{grid-template-columns:1fr}#ryCurriculumRoadmap .ry-level-step{padding:9px 5px}}
-
 </style>
 
-</head>
+<style id="ry-education-language-style">
+.ry-education-language-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.ry-education-language-choices button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:112px;padding:14px;border:1px solid #e1e5f3;border-radius:15px;background:#f8f9ff;color:var(--ink);text-align:start;box-shadow:none}
+.ry-education-language-choices button span{font-size:26px}.ry-education-language-choices button b{font-size:13px}.ry-education-language-choices button small{font-size:11px;line-height:1.7}
+.ry-education-back{width:100%;margin:0 0 12px;background:#eef2ff;color:#3445a5;box-shadow:none}
+#languageAcademy[hidden],#turkishAcademy[hidden],#languageSettingsCard[hidden]{display:none!important}
+@media(max-width:390px){.ry-education-language-choices{grid-template-columns:1fr}.ry-education-language-choices button{min-height:86px}}
+</style></head>
 <body>
 <header class="ry-header"><div class="ry-brand"><h1 class="ry-brand-title"><span class="ry-logo-mark" aria-hidden="true"><span>✦</span><i></i></span><span>رفیق‌یار</span></h1><p>هر روز یک قدم بهتر؛ برنامه‌ریزی، یادگیری و سرگرمی</p></div><button type="button" id="ryBackButton" class="ry-back-button" aria-label="بازگشت به صفحه قبل" title="بازگشت به صفحه قبل" hidden><span aria-hidden="true">←</span></button><div class="ry-overflow-wrap"><button type="button" id="ryOverflowButton" class="ry-overflow-button" aria-label="تنظیمات و گزینه‌های بیشتر" aria-expanded="false">⋮</button><div id="ryOverflowMenu" class="ry-overflow-menu" hidden><button type="button" data-ry-go="settings">⚙️ <span data-ry-label="settings">تنظیمات</span></button><button type="button" data-ry-go="personalize">🎨 <span data-ry-label="personalize">شخصی‌سازی</span></button><button type="button" data-ry-go="store">🪙 <span data-ry-label="store">فروشگاه و کیف پول</span></button></div></div></header>
 <main class="ry-main">
@@ -250,7 +243,7 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
   <button type="button" class="ry-profile-link" data-ry-go="personalize"><span>🌙</span><span><b>حالت شب و ظاهر برنامه</b><small>شخصی‌سازی تجربه کاربری</small></span><i>‹</i></button>
  </div>
 </section>
-<section class="card" id="languageSettingsCard" data-ry-page="settings">
+<section class="card" id="languageSettingsCard" data-ry-page="education">
  <h2>🌍 کشور و زبان‌های من</h2>
  <p class="note">کشور محل زندگی، زبان محیط برنامه و زبان یادگیری مستقل از هم انتخاب می‌شوند.</p>
  <label for="countryPreference">کشور</label>
@@ -259,6 +252,10 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
  <select id="appLanguagePreference" class="preference-select"><option value="">در حال بارگذاری زبان‌ها...</option></select>
  <label for="learningLanguagePreference">زبانی که می‌خواهم یاد بگیرم</label>
  <select id="learningLanguagePreference" class="preference-select"><option value="">در حال بارگذاری زبان‌ها...</option></select>
+ <div class="ry-education-language-choices" aria-label="انتخاب زبان آموزشی">
+  <button type="button" data-ry-select-language="en"><span>🇬🇧</span><b>آموزش انگلیسی</b><small>ورود به صفحه مستقل انگلیسی</small></button>
+  <button type="button" data-ry-select-language="tr"><span>🇹🇷</span><b>آموزش ترکی استانبولی</b><small>ورود به صفحه مستقل ترکی</small></button>
+ </div>
  <button type="button" id="saveLanguagePreferences" style="width:100%;margin-top:12px">ذخیره انتخاب‌ها</button>
  <div id="languagePreferencesStatus" class="note" role="status" aria-live="polite">انتخاب‌ها پس از ورود به حساب ذخیره می‌شوند.</div>
 </section>
@@ -340,85 +337,6 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
 <section class="card" id="dailyWordCard" data-ry-page="home"><h2>📘 واژه انگلیسی امروز</h2><div class="word"><b>Improve</b><p>یعنی «بهتر کردن / پیشرفت کردن».</p><small>مثال: I want to improve. یعنی می‌خواهم پیشرفت کنم.</small></div></section>
 
 
-<section class="card" id="ryCurriculumRoadmap" data-ry-page="education">
- <h2>🧭 نقشه راه آموزش رفیق‌یار</h2>
- <p class="ry-roadmap-intro">یادگیری مرحله‌به‌مرحله طراحی شده است: از آشنایی و پایه‌سازی تا استفاده مستقل، روان و پیشرفته از زبان. پیشرفت هر زبان جداگانه نگهداری می‌شود.</p>
- <div class="ry-course-actions">
-  <button type="button" class="ry-course-link" data-ry-open-course="en"><span>🇬🇧</span><span><b>آکادمی انگلیسی</b><small>دوره فعال · شش سطح A0 تا C1</small></span></button>
-  <button type="button" class="ry-course-link" data-ry-open-course="tr"><span>🇹🇷</span><span><b>آکادمی ترکی استانبولی</b><small>دوره فعال · شش سطح A0 تا C1</small></span></button>
- </div>
- <h3 style="font-size:14px;margin:18px 0 8px">مسیر پیشرفت در هر زبان</h3>
- <div class="ry-level-path" aria-label="انتخاب سطح آموزشی">
-  <button type="button" class="ry-level-step" data-ry-level="A0"><span class="ry-level-kicker">شروع از پایه</span><b>A0</b><small>الفبا، صداها و اولین عبارت‌ها</small><i>مشاهده مسیر <span>←</span></i></button>
-  <button type="button" class="ry-level-step" data-ry-level="A1"><span class="ry-level-kicker">مبتدی</span><b>A1</b><small>معرفی خود و نیازهای روزمره</small><i>مشاهده مسیر <span>←</span></i></button>
-  <button type="button" class="ry-level-step" data-ry-level="A2"><span class="ry-level-kicker">پایه</span><b>A2</b><small>گفت‌وگو در موقعیت‌های آشنا</small><i>مشاهده مسیر <span>←</span></i></button>
-  <button type="button" class="ry-level-step" data-ry-level="B1"><span class="ry-level-kicker">متوسط</span><b>B1</b><small>ارتباط مستقل در کار و زندگی</small><i>مشاهده مسیر <span>←</span></i></button>
-  <button type="button" class="ry-level-step" data-ry-level="B2"><span class="ry-level-kicker">متوسط رو به پیشرفته</span><b>B2</b><small>متن‌ها و بحث‌های پیچیده‌تر</small><i>مشاهده مسیر <span>←</span></i></button>
-  <button type="button" class="ry-level-step" data-ry-level="C1"><span class="ry-level-kicker">پیشرفته</span><b>C1</b><small>بیان دقیق و درک عمیق زبان</small><i>مشاهده مسیر <span>←</span></i></button>
- </div>
- <div class="ry-level-detail" id="ryLevelDetail" hidden aria-live="polite">
-  <div class="ry-level-detail-head"><span class="ry-level-detail-icon" id="ryLevelDetailIcon">✦</span><div><small id="ryLevelDetailKicker">مسیر یادگیری</small><h3 id="ryLevelDetailTitle">سطح A0</h3></div><button type="button" id="ryLevelDetailClose" aria-label="بستن">×</button></div>
-  <p id="ryLevelDetailText"></p><div class="ry-level-detail-meta" id="ryLevelDetailMeta"></div>
-  <div class="ry-level-detail-actions"><button type="button" data-ry-level-language="en">🇬🇧 شروع با انگلیسی</button><button type="button" data-ry-level-language="tr">🇹🇷 شروع با ترکی</button></div>
-  <small class="ry-level-detail-foot" id="ryLevelDetailFoot">برای تعیین نقطه شروع دقیق، وضعیت فعلی زبان بررسی می‌شود.</small>
- </div>
- <div class="ry-roadmap-note">🎯 هر سطح باید شامل درس، واژگان، گرامر، شنیدار، خواندن، نوشتن، مکالمه، تمرین و آزمون پایانی باشد. گواهی داخلی رفیق‌یار با مدرک رسمی بین‌المللی یکسان نیست.</div>
-</section>
-
-<script>
-(()=> {
- const hub=document.getElementById('ryCurriculumRoadmap');
- if(!hub)return;
- const levels={
-  A0:{kicker:'شروع از صفر',title:'آشنایی کامل با زبان',text:'این مسیر برای کسی است که هنوز زبان را بلد نیست. از صداها و الفبا شروع می‌کنی، واژه‌های پایه را می‌آموزی و با جمله‌های کوتاه، سلام‌واحوال‌پرسی و معرفی خود تمرین می‌کنی. درس‌ها آهسته و همراه با شنیدن و تکرار طراحی شده‌اند.',meta:['الفبا و تلفظ','واژگان پایه','شنیدن و تکرار','بدون نیاز به پیش‌زمینه'],foot:'اگر هیچ آشنایی قبلی نداری، این بهترین نقطه شروع است.'},
-  A1:{kicker:'مبتدی',title:'ساختن جمله‌های روزمره',text:'در A1 یاد می‌گیری خودت و اطرافیانت را معرفی کنی، سؤال‌های ساده بپرسی، درباره زمان، خانواده، خرید و نیازهای روزانه صحبت کنی و عبارت‌های پرکاربرد را در جمله به کار ببری.',meta:['معرفی خود','جمله‌سازی ساده','مکالمه روزمره','گرامر پایه'],foot:'اگر عبارت‌های خیلی ساده را می‌فهمی، این سطح می‌تواند مناسب باشد.'},
-  A2:{kicker:'پایه',title:'ارتباط در موقعیت‌های آشنا',text:'در A2 گفت‌وگوها طولانی‌تر می‌شوند. درباره سفر، مسیر، خرید، کارهای روزانه و تجربه‌های ساده صحبت می‌کنی و متن‌ها و پیام‌های کوتاه را بهتر می‌فهمی.',meta:['گفت‌وگوی کوتاه','درک متن ساده','شرح تجربه‌ها','واژگان کاربردی'],foot:'برای زبان‌آموزی که پایه اولیه را دارد و می‌خواهد روان‌تر شود.'},
-  B1:{kicker:'متوسط',title:'استفاده مستقل از زبان',text:'در B1 می‌توانی در بسیاری از موقعیت‌های زندگی، سفر و کار ارتباط برقرار کنی؛ تجربه‌ها و برنامه‌ها را توضیح بدهی، نظر خودت را بیان کنی و مفهوم اصلی متن‌ها و گفت‌وگوهای معمول را بفهمی.',meta:['مکالمه مستقل','بیان نظر','زبان سفر و کار','نوشتن متن منسجم'],foot:'اگر می‌توانی درباره موضوعات آشنا چند دقیقه صحبت کنی، این سطح را بررسی کن.'},
-  B2:{kicker:'متوسط رو به پیشرفته',title:'گفت‌وگوی روان و دقیق‌تر',text:'در B2 روی فهم متن‌های پیچیده‌تر، بحث درباره موضوعات تخصصی و انتزاعی، توضیح دیدگاه‌ها و نوشتن متن روشن و منظم کار می‌کنی. دقت گرامری و دامنه واژگان گسترده‌تر می‌شود.',meta:['بحث و استدلال','متن‌های پیچیده‌تر','واژگان گسترده','نوشتار ساختاریافته'],foot:'برای کسی که مکالمه مستقل دارد و می‌خواهد با اعتمادبه‌نفس بیشتری ارتباط برقرار کند.'},
-  C1:{kicker:'پیشرفته',title:'تسلط پیشرفته و بیان ظریف',text:'در C1 یاد می‌گیری متن‌های طولانی و دشوار را درک کنی، منظورهای ضمنی را تشخیص بدهی و در موقعیت‌های اجتماعی، تحصیلی و حرفه‌ای دقیق، طبیعی و انعطاف‌پذیر صحبت و نوشتار داشته باشی.',meta:['درک عمیق متن','بیان دقیق و طبیعی','استدلال پیشرفته','پروژه و آزمون چهارمهارتی'],foot:'این سطح برای زبان‌آموزان باتجربه است؛ پیش از شروع، تعیین سطح را جدی بگیر.'}
- };
- const detail=document.getElementById('ryLevelDetail');
- const open=(level,button)=>{
-  const d=levels[level];if(!d||!detail)return;
-  hub.querySelectorAll('[data-ry-level]').forEach(b=>b.classList.toggle('ry-level-selected',b===button));
-  document.getElementById('ryLevelDetailKicker').textContent=d.kicker;
-  document.getElementById('ryLevelDetailTitle').textContent='سطح '+level+' · '+d.title;
-  document.getElementById('ryLevelDetailText').textContent=d.text;
-  document.getElementById('ryLevelDetailMeta').innerHTML=d.meta.map(x=>'<span>'+x+'</span>').join('');
-  document.getElementById('ryLevelDetailFoot').textContent=d.foot;
-  detail.hidden=false;
-  detail.scrollIntoView({behavior:'smooth',block:'nearest'});
- };
- hub.querySelectorAll('[data-ry-level]').forEach(button=>button.addEventListener('click',()=>open(button.dataset.ryLevel,button)));
- document.getElementById('ryLevelDetailClose')?.addEventListener('click',()=>{detail.hidden=true;hub.querySelectorAll('[data-ry-level]').forEach(b=>b.classList.remove('ry-level-selected'));});
- hub.querySelectorAll('[data-ry-level-language]').forEach(button=>button.addEventListener('click',()=>{
-  const code=button.dataset.ryLevelLanguage;
-  const choice=document.querySelector('#languageChooser [data-ry-language="'+code+'"]');
-  if(choice){choice.click();document.getElementById(code==='en'?'languageAcademy':'turkishAcademy')?.scrollIntoView({behavior:'smooth',block:'start'});}
- }));
-})();
-</script>
-<section class="card" id="languageChooser" data-ry-page="education">
- <h2>🌍 انتخاب زبان برای یادگیری</h2>
- <p class="lang-muted">زبان موردعلاقه‌ات را انتخاب کن. مسیر هر زبان و میزان پیشرفت آن جداگانه خواهد بود.</p>
- <div class="ry-language-grid">
-  <button type="button" class="ry-language-choice" data-ry-language="en"><span>🇬🇧</span><b>انگلیسی</b><small>دوره فعال · A0 تا C1</small></button>
-  <button type="button" class="ry-language-choice" data-ry-language="tr"><span>🇹🇷</span><b>ترکی استانبولی</b><small>دوره فعال · A0 تا C1</small></button>
-  <button type="button" class="ry-language-choice" data-ry-language="de"><span>🇩🇪</span><b>آلمانی</b><small>به‌زودی</small></button>
-  <button type="button" class="ry-language-choice" data-ry-language="fr"><span>🇫🇷</span><b>فرانسوی</b><small>به‌زودی</small></button>
-  <button type="button" class="ry-language-choice" data-ry-language="es"><span>🇪🇸</span><b>اسپانیایی</b><small>به‌زودی</small></button>
-  <button type="button" class="ry-language-choice" data-ry-language="ar"><span>🇸🇦</span><b>عربی</b><small>به‌زودی</small></button>
-  <button type="button" class="ry-language-choice" data-ry-language="ja"><span>🇯🇵</span><b>ژاپنی</b><small>به‌زودی</small></button>
-  <button type="button" class="ry-language-choice" data-ry-language="zh"><span>🇨🇳</span><b>چینی</b><small>به‌زودی</small></button>
-  <button type="button" class="ry-language-choice" data-ry-language="ru"><span>🇷🇺</span><b>روسی</b><small>به‌زودی</small></button>
-  <button type="button" class="ry-language-choice" data-ry-language="it"><span>🇮🇹</span><b>ایتالیایی</b><small>به‌زودی</small></button>
- </div>
- <p id="ryLanguageChooserStatus" class="lang-muted" aria-live="polite">برای شروع، یکی از زبان‌ها را انتخاب کن.</p>
-</section>
-<section class="card" id="ryFutureLanguageAcademy" data-ry-page="education" hidden>
- <div class="level-line"><h2 id="ryFutureLanguageTitle">آموزش زبان</h2><button type="button" id="ryBackToLanguageChooser">← انتخاب زبان دیگر</button></div>
- <div class="lang-panel"><h3>🚧 این دوره در حال آماده‌سازی است</h3><p class="lang-muted">ساختار مستقل این زبان در رفیق‌یار در نظر گرفته شده است. محتوای آموزشی، تعیین سطح و آزمون‌ها پس از آماده‌شدن کامل فعال می‌شوند؛ فعلاً دوره ناقص یا ساختگی نمایش نمی‌دهیم.</p></div>
-</section>
 <section class="card" id="languageAcademy" data-ry-page="education">
  <h2>📚 آکادمی زبان انگلیسی</h2>
  <p class="lang-muted">مسیر یادگیری مخصوص سطح خودت؛ اول تعیین سطح، بعد آموزش و تمرین.</p>
@@ -2602,18 +2520,6 @@ if ('serviceWorker' in navigator) {
 </script>
 
 
-<script>
-(()=> {
- const hub=document.getElementById('ryCurriculumRoadmap');
- if(!hub)return;
- hub.querySelectorAll('[data-ry-open-course]').forEach(btn=>btn.addEventListener('click',()=>{
-  const code=btn.dataset.ryOpenCourse;
-  const choice=document.querySelector('[data-ry-language="'+code+'"]');
-  if(choice)choice.click();
-  else document.getElementById('languageChooser')?.scrollIntoView({behavior:'smooth',block:'start'});
- }));
-})();
-</script>
 
 
 
@@ -2637,38 +2543,6 @@ header.ry-header{min-height:0!important;padding:17px 18px 25px!important;align-i
 .ry-brand p{font-size:12px!important;line-height:1.7!important;margin:0!important;opacity:.9}
 @media(max-width:420px){header.ry-header{padding:15px 16px 22px!important}.ry-brand .ry-brand-title{font-size:21px!important}.ry-logo-mark{width:32px;height:32px;flex-basis:32px;border-radius:11px}.ry-logo-mark span{font-size:21px}.ry-brand p{font-size:11px!important}}
 
-/* Premium interactive language level path */
-#ryCurriculumRoadmap .ry-roadmap-intro{font-size:13px;line-height:2;max-width:58ch}
-#ryCurriculumRoadmap .ry-course-link{position:relative;min-height:88px;padding:15px;border-radius:19px;background:linear-gradient(145deg,#fff,#f7f7ff);border:1px solid #e5e5f5;box-shadow:0 7px 20px #333b7510;transition:transform .18s ease,box-shadow .18s ease}
-#ryCurriculumRoadmap .ry-course-link:active,#ryCurriculumRoadmap .ry-level-step:active{transform:scale(.985)}
-#ryCurriculumRoadmap .ry-course-link>span:first-child{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:#f0efff;font-size:25px}
-#ryCurriculumRoadmap .ry-level-path{gap:10px;margin-top:13px}
-#ryCurriculumRoadmap .ry-level-step{appearance:none;-webkit-appearance:none;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:132px;padding:12px 11px;border:1px solid #e7e8f3;border-radius:18px;background:linear-gradient(155deg,#fff 0%,#f7f8ff 100%);color:var(--ink);text-align:start;box-shadow:0 5px 16px #313a7110;cursor:pointer;transition:border-color .18s,transform .18s,box-shadow .18s;touch-action:manipulation}
-#ryCurriculumRoadmap .ry-level-step:focus-visible{outline:3px solid #9a91ff;outline-offset:2px}
-#ryCurriculumRoadmap .ry-level-step b{font-size:25px;letter-spacing:.4px;margin:1px 0 5px;color:#5146c8}
-#ryCurriculumRoadmap .ry-level-step small{font-size:10px;line-height:1.7;color:#737991}
-#ryCurriculumRoadmap .ry-level-step .ry-level-kicker{font-size:9px;line-height:1.5;color:#777d99;font-weight:700}
-#ryCurriculumRoadmap .ry-level-step i{display:flex;align-items:center;gap:4px;margin-top:9px;font-size:10px;font-style:normal;font-weight:700;color:#5146c8}
-#ryCurriculumRoadmap .ry-level-step i span{font-size:15px}
-#ryCurriculumRoadmap .ry-level-step.ry-level-selected{border-color:#7065e6;box-shadow:0 0 0 2px #7065e620,0 9px 22px #5146c81b;background:linear-gradient(145deg,#f3f1ff,#fff)}
-#ryCurriculumRoadmap .ry-level-detail{margin-top:14px;padding:17px;border-radius:20px;border:1px solid #e5e3fb;background:linear-gradient(145deg,#f9f8ff,#fff);box-shadow:0 12px 28px #353b7812}
-#ryCurriculumRoadmap .ry-level-detail[hidden]{display:none!important}
-.ry-level-detail-head{display:flex;align-items:center;gap:11px}
-.ry-level-detail-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:14px;background:linear-gradient(145deg,#6559df,#287fd0);color:white;font-size:21px}
-.ry-level-detail-head>div{flex:1}.ry-level-detail-head small{font-size:10px;color:#777d99}.ry-level-detail-head h3{margin:2px 0 0;font-size:18px;color:#252b49}
-.ry-level-detail-head>button{width:32px;height:32px;padding:0;border-radius:10px;background:#eeedfa;color:#5146c8;font-size:22px;box-shadow:none}
-#ryLevelDetailText{font-size:12px;line-height:2;color:#626984;margin:13px 0}
-.ry-level-detail-meta{display:flex;gap:7px;flex-wrap:wrap}.ry-level-detail-meta span{padding:6px 9px;border-radius:30px;background:#f0efff;color:#5146c8;font-size:10px;font-weight:700}
-.ry-level-detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:15px}
-.ry-level-detail-actions button{padding:11px 8px;border-radius:12px;font-size:11px;box-shadow:0 5px 12px #5146c820}
-.ry-level-detail-foot{display:block;margin-top:10px;font-size:10px;line-height:1.8;color:#858aa0}
-#ryCurriculumRoadmap .ry-roadmap-note{margin-top:14px;padding:13px 14px;border-radius:15px;font-size:11px;line-height:1.9}
-body.ry-dark #ryCurriculumRoadmap .ry-course-link,body.ry-dark #ryCurriculumRoadmap .ry-level-step{background:linear-gradient(145deg,#252d48,#20263b);border-color:#3b4563;color:#f0f2ff}
-body.ry-dark #ryCurriculumRoadmap .ry-level-step small,body.ry-dark #ryCurriculumRoadmap .ry-level-step .ry-level-kicker{color:#b6bfd8}
-body.ry-dark #ryCurriculumRoadmap .ry-level-detail{background:#222940;border-color:#414966}
-body.ry-dark .ry-level-detail-head h3{color:#f0f2ff}
-body.ry-dark #ryLevelDetailText{color:#c0c7dc}
-@media(max-width:370px){#ryCurriculumRoadmap .ry-level-step{min-height:125px;padding:10px 8px}#ryCurriculumRoadmap .ry-level-step b{font-size:22px}.ry-level-detail-actions{grid-template-columns:1fr}}
 </style>
 <div class="ry-guide-overlay" id="ryGuideOverlay" hidden><section class="ry-guide-panel" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="ryGuideTitle"><h2 id="ryGuideTitle">راهنمای این بخش</h2><div id="ryGuideContent"></div><button type="button" class="ry-guide-close" id="ryGuideClose">متوجه شدم</button></section></div>
 <script>
@@ -2842,5 +2716,32 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
 });
 </script>
 
-</body>
+<script id="ry-education-language-routing">
+(()=> {
+ const chooser=document.getElementById('languageSettingsCard');
+ const academies={en:document.getElementById('languageAcademy'),tr:document.getElementById('turkishAcademy')};
+ const preference=document.getElementById('learningLanguagePreference');
+ if(!chooser||!academies.en||!academies.tr)return;
+ const returnToChooser=()=>{academies.en.hidden=true;academies.tr.hidden=true;chooser.hidden=false;window.scrollTo({top:0,left:0,behavior:'auto'});};
+ function openLanguage(code){
+  const selected=academies[code];if(!selected)return;
+  if(preference){preference.value=code;preference.dispatchEvent(new Event('change',{bubbles:true}));}
+  const save=document.getElementById('saveLanguagePreferences');if(save)save.click();
+  chooser.hidden=true;academies.en.hidden=code!=='en';academies.tr.hidden=code!=='tr';selected.hidden=false;
+  const hub=selected.querySelector('.ry-language-hub');if(hub)hub.hidden=false;
+  selected.querySelectorAll('.ry-language-subpage').forEach(page=>page.hidden=true);
+  window.scrollTo({top:0,left:0,behavior:'auto'});
+ }
+ Object.values(academies).forEach(academy=>{
+  academy.hidden=true;
+  if(!academy.querySelector('[data-ry-education-back]')){
+   const back=document.createElement('button');back.type='button';back.className='ry-education-back';back.dataset.ryEducationBack='1';
+   back.textContent='← بازگشت به انتخاب کشور و زبان';back.addEventListener('click',returnToChooser);
+   const hub=academy.querySelector('.ry-language-hub');academy.insertBefore(back,hub||academy.firstChild);
+  }
+ });
+ chooser.hidden=false;
+ chooser.querySelectorAll('[data-ry-select-language]').forEach(button=>button.addEventListener('click',()=>openLanguage(button.dataset.rySelectLanguage)));
+})();
+</script></body>
 </html>
