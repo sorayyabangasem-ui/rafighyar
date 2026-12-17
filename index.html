@@ -1708,6 +1708,7 @@ async function startLanguageFromZero(){
  if(error){langEl('languageStatus').textContent='شروع آموزش ذخیره نشد: '+error.message;return;}
  languageProfile=data;renderLanguage();langEl('languageStatus').textContent='مسیر یادگیری انگلیسی آماده است؛ از اولین درس شروع کن.';
 }
+window.ryStartLanguageFromZero=startLanguageFromZero;
 function showLanguageGate(message,buttonText){
  const t=window.rafighyarT;
  langEl('languageGate').hidden=false;langEl('languageLessons').hidden=true;
@@ -2287,6 +2288,7 @@ async function startTurkishFromZero(){
  if(error){trEl('turkishStatus').textContent='شروع آموزش ذخیره نشد: '+error.message;return;}
  turkishProfile=data;renderTurkish();trEl('turkishStatus').textContent='مسیر یادگیری ترکی آماده است؛ از اولین درس شروع کن.';
 }
+window.ryStartTurkishFromZero=startTurkishFromZero;
 function showTurkishGate(message,buttonText){
  trEl('turkishGate').hidden=false;trEl('turkishLessons').hidden=true;
  trEl('turkishGate').innerHTML='<b>از کجا شروع کنیم؟</b><p>'+safeText(message)+'</p><p class="lang-muted">اگر تازه‌کاری، بدون آزمون از سطح پایه شروع کن. اگر قبلاً ترکی خوانده‌ای، می‌توانی آزمون تعیین سطح بدهی.</p><div class="lang-actions"><button type="button" id="startTurkishFromZero">شروع از صفر (A0)</button><button type="button" id="startTurkishPlacement" style="background:#2879d0">تعیین سطح اختیاری</button></div>';
@@ -2743,9 +2745,9 @@ header.ry-header{min-height:0!important;padding:17px 18px 25px!important;align-i
   welcome.querySelector('[data-start-learning]').addEventListener('click',showDashboard);
   dashboard.querySelector('[data-back-welcome]').addEventListener('click',showWelcome);
   dashboard.querySelector('[data-start-next]').addEventListener('click',()=>showPage('learn'));
-  dashboard.querySelector('[data-start-zero]').addEventListener('click',()=>{
+  dashboard.querySelector('[data-start-zero]').addEventListener('click',async()=>{
    const fn=cfg.code==='en'?window.ryStartLanguageFromZero:window.ryStartTurkishFromZero;
-   if(typeof fn==='function')fn();
+   if(typeof fn==='function')await fn();
    showDashboard();
   });
   dashboard.querySelector('[data-placement]').addEventListener('click',()=>{
