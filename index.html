@@ -228,6 +228,15 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
 @media(max-width:370px){#ryCurriculumRoadmap .ry-course-actions{grid-template-columns:1fr}#ryCurriculumRoadmap .ry-level-step{padding:9px 5px}}
 
 </style>
+<style>
+/* راهنمای هوشمند هر بخش */
+.ry-guide-fab{position:fixed;z-index:35;inset-inline-start:12px;bottom:calc(86px + env(safe-area-inset-bottom));border:0;border-radius:999px;padding:10px 14px;background:#202544;color:#fff;box-shadow:0 5px 18px #20254435;font:700 12px Tahoma,Arial,sans-serif;display:flex;align-items:center;gap:6px}
+.ry-guide-overlay{position:fixed;inset:0;z-index:90;background:#10152c99;display:flex;align-items:flex-end;justify-content:center;padding:14px}
+.ry-guide-overlay[hidden]{display:none}
+.ry-guide-panel{width:min(100%,520px);max-height:min(78vh,720px);overflow:auto;background:#fff;color:#202544;border-radius:22px;padding:20px;box-shadow:0 18px 55px #10152c55;direction:rtl}
+.ry-guide-panel h2{margin:0 0 8px;font-size:19px}.ry-guide-panel p{font-size:13px;line-height:2;color:#59617e;margin:8px 0}.ry-guide-panel ul{padding-inline-start:22px;margin:12px 0}.ry-guide-panel li{font-size:13px;line-height:2;margin:5px 0}.ry-guide-actions{display:flex;gap:8px;margin-top:15px}.ry-guide-actions button{flex:1;padding:12px;border-radius:12px}.ry-guide-close{background:#5146c8;color:white}.ry-guide-all{background:#f0efff;color:#5146c8}
+@media(min-width:700px){.ry-guide-overlay{align-items:center}.ry-guide-fab{bottom:24px}}
+</style>
 </head>
 <body>
 <header class="ry-header"><div class="ry-brand"><h1>رفیق‌یار ✨</h1><p>هر روز یک قدم بهتر؛ برنامه‌ریزی، یادگیری و سرگرمی</p></div><button type="button" id="ryBackButton" class="ry-back-button" aria-label="بازگشت به صفحه قبل" title="بازگشت به صفحه قبل" hidden><span aria-hidden="true">←</span></button><div class="ry-overflow-wrap"><button type="button" id="ryOverflowButton" class="ry-overflow-button" aria-label="تنظیمات و گزینه‌های بیشتر" aria-expanded="false">⋮</button><div id="ryOverflowMenu" class="ry-overflow-menu" hidden><button type="button" data-ry-go="settings">⚙️ <span data-ry-label="settings">تنظیمات</span></button><button type="button" data-ry-go="personalize">🎨 <span data-ry-label="personalize">شخصی‌سازی</span></button><button type="button" data-ry-go="store">🪙 <span data-ry-label="store">فروشگاه و کیف پول</span></button></div></div></header>
@@ -2572,6 +2581,99 @@ if ('serviceWorker' in navigator) {
   if(choice)choice.click();
   else document.getElementById('languageChooser')?.scrollIntoView({behavior:'smooth',block:'start'});
  }));
+})();
+</script>
+
+
+<button type="button" class="ry-guide-fab" id="ryGuideOpen" aria-haspopup="dialog" aria-controls="ryGuideOverlay">❔ <span id="ryGuideButtonText">راهنمای این بخش</span></button>
+<div class="ry-guide-overlay" id="ryGuideOverlay" hidden>
+ <section class="ry-guide-panel" role="dialog" aria-modal="true" aria-labelledby="ryGuideTitle">
+  <h2 id="ryGuideTitle">راهنمای این بخش</h2>
+  <p id="ryGuideIntro"></p><ul id="ryGuideSteps"></ul><p id="ryGuideTip"></p>
+  <div class="ry-guide-actions"><button type="button" class="ry-guide-close" id="ryGuideClose">متوجه شدم</button><button type="button" class="ry-guide-all" id="ryGuideAll">راهنمای کلی رفیق‌یار</button></div>
+ </section>
+</div>
+<script>
+(()=> {
+ const overlay=document.getElementById('ryGuideOverlay'),open=document.getElementById('ryGuideOpen');
+ if(!overlay||!open)return;
+ const copy={
+ fa:{
+  home:['خانه','در خانه می‌توانی خلاصه فعالیت‌ها و میان‌برهای اصلی را ببینی.',['وضعیت روزانه و واژه یا آزمون روز را بررسی کن.','از نوار پایین برای رفتن به آموزش، کتابخانه، مسابقات، دوستان و پروفایل استفاده کن.'],'برای شروع یادگیری، از بخش آموزش زبانت را انتخاب کن.'],
+  education:['آموزش','این بخش مسیر یادگیری زبان را از سطح صفر تا پیشرفته در اختیار تو می‌گذارد.',['زبان انگلیسی یا ترکی را انتخاب کن.','اگر مبتدی هستی «شروع از صفر / A0» را بزن؛ اگر قبلاً زبان بلدی، آزمون تعیین سطح بده.','درس‌ها را به‌ترتیب انجام بده و آزمون هر فصل را بگذران.','در سطح‌های پیشرفته، تمرین نوشتن، مکالمه و پروژه عملی را انجام بده.'],'پیشرفتت را با همان حساب کاربری ذخیره کن.'],
+  library:['کتابخانه','کتابخانه برای پیدا کردن و مطالعه محتوای خواندنی طراحی شده است.',['موضوع یا دسته‌بندی موردنظرت را پیدا کن.','کتاب یا داستان را باز کن و بخش‌های آن را بخوان یا در صورت وجود، به نسخه صوتی گوش بده.','از امکانات نشان‌کردن یا ادامه مطالعه، اگر برای آن محتوا فعال باشد، استفاده کن.'],'موجودی کتاب‌ها و امکانات هر عنوان ممکن است متفاوت باشد.'],
+  competitions:['مسابقات','این قسمت برای رقابت آموزشی و سنجش دانسته‌هاست.',['پیش از ورود، قوانین و شرایط هر مسابقه را بخوان.','هزینه ورود، زمان، شیوه امتیازدهی و جایزه را قبل از تأیید بررسی کن.','پاسخ‌ها را مستقل و بدون تقلب ثبت کن.'],'اگر مسابقه‌ای هنوز فعال نشده باشد، امکان شرکت در آن وجود ندارد.'],
+  friends:['دوستان','اینجا می‌توانی ارتباطت با کاربران دیگر و جایگاهت را دنبال کنی.',['برای دعوت، کد یا پیوند دعوت خودت را با دوستت به اشتراک بگذار.','در فهرست دوستان، وضعیت ارتباط‌ها را بررسی کن.','جدول رتبه‌بندی را برای مقایسه امتیازها ببین.'],'اطلاعات دعوت و پاداش‌ها را فقط طبق قوانین داخل برنامه دنبال کن.'],
+  profile:['پروفایل','پروفایل خلاصه هویت و دستاوردهای تو در رفیق‌یار است.',['نام و تصویر نمایه‌ات را مدیریت کن.','سطح، امتیاز، تجربه و موجودی سکه را بررسی کن.','برای تغییر آواتار یا امکانات حساب، گزینه‌های مربوط را باز کن.','از منوی تنظیمات و شخصی‌سازی، ظاهر و تنظیمات برنامه را تغییر بده.'],'پیشرفتت را با حساب خودت نگه دار و اطلاعات ورودت را محرمانه حفظ کن.'],
+  settings:['تنظیمات','در این بخش تنظیمات حساب و ترجیحات برنامه را مدیریت می‌کنی.',['گزینه موردنظر را تغییر بده.','اگر دکمه ذخیره وجود دارد، تغییرات را ذخیره کن.'],'فقط اطلاعات درست و متعلق به خودت را وارد کن.'],
+  store:['فروشگاه و کیف پول','این قسمت برای مشاهده موجودی سکه و بسته‌هاست.',['موجودی کیف پول را بررسی کن.','محتوا و قیمت هر بسته را با دقت بخوان.','قبل از پرداخت، شرایط و روش خرید نمایش‌داده‌شده را بررسی کن.'],'اگر خرید یا درگاه پرداخت هنوز فعال نیست، پرداختی انجام نده؛ گزینه نمایشی به معنی فعال بودن فروش نیست.'],
+  personalize:['شخصی‌سازی','در این قسمت می‌توانی ظاهر برنامه را مطابق سلیقه‌ات تنظیم کنی.',['زبان نمایش یا گزینه‌های ظاهری موجود را انتخاب کن.','در صورت وجود، حالت شب یا کاهش حرکت را تنظیم کن.','در پایان روی ذخیره بزن.'],'اگر تغییری اعمال نشد، یک بار صفحه را تازه‌سازی کن.'],
+  help:['راهنما و پشتیبانی','اینجا قوانین و اطلاعات عمومی رفیق‌یار را می‌بینی.',['قوانین یادگیری منصفانه و رقابت سالم را بخوان.','برای حفظ امنیت، رمز و کدهای ورودت را در اختیار کسی نگذار.','برای مشکل یا پیشنهاد، از راه ارتباطی پشتیبانیِ فعال‌شده استفاده کن.'],'هیچ‌وقت رمز عبور یا کد تأیید را برای دیگران ارسال نکن.'],
+  all:['شروع کار با رفیق‌یار','رفیق‌یار برای یادگیری، مطالعه، تمرین و ارتباط آموزشی ساخته شده است.',['برای یادگیری زبان، وارد آموزش شو و سطح مناسب را انتخاب کن.','برای مطالعه، کتابخانه را باز کن.','برای رقابت، قوانین بخش مسابقات را بخوان.','برای دیدن دستاوردها و مدیریت حساب، پروفایل را باز کن.','برای دعوت و دنبال‌کردن رتبه دوستان، از بخش دوستان استفاده کن.'],'هرجا علامت «راهنمای این بخش» را دیدی، توضیح همان صفحه را باز کن.']
+ },
+ en:{
+  home:['Home','Your home page gives you a quick overview and shortcuts.',['Check daily activity and the daily word or quiz.','Use the bottom menu to open learning, library, competitions, friends and profile.'],'Choose Learning to begin a course.'],
+  education:['Learning','Follow a language-learning path from beginner to advanced.',['Choose English or Turkish.','If you are new, choose Start from zero / A0; otherwise take the placement test.','Complete lessons in order and pass chapter tests.','At advanced levels, complete writing, speaking and practical projects.'],'Keep using the same account to preserve progress.'],
+  library:['Library','Find and read available learning materials.',['Browse the available topics or categories.','Open a book or story and read it; audio is available only where provided.','Use bookmarks or continue-reading options when available.'],'Available titles and features may vary.'],
+  competitions:['Competitions','This area is intended for educational challenges.',['Read the rules before joining.','Check entry fees, timing, scoring and prizes before confirming.','Answer independently and play fairly.'],'You cannot join a competition that is not active yet.'],
+  friends:['Friends','Connect with other learners and follow rankings.',['Share your invite code or link.','Review your friend list.','Use the leaderboard to compare scores.'],'Referral rewards follow the rules shown in the app.'],
+  profile:['Profile','Your profile shows your account and learning achievements.',['Manage your display name and avatar.','Check your level, points, XP and coin balance.','Open account options to manage available profile features.','Use settings and personalization to adjust the app.'],'Keep your account secure and private.'],
+  settings:['Settings','Manage account and app preferences.',['Change the option you need.','Save your changes when a save button is shown.'],'Enter only accurate information.'],
+  store:['Store & Wallet','View your coin balance and available packages.',['Check your wallet balance.','Review each package and its price.','Read the displayed purchase conditions before paying.'],'If checkout is not active, do not attempt payment.'],
+  personalize:['Personalization','Adjust the app appearance and preferences.',['Choose an available display language or appearance option.','Set night mode or reduced motion if available.','Save your changes.'],'Refresh the page if a change does not appear.'],
+  help:['Help & Support','Read general information and app rules here.',['Review fair-learning and fair-play rules.','Never share your password or sign-in codes.','Use support channels only when they are available.'],'Never send verification codes to anyone.'],
+  all:['Getting started','RafighYar helps you learn, read, practice and connect.',['Choose Learning to start a language course.','Open Library to read.','Read the rules before joining competitions.','Use Profile to manage your account and achievements.','Use Friends to connect and view rankings.'],'Open the guide on any page for page-specific help.']
+ },
+ tr:{
+  home:['Ana sayfa','Ana sayfada genel durumunu ve kısayolları görebilirsin.',['Günlük etkinlikleri ve kelimeyi kontrol et.','Alt menüden diğer bölümlere geç.'],'Öğrenmeye başlamak için Eğitim bölümünü aç.'],
+  education:['Eğitim','Sıfırdan ileri seviyeye dil öğrenme yolunu takip et.',['İngilizce veya Türkçe seç.','Yeni başlıyorsan A0 seviyesinden başla; biliyorsan seviye tespit sınavına gir.','Dersleri sırayla tamamla ve bölüm sınavlarını geç.','İleri seviyelerde yazma, konuşma ve proje çalışmalarını yap.'],'İlerlemeni korumak için aynı hesabı kullan.'],
+  library:['Kütüphane','Mevcut okuma materyallerini bul ve incele.',['Konu veya kategori seç.','Kitabı ya da hikâyeyi açıp oku; ses yalnızca sunuluyorsa kullanılabilir.','Varsa yer imi ve okumaya devam seçeneklerini kullan.'],'Kitap ve özellikler değişebilir.'],
+  competitions:['Yarışmalar','Bu bölüm eğitim yarışmaları içindir.',['Katılmadan önce kuralları oku.','Giriş ücreti, süre, puanlama ve ödülleri kontrol et.','Dürüstçe ve bağımsız cevap ver.'],'Aktif olmayan yarışmaya katılamazsın.'],
+  friends:['Arkadaşlar','Diğer kullanıcılarla bağlantı kur ve sıralamayı takip et.',['Davet kodunu veya bağlantını paylaş.','Arkadaş listesini kontrol et.','Sıralama tablosunda puanları karşılaştır.'],'Davet ödülleri uygulamadaki kurallara bağlıdır.'],
+  profile:['Profil','Profilin hesabını ve öğrenme başarılarını gösterir.',['Adını ve avatarını yönet.','Seviye, puan, XP ve jeton bakiyeni kontrol et.','Hesap seçeneklerini kullan.','Ayarlar ve kişiselleştirmeyi düzenle.'],'Hesabını güvende tut.'],
+  settings:['Ayarlar','Hesap ve uygulama tercihlerini yönet.',['İstediğin ayarı değiştir.','Kaydet düğmesi varsa değişiklikleri kaydet.'],'Doğru bilgileri gir.'],
+  store:['Mağaza ve Cüzdan','Jeton bakiyeni ve paketleri görüntüle.',['Bakiyeni kontrol et.','Paketleri ve fiyatları incele.','Ödeme öncesi koşulları oku.'],'Ödeme etkin değilse ödeme yapmaya çalışma.'],
+  personalize:['Kişiselleştirme','Uygulamanın görünümünü düzenle.',['Dil ve görünüm seçeneklerini seç.','Varsa gece modu ve hareket azaltmayı ayarla.','Değişiklikleri kaydet.'],'Değişiklik görünmezse sayfayı yenile.'],
+  help:['Yardım ve Destek','Genel bilgileri ve kuralları burada bulabilirsin.',['Adil öğrenme ve yarışma kurallarını oku.','Şifreni ve doğrulama kodlarını paylaşma.','Varsa destek kanalını kullan.'],'Doğrulama kodlarını kimseye gönderme.'],
+  all:['RafighYar’a Başlangıç','RafighYar öğrenme, okuma, pratik ve iletişim içindir.',['Dil kursu için Eğitim bölümünü aç.','Okumak için Kütüphane bölümünü kullan.','Yarışmadan önce kuralları oku.','Hesabın için Profil bölümünü aç.','Arkadaşların ve sıralama için Arkadaşlar bölümünü kullan.'],'Her sayfadaki rehber, o bölümü açıklar.']
+ },
+ de:{
+  home:['Startseite','Hier findest du eine Übersicht und Schnellzugriffe.',['Prüfe deine täglichen Aktivitäten.','Nutze das untere Menü für die weiteren Bereiche.'],'Öffne Lernen, um zu beginnen.'],
+  education:['Lernen','Lerne eine Sprache von A0 bis zu fortgeschrittenen Niveaus.',['Wähle Englisch oder Türkisch.','Als Anfänger beginne mit A0; sonst nutze den Einstufungstest.','Bearbeite Lektionen der Reihe nach und bestehe Kapiteltests.','Auf höheren Niveaus folgen Schreiben, Sprechen und Projekte.'],'Nutze dasselbe Konto, um deinen Fortschritt zu behalten.'],
+  library:['Bibliothek','Finde und lies verfügbare Lernmaterialien.',['Wähle ein Thema oder eine Kategorie.','Öffne ein Buch oder eine Geschichte.','Nutze Lesezeichen, falls verfügbar.'],'Inhalte und Funktionen können variieren.'],
+  competitions:['Wettbewerbe','Dieser Bereich ist für Lernwettbewerbe vorgesehen.',['Lies vor der Teilnahme die Regeln.','Prüfe Eintritt, Zeit, Bewertung und Preise.','Antworte fair und selbstständig.'],'Nicht aktive Wettbewerbe sind nicht verfügbar.'],
+  friends:['Freunde','Verbinde dich mit anderen Lernenden und verfolge Ranglisten.',['Teile deinen Einladungscode oder Link.','Prüfe deine Freundesliste.','Vergleiche Punkte in der Rangliste.'],'Einladungsprämien folgen den App-Regeln.'],
+  profile:['Profil','Hier siehst du dein Konto und deine Lernerfolge.',['Verwalte Name und Avatar.','Prüfe Level, Punkte, XP und Münzen.','Nutze die verfügbaren Kontoeinstellungen.'],'Schütze deine Zugangsdaten.'],
+  settings:['Einstellungen','Verwalte Konto- und App-Einstellungen.',['Ändere die gewünschte Option.','Speichere Änderungen, falls nötig.'],'Gib korrekte Angaben ein.'],
+  store:['Shop und Wallet','Hier siehst du Münzen und verfügbare Pakete.',['Prüfe deinen Kontostand.','Lies Paketdetails und Preise.','Prüfe die Bedingungen vor einer Zahlung.'],'Zahle nicht, wenn der Bezahlvorgang nicht aktiv ist.'],
+  personalize:['Personalisierung','Passe Darstellung und Einstellungen an.',['Wähle Sprache und Darstellung.','Aktiviere Nachtmodus oder reduzierte Bewegung, falls verfügbar.','Speichere deine Änderungen.'],'Lade die Seite neu, falls Änderungen fehlen.'],
+  help:['Hilfe und Support','Hier findest du allgemeine Informationen und Regeln.',['Lies die Regeln für faires Lernen.','Teile niemals Passwort oder Bestätigungscodes.','Nutze verfügbare Support-Kanäle.'],'Gib Bestätigungscodes niemals weiter.'],
+  all:['Erste Schritte','RafighYar unterstützt Lernen, Lesen, Üben und Austausch.',['Öffne Lernen für Sprachkurse.','Nutze die Bibliothek zum Lesen.','Lies Regeln vor Wettbewerben.','Verwalte dein Konto im Profil.','Nutze Freunde für Kontakte und Ranglisten.'],'Die Hilfe auf jeder Seite erklärt den jeweiligen Bereich.']
+ },
+ ar:{
+  home:['الرئيسية','تعرض الصفحة الرئيسية ملخصاً وروابط سريعة.',['راجع نشاطك اليومي.','استخدم القائمة السفلية لفتح الأقسام الأخرى.'],'افتح قسم التعلم للبدء.'],
+  education:['التعلم','اتبع مسار تعلم اللغة من الصفر حتى المستويات المتقدمة.',['اختر الإنجليزية أو التركية.','إذا كنت مبتدئاً فابدأ من A0، وإلا فأجر اختبار تحديد المستوى.','أكمل الدروس بالترتيب واجتز اختبارات الوحدات.','في المستويات المتقدمة أكمل الكتابة والمحادثة والمشاريع.'],'استخدم الحساب نفسه للاحتفاظ بتقدمك.'],
+  library:['المكتبة','اعثر على مواد القراءة المتاحة.',['اختر موضوعاً أو تصنيفاً.','افتح الكتاب أو القصة واقرأها.','استخدم الإشارات المرجعية إن توفرت.'],'قد تختلف الكتب والميزات المتاحة.'],
+  competitions:['المسابقات','هذا القسم مخصص للتحديات التعليمية.',['اقرأ القواعد قبل المشاركة.','تحقق من رسوم الدخول والوقت والتقييم والجوائز.','أجب بنزاهة وبشكل مستقل.'],'لا يمكن دخول مسابقة غير نشطة.'],
+  friends:['الأصدقاء','تواصل مع المتعلمين الآخرين وتابع الترتيب.',['شارك رمز الدعوة أو الرابط.','راجع قائمة الأصدقاء.','قارن النقاط في لوحة الترتيب.'],'تخضع مكافآت الدعوات لقواعد التطبيق.'],
+  profile:['الملف الشخصي','يعرض ملفك حسابك وإنجازاتك التعليمية.',['أدر اسم العرض والصورة الرمزية.','راجع المستوى والنقاط والخبرة ورصيد العملات.','استخدم خيارات الحساب المتاحة.'],'حافظ على سرية بيانات حسابك.'],
+  settings:['الإعدادات','أدر إعدادات الحساب والتطبيق.',['غيّر الخيار المطلوب.','احفظ التغييرات عند ظهور زر الحفظ.'],'أدخل معلومات صحيحة فقط.'],
+  store:['المتجر والمحفظة','اعرض رصيد العملات والباقات المتاحة.',['تحقق من رصيدك.','راجع تفاصيل الباقات والأسعار.','اقرأ الشروط قبل الدفع.'],'لا تدفع إذا لم تكن عملية الشراء مفعلة.'],
+  personalize:['التخصيص','عدّل مظهر التطبيق وتفضيلاته.',['اختر اللغة والمظهر.','اضبط الوضع الليلي إن توفر.','احفظ التغييرات.'],'حدّث الصفحة إذا لم يظهر التغيير.'],
+  help:['المساعدة والدعم','اقرأ المعلومات العامة والقواعد هنا.',['راجع قواعد التعلم والمنافسة العادلة.','لا تشارك كلمة المرور أو رموز التحقق.','استخدم قنوات الدعم المتاحة.'],'لا ترسل رموز التحقق إلى أي شخص.'],
+  all:['ابدأ مع رفيق‌یار','يساعدك رفيق‌یار على التعلم والقراءة والتدريب والتواصل.',['افتح التعلم لبدء دورة لغة.','استخدم المكتبة للقراءة.','اقرأ القواعد قبل المسابقات.','أدر حسابك من الملف الشخصي.','استخدم الأصدقاء للتواصل والترتيب.'],'يعرض دليل كل صفحة شرحاً خاصاً بها.']
+ }
+ };
+ function language(){const l=(document.documentElement.lang||'fa').slice(0,2);return copy[l]?l:'fa'}
+ function page(){const active=document.querySelector('.ry-main>[data-ry-page].ry-page-active');return active?.dataset.ryPage||'home'}
+ function show(key){const data=copy[language()][key]||copy[language()].all;document.getElementById('ryGuideTitle').textContent='❔ '+data[0];document.getElementById('ryGuideIntro').textContent=data[1];const ul=document.getElementById('ryGuideSteps');ul.replaceChildren(...data[2].map(t=>{const li=document.createElement('li');li.textContent=t;return li;}));document.getElementById('ryGuideTip').textContent='💡 '+data[3];overlay.hidden=false;document.getElementById('ryGuideClose').focus();}
+ open.addEventListener('click',()=>show(page()));
+ document.getElementById('ryGuideClose').addEventListener('click',()=>overlay.hidden=true);
+ document.getElementById('ryGuideAll').addEventListener('click',()=>show('all'));
+ overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.hidden=true;});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)overlay.hidden=true;});
+ window.addEventListener('rafighyar-app-language-change',()=>{document.getElementById('ryGuideButtonText').textContent=({fa:'راهنمای این بخش',en:'Page guide',tr:'Bölüm rehberi',de:'Seitenhilfe',ar:'دليل القسم'})[language()]||'راهنمای این بخش';});
+ document.getElementById('ryGuideButtonText').textContent=({fa:'راهنمای این بخش',en:'Page guide',tr:'Bölüm rehberi',de:'Seitenhilfe',ar:'دليل القسم'})[language()]||'راهنمای این بخش';
 })();
 </script>
 
