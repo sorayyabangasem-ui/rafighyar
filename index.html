@@ -1797,11 +1797,27 @@ function renderEnglishMastery(level,lessons){
   if(ok){d.project={level,text:value,feedback,passed:true,submittedAt:new Date().toISOString()};saveEnMastery(d);}langEl('enProjectFeedback').textContent=feedback;renderEnCertificate(level,d);
  };
 }
+const englishReadingPassages=[
+ {tier:0,passage:'Tom is a student. He lives in a small house. He likes apples and milk.',question:'Where does Tom live?',choices:['در یک خانه کوچک','در یک مدرسه','در یک هتل'],correct:0},
+ {tier:1,passage:'Mina works in a shop. She starts at nine and finishes at five. She goes home by bus.',question:'How does Mina go home?',choices:['با قطار','با اتوبوس','پیاده'],correct:1},
+ {tier:2,passage:'Last summer, Alex visited his uncle in a coastal town. They walked along the beach and tried local food. Alex enjoyed the trip because he learned about a different way of life.',question:'Why did Alex enjoy the trip?',choices:['چون شغل جدیدی پیدا کرد','چون با شیوه زندگی متفاوتی آشنا شد','چون در خانه ماند'],correct:1},
+ {tier:3,passage:'Many employees prefer flexible working hours. This arrangement can improve work-life balance, although teams still need clear communication and shared deadlines.',question:'According to the passage, what is still necessary?',choices:['حذف همه جلسات','ارتباط روشن و مهلت‌های مشترک','کارکردن بدون برنامه'],correct:1},
+ {tier:4,passage:'Urban green spaces provide more than visual beauty. They can reduce heat, support biodiversity and offer residents places to exercise. However, these benefits depend on thoughtful design and regular maintenance.',question:'What does the passage suggest about green spaces?',choices:['فقط جنبه تزئینی دارند','بدون نگهداری همیشه مفید می‌مانند','فواید گوناگون دارند و به طراحی و نگهداری نیازمندند'],correct:2},
+ {tier:5,passage:'Although technological innovation can increase productivity, its benefits are rarely distributed automatically. Institutions must address access, training and accountability; otherwise, existing inequalities may be reinforced rather than reduced.',question:'What is the main warning in the passage?',choices:['فناوری همیشه بهره‌وری را کاهش می‌دهد','بدون سیاست‌گذاری مناسب، فناوری ممکن است نابرابری را تشدید کند','آموزش در توسعه فناوری نقشی ندارد'],correct:1}
+];
+const turkishReadingPassages=[
+ {tier:0,passage:'Ali öğrencidir. Küçük bir evde yaşar. Elma ve süt sever.',question:'Ali nerede yaşıyor?',choices:['در یک خانه کوچک','در یک مدرسه','در یک هتل'],correct:0},
+ {tier:1,passage:'Ayşe bir mağazada çalışıyor. Saat dokuzda işe başlıyor, saat beşte bitiriyor. Eve otobüsle gidiyor.',question:'Ayşe eve nasıl gidiyor?',choices:['با قطار','با اتوبوس','پیاده'],correct:1},
+ {tier:2,passage:'Geçen yaz Mehmet amcasını sahil kasabasında ziyaret etti. Birlikte sahilde yürüdüler ve yöresel yemekler denediler. Mehmet bu geziden çok memnun kaldı.',question:'Mehmet neden geziden memnun kaldı?',choices:['چون شغل تازه‌ای پیدا کرد','چون سفر و تجربه‌های محلی برایش لذت‌بخش بود','چون تمام روز در خانه ماند'],correct:1},
+ {tier:3,passage:'Esnek çalışma saatleri çalışanların iş ve özel yaşam arasında denge kurmasına yardımcı olabilir. Ancak ekiplerin açık iletişime ve ortak teslim tarihlerine ihtiyacı vardır.',question:'Metne göre ekipler neye ihtiyaç duyar?',choices:['حذف تمام برنامه‌ها','ارتباط روشن و مهلت‌های مشترک','کار بدون هماهنگی'],correct:1},
+ {tier:4,passage:'Kentlerdeki yeşil alanlar yalnızca estetik açıdan önemli değildir. Sıcaklığı azaltabilir, biyolojik çeşitliliği destekleyebilir ve insanlara spor yapabilecekleri alanlar sunabilir. Bu yararlar düzenli bakım ve doğru planlamaya bağlıdır.',question:'Metnin ana düşüncesi nedir?',choices:['فضای سبز فقط برای زیبایی است','فضای سبز فواید مختلفی دارد و به برنامه‌ریزی و نگهداری نیازمند است','نگهداری فضای سبز هیچ اهمیتی ندارد'],correct:1},
+ {tier:5,passage:'Teknolojik yenilikler verimliliği artırabilir; ancak bu kazanımlar toplumun her kesimine kendiliğinden ulaşmaz. Erişim, eğitim ve hesap verebilirlik konuları ele alınmazsa mevcut eşitsizlikler daha da derinleşebilir.',question:'Metin hangi konuda uyarıda bulunuyor?',choices:['فناوری همیشه بهره‌وری را düşürür','بدون دسترسی و آموزش عادلانه، فناوری ممکن است نابرابری را بیشتر کند','آموزش هیچ نقشی ندارد'],correct:1}
+];
 function startEnglishSkillsTest(level,lessons){
  const area=langEl('enSkillsTestArea'),d=enMasteryData(),lesson=lessons[(Number(languageProfile?.lesson_index||0))%lessons.length],tier=Math.max(0,languageLevels.indexOf(level)),gq=(()=>{const bank=placementQuestions.filter(q=>q.tier===tier);return bank[Math.floor(Math.random()*bank.length)]||placementQuestions[0];})();
  const tasks=[
   {skill:'listening',title:'شنیداری',prompt:'به جمله گوش بده و معنی درست را انتخاب کن.',display:lesson[2],choices:[lesson[3],lesson[1],'من فردا به خانه می‌روم.'],correct:0,audio:true},
-  {skill:'reading',title:'درک مطلب',prompt:'متن را بخوان: '+lesson[2]+' معنی درست آن چیست؟',choices:[lesson[3],lesson[1],'او دیروز به مدرسه رفت.'],correct:0},
+  {skill:'reading',title:'درک مطلب',prompt:(englishReadingPassages.find(x=>x.tier===tier)||englishReadingPassages[0]).question,display:(englishReadingPassages.find(x=>x.tier===tier)||englishReadingPassages[0]).passage,choices:(englishReadingPassages.find(x=>x.tier===tier)||englishReadingPassages[0]).choices,correct:(englishReadingPassages.find(x=>x.tier===tier)||englishReadingPassages[0]).correct},
   {skill:'grammar',title:'گرامر',prompt:gq.q,choices:gq.a,correct:gq.correct},
   {skill:'writing',title:'نوشتن',prompt:'سه جمله انگلیسی مرتبط با موضوع درس بنویس.',writing:true}
  ];
@@ -2343,7 +2359,7 @@ function startTurkishSkillsTest(level,lessons){
  const area=trEl('trSkillsTestArea'),d=trMasteryData(),lesson=lessons[(Number(turkishProfile?.lesson_index||0))%lessons.length],tier=Math.max(0,languageLevels.indexOf(level)),gq=(()=>{const bank=turkishQuestions.filter(q=>q.tier===tier);return bank[Math.floor(Math.random()*bank.length)]||turkishQuestions[0];})();
  const tasks=[
   {skill:'listening',title:'شنیداری ترکی',prompt:'به جمله ترکی گوش بده و معنی درست را انتخاب کن.',display:lesson[2],choices:[lesson[3],lesson[1],'من فردا به خانه می‌روم.'],correct:0,audio:true},
-  {skill:'reading',title:'درک مطلب ترکی',prompt:'جمله را بخوان: '+lesson[2]+' معنی درست آن چیست؟',choices:[lesson[3],lesson[1],'او دیروز به مدرسه رفت.'],correct:0},
+  {skill:'reading',title:'درک مطلب ترکی',prompt:(turkishReadingPassages.find(x=>x.tier===tier)||turkishReadingPassages[0]).question,display:(turkishReadingPassages.find(x=>x.tier===tier)||turkishReadingPassages[0]).passage,choices:(turkishReadingPassages.find(x=>x.tier===tier)||turkishReadingPassages[0]).choices,correct:(turkishReadingPassages.find(x=>x.tier===tier)||turkishReadingPassages[0]).correct},
   {skill:'grammar',title:'گرامر ترکی',prompt:gq.q,choices:gq.a,correct:gq.correct},
   {skill:'writing',title:'نوشتن ترکی',prompt:'سه جمله مرتبط با موضوع درس به زبان ترکی بنویس.',writing:true}
  ];
