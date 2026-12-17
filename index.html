@@ -222,6 +222,11 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
 .ry-education-back{width:100%;margin:0 0 12px;background:#eef2ff;color:#3445a5;box-shadow:none}
 #languageAcademy[hidden],#turkishAcademy[hidden],#languageSettingsCard[hidden]{display:none!important}
 @media(max-width:390px){.ry-education-language-choices{grid-template-columns:1fr}.ry-education-language-choices button{min-height:86px}}
+</style>
+<style id="ry-final-layout-fixes">
+/* Keep the overflow menu away from the RafighYar logo in RTL layouts. */
+.ry-overflow-wrap{left:12px!important;right:auto!important;top:0!important}
+#ryOverflowMenu{left:max(12px,env(safe-area-inset-left))!important;right:auto!important;inset-inline-start:auto!important;inset-inline-end:auto!important}
 </style></head>
 <body>
 <header class="ry-header"><div class="ry-brand"><h1 class="ry-brand-title"><span class="ry-logo-mark" aria-hidden="true"><span>✦</span><i></i></span><span>رفیق‌یار</span></h1><p>هر روز یک قدم بهتر؛ برنامه‌ریزی، یادگیری و سرگرمی</p></div><button type="button" id="ryBackButton" class="ry-back-button" aria-label="بازگشت به صفحه قبل" title="بازگشت به صفحه قبل" hidden><span aria-hidden="true">←</span></button><div class="ry-overflow-wrap"><button type="button" id="ryOverflowButton" class="ry-overflow-button" aria-label="تنظیمات و گزینه‌های بیشتر" aria-expanded="false">⋮</button><div id="ryOverflowMenu" class="ry-overflow-menu" hidden><button type="button" data-ry-go="settings">⚙️ <span data-ry-label="settings">تنظیمات</span></button><button type="button" data-ry-go="personalize">🎨 <span data-ry-label="personalize">شخصی‌سازی</span></button><button type="button" data-ry-go="store">🪙 <span data-ry-label="store">فروشگاه و کیف پول</span></button></div></div></header>
@@ -518,6 +523,7 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
    backButton.title=pageStack.length?'بازگشت به صفحه قبل':'بازگشت به خانه';
   }
   window.scrollTo({top:0,left:0,behavior:'auto'});
+  requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:'auto'}));
  };
  const go=(page)=>{
   if(!pageNames.includes(page)||page===current)return;
@@ -2584,7 +2590,7 @@ header.ry-header{min-height:0!important;padding:17px 18px 25px!important;align-i
  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.hidden=true;});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)overlay.hidden=true;});
  let lastPage='';
- function update(){const active=document.querySelector('.ry-main>[data-ry-page].ry-page-active');if(!active)return;const page=active.dataset.ryPage||'home';if(page===lastPage)return;lastPage=page;let row=active.querySelector(':scope > .ry-section-guide');if(!row){row=document.createElement('button');row.type='button';row.className='ry-section-guide';row.innerHTML='<span class="ry-section-guide-icon" aria-hidden="true">?</span><span class="ry-section-guide-copy"><b>راهنما و آموزش استفاده</b><small></small></span>';active.insertBefore(row,active.firstChild);row.addEventListener('click',()=>openGuide(page));}row.querySelector('small').textContent=guides[page]?.sub||'توضیحات استفاده از این بخش';row.setAttribute('aria-label','باز کردن راهنمای '+(pageTitles[page]||page));try{const key='ry-guide-seen-v2-'+page;if(!localStorage.getItem(key)){localStorage.setItem(key,'1');openGuide(page);}}catch(e){}}
+ function update(){const active=document.querySelector('.ry-main>[data-ry-page].ry-page-active');if(!active)return;const page=active.dataset.ryPage||'home';if(page===lastPage)return;lastPage=page;let row=active.querySelector(':scope > .ry-section-guide');if(!row){row=document.createElement('button');row.type='button';row.className='ry-section-guide';row.innerHTML='<span class="ry-section-guide-icon" aria-hidden="true">?</span><span class="ry-section-guide-copy"><b>راهنما و آموزش استفاده</b><small></small></span>';active.insertBefore(row,active.firstChild);row.addEventListener('click',()=>openGuide(page));}row.querySelector('small').textContent=guides[page]?.sub||'توضیحات استفاده از این بخش';row.setAttribute('aria-label','باز کردن راهنمای '+(pageTitles[page]||page));try{const key='ry-guide-seen-v2-'+page;if(page!=='settings'&&!localStorage.getItem(key)){localStorage.setItem(key,'1');openGuide(page);}}catch(e){}}
  const main=document.querySelector('.ry-main');if(main){new MutationObserver(update).observe(main,{subtree:true,attributes:true,attributeFilter:['class']});update();}
 })();
 </script>
@@ -2703,7 +2709,7 @@ header.ry-header{min-height:0!important;padding:17px 18px 25px!important;align-i
   }
   hub.querySelectorAll('[data-open]').forEach(btn=>btn.addEventListener('click',()=>{
     const action=btn.dataset.open;
-    if(action==='chooser'){academy.querySelector('.ry-change-language')?.click();return;}
+    if(action==='chooser'){window.ryReturnToEducationChooser?.();return;}
     showPage(action);
   }));
   academy.querySelectorAll('.ry-language-subpage').forEach(p=>p.hidden=true);
@@ -2730,6 +2736,7 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
   academies.en.hidden=true;academies.tr.hidden=true;chooser.hidden=false;
   window.scrollTo({top:0,left:0,behavior:'auto'});
  };
+ window.ryReturnToEducationChooser=returnToChooser;
  function openLanguage(code){
   const selected=academies[code];if(!selected)return;
   chooser.hidden=true;academies.en.hidden=code!=='en';academies.tr.hidden=code!=='tr';
