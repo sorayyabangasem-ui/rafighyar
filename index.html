@@ -1806,26 +1806,68 @@ function turkishA0Picture(word){
  };
  return drawings[key]||'';
 }
+function englishA0Picture(word){
+ const w=String(word||'').toLowerCase().replace(/[.!?]/g,'').trim();
+ const svg=(label,body)=>'<svg viewBox="0 0 120 90" role="img" aria-label="'+label+'" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>';
+ const drawings={
+ 'hello':svg('دو نفر در حال سلام کردن','<circle cx="37" cy="30" r="13" fill="#f2c9a5"/><circle cx="83" cy="30" r="13" fill="#d9a77f"/><path d="M18 78q2-34 19-34t19 34M64 78q2-34 19-34t19 34" fill="#648bd6"/><path d="M52 19q8-12 17 0M50 22l-5-5m24 5 5-5" stroke="#e0a52e" stroke-width="3" fill="none"/>'),
+ 'good morning':svg('طلوع خورشید','<circle cx="60" cy="42" r="19" fill="#ffd35c" stroke="#e4a52a" stroke-width="3"/><path d="M12 74h96M22 65q38-23 76 0" fill="none" stroke="#69a88a" stroke-width="5"/>'),
+ 'how are you':svg('گفتگوی دو نفر','<circle cx="34" cy="40" r="13" fill="#e8b991"/><circle cx="86" cy="40" r="13" fill="#d4a17e"/><path d="M13 83q1-27 21-27t21 27M65 83q1-27 21-27t21 27" fill="#71a4d8"/><path d="M47 12h45v21H47z" fill="#fff" stroke="#8a9bb5" stroke-width="2"/>'),
+ "i'm fine, thank you":svg('لبخند و تشکر','<circle cx="60" cy="42" r="29" fill="#f1c6a0"/><circle cx="50" cy="36" r="3" fill="#594537"/><circle cx="70" cy="36" r="3" fill="#594537"/><path d="M48 52q12 13 24 0" fill="none" stroke="#9a5b4a" stroke-width="3"/>'),
+ 'a':svg('حرف A','<rect x="20" y="10" width="80" height="70" rx="12" fill="#eaf0ff"/><text x="60" y="66" font-size="58" text-anchor="middle" fill="#4f62b9" font-weight="bold">A</text>'),
+ 'b':svg('حرف B','<rect x="20" y="10" width="80" height="70" rx="12" fill="#eaf0ff"/><text x="60" y="66" font-size="58" text-anchor="middle" fill="#4f62b9" font-weight="bold">B</text>'),
+ 'c':svg('حرف C','<rect x="20" y="10" width="80" height="70" rx="12" fill="#eaf0ff"/><text x="60" y="66" font-size="58" text-anchor="middle" fill="#4f62b9" font-weight="bold">C</text>'),
+ 'd':svg('حرف D','<rect x="20" y="10" width="80" height="70" rx="12" fill="#eaf0ff"/><text x="60" y="66" font-size="58" text-anchor="middle" fill="#4f62b9" font-weight="bold">D</text>'),
+ 'zero':svg('عدد صفر','<circle cx="60" cy="45" r="30" fill="#dceaff" stroke="#6385c8" stroke-width="3"/><text x="60" y="58" font-size="40" text-anchor="middle" fill="#35599c">0</text>'),
+ 'one':svg('عدد یک','<circle cx="60" cy="45" r="30" fill="#e3f5e9" stroke="#64a47c" stroke-width="3"/><text x="60" y="58" font-size="40" text-anchor="middle" fill="#347a50">1</text>'),
+ 'two':svg('عدد دو','<circle cx="60" cy="45" r="30" fill="#fff0d9" stroke="#d9a34d" stroke-width="3"/><text x="60" y="58" font-size="40" text-anchor="middle" fill="#a96d22">2</text>'),
+ 'three':svg('عدد سه','<circle cx="60" cy="45" r="30" fill="#fbe3e9" stroke="#d27b91" stroke-width="3"/><text x="60" y="58" font-size="40" text-anchor="middle" fill="#a34c69">3</text>'),
+ 'red':svg('مداد قرمز','<path d="M22 64 78 8l18 18-56 56-20 4z" fill="#e85d5d" stroke="#a83b3b" stroke-width="3"/>'),
+ 'blue':svg('مداد آبی','<path d="M22 64 78 8l18 18-56 56-20 4z" fill="#4f91df" stroke="#3264a3" stroke-width="3"/>'),
+ 'green':svg('مداد سبز','<path d="M22 64 78 8l18 18-56 56-20 4z" fill="#62b77a" stroke="#367b4d" stroke-width="3"/>'),
+ 'yellow':svg('مداد زرد','<path d="M22 64 78 8l18 18-56 56-20 4z" fill="#f4d04f" stroke="#c49b2e" stroke-width="3"/>'),
+ 'mother':svg('مادر','<circle cx="60" cy="28" r="16" fill="#edc09e"/><path d="M31 82q1-36 29-36t29 36" fill="#c47d9d"/><path d="M43 19q1-17 17-17t18 17" fill="#5b4036"/>'),
+ 'father':svg('پدر','<circle cx="60" cy="28" r="16" fill="#d8a77f"/><path d="M31 82q1-36 29-36t29 36" fill="#5c83b5"/>'),
+ 'sister':svg('خواهر','<circle cx="60" cy="28" r="16" fill="#efc7a9"/><path d="M31 82q1-36 29-36t29 36" fill="#e58eae"/>'),
+ 'brother':svg('برادر','<circle cx="60" cy="28" r="16" fill="#d9ab87"/><path d="M31 82q1-36 29-36t29 36" fill="#68a99d"/>'),
+ 'a book':svg('کتاب','<path d="M18 20q22-9 42 5v53q-20-14-42-5zM102 20q-22-9-42 5v53q20-14 42-5z" fill="#6f8fd0" stroke="#405b9b" stroke-width="3"/>'),
+ 'an apple':svg('سیب','<path d="M60 28q-26-21-39 6-9 30 17 47 13 8 22-1 9 9 22 1 26-17 17-47-13-27-39-6z" fill="#e85b5b" stroke="#a83d3d" stroke-width="3"/>'),
+ 'a car':svg('خودرو','<path d="M20 54h80l-8-23H39z" fill="#68a5d7" stroke="#3b6f9d" stroke-width="3"/><rect x="12" y="52" width="96" height="23" rx="7" fill="#4d83b5"/><circle cx="34" cy="76" r="9" fill="#39485c"/><circle cx="86" cy="76" r="9" fill="#39485c"/>'),
+ 'an egg':svg('تخم مرغ','<ellipse cx="60" cy="47" rx="27" ry="35" fill="#fff6dd" stroke="#d7c9a6" stroke-width="3"/>'),
+ 'this':svg('اشاره به شیء نزدیک','<path d="M20 45h58l-12-12m12 12L66 58" stroke="#4c7fc1" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="85" y="23" width="24" height="45" rx="5" fill="#80b9df"/>'),
+ 'that':svg('اشاره به شیء دور','<path d="M18 45h58l-12-12m12 12L66 58" stroke="#4c7fc1" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="91" y="23" width="18" height="45" rx="4" fill="#80b9df"/>'),
+ 'phone':svg('تلفن همراه','<rect x="39" y="6" width="42" height="78" rx="8" fill="#39485c"/><rect x="44" y="15" width="32" height="54" rx="3" fill="#a8d8f2"/>'),
+ 'bag':svg('کیف','<rect x="22" y="32" width="76" height="49" rx="8" fill="#c58b58" stroke="#8b5e38" stroke-width="3"/><path d="M42 33q0-23 18-23t18 23" fill="none" stroke="#8b5e38" stroke-width="5"/>'),
+ 'what':svg('علامت پرسش','<circle cx="60" cy="45" r="34" fill="#e7efff"/><text x="60" y="62" font-size="48" text-anchor="middle" fill="#526db2">?</text>'),
+ 'where':svg('نشان مکان','<path d="M60 82S25 49 25 32a35 35 0 1 1 70 0C95 49 60 82 60 82z" fill="#e46c75"/><circle cx="60" cy="32" r="11" fill="#fff"/>'),
+ 'who':svg('شخص','<circle cx="60" cy="27" r="17" fill="#e9bc9a"/><path d="M26 82q2-35 34-35t34 35" fill="#78a5c9"/>'),
+ 'please':svg('درخواست مودبانه','<path d="M22 18h76v48H55L36 81V66H22z" fill="#e9f0ff" stroke="#7894c7" stroke-width="3"/>'),
+ 'water':svg('لیوان آب','<path d="M35 16h50l-6 64H41z" fill="#c8eaff" stroke="#5c9dc4" stroke-width="3"/><path d="M40 49h40l-3 27H43z" fill="#65b9e8"/>'),
+ 'thank you':svg('تشکر','<path d="M60 14v62M29 45h62" stroke="#65a17b" stroke-width="8" stroke-linecap="round"/><path d="M60 8q-10-12-20 0 0 13 20 23 20-10 20-23-10-12-20 0z" fill="#e9879c"/>')
+ };
+ return drawings[w]||svg('تصویر آموزشی','<rect x="15" y="12" width="90" height="66" rx="12" fill="#eaf0ff" stroke="#9aabd1" stroke-width="2"/><text x="60" y="53" text-anchor="middle" font-size="17" font-weight="bold" fill="#52649a">'+safeText(w.slice(0,10))+'</text>');
+}
 function renderTeacherLessonPanel(language,lesson,lessons){
  const isTr=language==='tr',prefix=isTr?'tr':'en',levelLessons=isTr?turkishLessons:languageLessons;
  const idx=lessons.indexOf(lesson),isTrA0=isTr&&lessons===turkishLessons.A0,isA2=lessons===levelLessons.A2,pack=isTrA0?getTurkishA0Pack(idx):(isA2?getA2TeacherPack(language,lesson,idx):null);
  const t=window.rafighyarT,appLang=localStorage.getItem('ryAppLanguage')||'fa';
  if(!isTr&&lessons===languageLessons.A0){
   const full=getEnglishA0Pack(idx).lesson;
-  const vocab=full.vocab.map(v=>'<div class="ry-vocab-item"><b dir="ltr" data-no-translate>'+safeText(v[0])+'</b><span>'+safeText(v[1])+'</span></div>').join('');
+  const vocab=full.vocab.map(v=>'<div class="ry-vocab-item ry-picture-card"><div class="ry-picture-art">'+englishA0Picture(v[0],idx)+'</div><b dir="ltr" data-no-translate>'+safeText(v[0])+'</b><span>'+safeText(v[1])+'</span><button type="button" class="ry-audio-button ry-word-audio" data-speak-en-word="'+safeText(v[0]).replace(/"/g,'&quot;')+'">🔊 Hear it</button></div>').join('');
   const dialogue=full.dialogue.map(row=>'<div class="ry-dialogue-line"><b>'+safeText(row[0])+'</b><p><span dir="ltr" data-no-translate>'+safeText(row[1])+'</span></p></div>').join('');
-  const questions=full.activities.map((q,qi)=>'<section class="teacher-check ry-a0-question" data-en-a0-question="'+qi+'"><p><b>Practice '+(qi+1)+'</b> · '+safeText(q.q)+'</p>'+q.opts.map((v,oi)=>'<button type="button" class="lang-option" data-en-a0-choice="'+oi+'">'+safeText(v)+'</button>').join('')+'<div class="ry-teacher-feedback" data-en-a0-feedback aria-live="polite">Choose an answer.</div></section>').join('');
+  const questions=full.activities.map((q,qi)=>'<section class="teacher-check ry-a0-question" data-en-a0-question="'+qi+'"><p><b>تمرین '+(qi+1)+'</b> · '+safeText(q.q)+'</p>'+q.opts.map((v,oi)=>'<button type="button" class="lang-option" data-en-a0-choice="'+oi+'">'+safeText(v)+'</button>').join('')+'<div class="ry-teacher-feedback" data-en-a0-feedback aria-live="polite">یک پاسخ انتخاب کن.</div></section>').join('');
+  const grammarExamples=['Hello! How are you? — I am fine.','A is for apple. B is for book.','I have two books.','The sky is blue. A red apple.','This is my mother.','My name is Sara. I am from Iran.','a book · an apple · a car · an egg','This is my phone. That is my bag.','What is this? Where are you? Who is he?','Can I have some water, please?'];
   return '<div class="lang-panel teacher-panel ry-structured-lesson" id="enTeacherPanel" data-structured-level="A0EN">'+
    '<div class="ry-lesson-goal"><small>هدف آموزشی این درس</small><p>'+safeText(full.goal)+'</p></div>'+
-   '<h4>1. Vocabulary</h4><div class="ry-vocab-grid">'+vocab+'</div>'+
-   '<h4>2. Language point</h4><div class="ry-grammar-card"><p>'+safeText(full.grammar)+'</p></div>'+
-   '<h4>3. Sample dialogue</h4><div class="ry-dialogue">'+dialogue+'</div>'+
-   '<h4>4. Listen and repeat</h4><button type="button" class="ry-audio-button" data-speak-en-a0>🔊 Listen</button><p class="lang-muted" dir="ltr">'+safeText(full.audio)+'</p>'+
-   '<h4>5. Practice</h4>'+questions+
-   '<h4>6. Speaking</h4><div class="ry-output-task"><p>'+safeText(full.speaking)+'</p></div>'+
-   '<h4>7. Writing</h4><div class="ry-output-task"><p>'+safeText(full.writing)+'</p><textarea id="enLessonOutput" rows="4" placeholder="Write your answer..." dir="auto"></textarea></div>'+
-   '<h4>8. Review</h4><p>'+safeText(full.review)+'</p>'+
-   '<div class="ry-grammar-card"><small>Visual learning image brief</small><p>'+safeText(full.imageBrief)+'</p></div>'+
+   '<h4>1. Vocabulary · واژگان تصویری</h4><div class="ry-vocab-grid">'+vocab+'</div>'+
+   '<h4>2. Grammar · گرامر با مثال</h4><div class="ry-grammar-card"><p>'+safeText(full.grammar)+'</p><p dir="ltr" class="ry-grammar-example">'+safeText(grammarExamples[idx]||full.dialogue.map(x=>x[1]).join(' · '))+'</p></div>'+
+   '<h4>3. Useful conversation · مکالمه کاربردی</h4><div class="ry-dialogue">'+dialogue+'</div><button type="button" class="ry-audio-button" data-speak-en-dialogue>🔊 شنیدن مکالمه</button>'+
+   '<h4>4. Listening and pronunciation · شنیدن و تلفظ</h4><button type="button" class="ry-audio-button" data-speak-en-a0>🔊 شنیدن متن درس</button><p class="lang-muted" dir="ltr">'+safeText(full.audio)+'</p>'+
+   '<h4>5. Practice · آزمون درس</h4>'+questions+
+   '<h4>6. Speaking · تمرین گفتاری</h4><div class="ry-output-task"><p>'+safeText(full.speaking)+'</p><button type="button" class="ry-audio-button" data-en-a0-speech>🎙️ تمرین با میکروفون</button><p class="lang-muted" id="enA0SpeechResult" aria-live="polite">جمله را با صدای بلند بگو؛ اگر میکروفون در دسترس نبود، انجام تمرین را تأیید کن.</p><label class="ry-speaking-confirm"><input type="checkbox" id="enA0SpeakingDone"> تمرین گفتاری را انجام دادم</label></div>'+
+   '<h4>7. Writing · تمرین نوشتاری</h4><div class="ry-output-task"><p>'+safeText(full.writing)+'</p><textarea id="enA0LessonOutput" rows="4" placeholder="پاسخت را به انگلیسی بنویس..." dir="auto"></textarea><small id="enA0WritingCount">حداقل ۱۰ نویسه بنویس.</small></div>'+
+   '<h4>8. Review · مرور</h4><p>'+safeText(full.review)+'</p>'+
+   '<div class="ry-grammar-card" id="enA0CompletionProgress" aria-live="polite">برای تکمیل درس، هر سه سؤال را درست پاسخ بده، تمرین گفتاری را انجام بده و پاسخ نوشتاری را وارد کن.</div>'+
    '</div>';
  }
 
@@ -1871,9 +1913,23 @@ function bindTeacherLessonPanel(language,lesson){
  const isTrA0=panel.dataset.structuredLevel==='A0TR';
  if(isTrA0 || panel.dataset.structuredLevel==='A0EN'){
   const isEnglish=panel.dataset.structuredLevel==='A0EN',idx=(isEnglish?languageLessons.A0:turkishLessons.A0).indexOf(lesson),pack=isEnglish?getEnglishA0Pack(idx):getTurkishA0Pack(idx),full=pack.lesson;
-  const proofState={correct:new Set(),speaking:false,writing:false},proofBox=panel.querySelector('#trA0CompletionProgress');
-  const proofUpdate=()=>{if(isEnglish)return;const ready=proofState.correct.size===full.activities.length&&proofState.speaking&&proofState.writing;panel.dataset.a0Ready=ready?'true':'false';if(proofBox)proofBox.textContent=ready?'آفرین! همه تمرین‌ها تکمیل شد. حالا دکمهٔ «درس را یاد گرفتم» را بزن.':'پیشرفت تکمیل درس: '+proofState.correct.size+' از '+full.activities.length+' پاسخ درست · گفتاری: '+(proofState.speaking?'انجام شد':'باقی مانده')+' · نوشتاری: '+(proofState.writing?'انجام شد':'باقی مانده');};
-  if(!isEnglish){panel.querySelector('#trA0SpeakingDone')?.addEventListener('change',e=>{proofState.speaking=e.target.checked;proofUpdate();});const writing=panel.querySelector('#trA0LessonOutput');writing?.addEventListener('input',()=>{proofState.writing=writing.value.trim().length>=10;proofUpdate();});proofUpdate();}
+  const proofState={correct:new Set(),speaking:false,writing:false},proofBox=panel.querySelector(isEnglish?'#enA0CompletionProgress':'#trA0CompletionProgress');
+  const proofUpdate=()=>{const ready=proofState.correct.size===full.activities.length&&proofState.speaking&&proofState.writing;panel.dataset.a0Ready=ready?'true':'false';if(proofBox)proofBox.textContent=ready?'آفرین! همه تمرین‌ها تکمیل شد. حالا دکمهٔ «درس را یاد گرفتم» را بزن.':'پیشرفت تکمیل درس: '+proofState.correct.size+' از '+full.activities.length+' پاسخ درست · گفتاری: '+(proofState.speaking?'انجام شد':'باقی مانده')+' · نوشتاری: '+(proofState.writing?'انجام شد':'باقی مانده');};
+  const speakingCheck=panel.querySelector(isEnglish?'#enA0SpeakingDone':'#trA0SpeakingDone'),writing=panel.querySelector(isEnglish?'#enA0LessonOutput':'#trA0LessonOutput');
+  speakingCheck?.addEventListener('change',e=>{proofState.speaking=e.target.checked;proofUpdate();});
+  writing?.addEventListener('input',()=>{proofState.writing=writing.value.trim().length>=10;const count=panel.querySelector('#enA0WritingCount');if(count&&isEnglish)count.textContent=writing.value.trim().length+'/10 نویسه';proofUpdate();});
+  proofUpdate();
+  panel.querySelectorAll('[data-speak-en-word]').forEach(btn=>btn.addEventListener('click',()=>speakLesson(btn.getAttribute('data-speak-en-word'),'en-US')));
+  panel.querySelector('[data-speak-en-dialogue]')?.addEventListener('click',()=>speakLesson(full.dialogue.map(x=>x[1]).join('. '),'en-US'));
+  panel.querySelector('[data-en-a0-speech]')?.addEventListener('click',()=>{
+   const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+   if(!Speech){const out=panel.querySelector('#enA0SpeechResult');if(out)out.textContent='تشخیص گفتار در این مرورگر فعال نیست؛ جمله را با صدای بلند تکرار و گزینهٔ تأیید را علامت بزن.';return;}
+   const rec=new Speech();rec.lang='en-US';rec.interimResults=false;rec.maxAlternatives=1;
+   const out=panel.querySelector('#enA0SpeechResult');if(out)out.textContent='در حال گوش دادن...';
+   rec.onresult=e=>{const spoken=e.results?.[0]?.[0]?.transcript||'';if(out)out.textContent='صدای تشخیص‌داده‌شده: '+spoken;if(spoken.trim().length>=3&&speakingCheck){speakingCheck.checked=true;proofState.speaking=true;proofUpdate();}};
+   rec.onerror=()=>{if(out)out.textContent='صدای شما دریافت نشد؛ دوباره تلاش کن یا تمرین را دستی تأیید کن.';};
+   try{rec.start();}catch(e){if(out)out.textContent='برای استفاده از میکروفون، مجوز مرورگر را فعال کن.';}
+  });
   panel.querySelector(isEnglish?'[data-speak-en-a0]':'[data-speak-a0]')?.addEventListener('click',()=>speakLesson(pack.audio,isEnglish?'en-US':'tr-TR'));
   const qSelector=isEnglish?'[data-en-a0-question]':'[data-a0-question]',choiceAttr=isEnglish?'data-en-a0-choice':'data-a0-choice',feedbackSelector=isEnglish?'[data-en-a0-feedback]':'[data-a0-feedback]',retryAttr=isEnglish?'data-en-a0-retry':'data-a0-retry';
   panel.querySelectorAll(qSelector).forEach(section=>{
@@ -1882,8 +1938,8 @@ function bindTeacherLessonPanel(language,lesson){
     if(btn.disabled)return;
     const chosen=Number(btn.getAttribute(choiceAttr)),correct=chosen===q.a;
     buttons.forEach(b=>{b.disabled=true;b.style.borderColor=Number(b.getAttribute(choiceAttr))===q.a?'#16834f':'';});
-    if(correct){if(!isEnglish){proofState.correct.add(qi);proofUpdate();}feedback.innerHTML='<b style="color:#16834f">آفرین! پاسخ درست است.</b><p>'+safeText(q.why)+'</p>';}
-    else{if(!isEnglish)proofState.correct.delete(qi);feedback.innerHTML='<b style="color:#9a6b20">این پاسخ درست نیست.</b><p>'+safeText(q.why)+'</p><button type="button" '+retryAttr+'>دوباره تلاش کن</button>';feedback.querySelector('button').addEventListener('click',()=>{buttons.forEach(b=>{b.disabled=false;b.style.borderColor='';});feedback.textContent='با توجه به توضیح معلم دوباره انتخاب کن.';bindChoices();});}
+    if(correct){proofState.correct.add(qi);proofUpdate();feedback.innerHTML='<b style="color:#16834f">آفرین! پاسخ درست است.</b><p>'+safeText(q.why)+'</p>';}
+    else{proofState.correct.delete(qi);proofUpdate();feedback.innerHTML='<b style="color:#9a6b20">این پاسخ درست نیست.</b><p>'+safeText(q.why)+'</p><button type="button" '+retryAttr+'>دوباره تلاش کن</button>';feedback.querySelector('button').addEventListener('click',()=>{buttons.forEach(b=>{b.disabled=false;b.style.borderColor='';});feedback.textContent='با توجه به توضیح معلم دوباره انتخاب کن.';bindChoices();});}
    }));
    bindChoices();
   });
@@ -2751,8 +2807,15 @@ trEl('completeTurkishLesson').addEventListener('click',()=>{
 });
 trEl('turkishRetest').addEventListener('click',()=>resetTurkishAssessment().catch(e=>trEl('turkishStatus').textContent=window.rafighyarT('genericError',{error:e.message})));
 
-langEl('completeLanguageLesson').addEventListener('click',()=>{
- const status=langEl('languageStatus');
+langEl('completeLanguageLesson').addEventListener('click',async()=>{
+ const status=langEl('languageStatus'),level=languageProfile?.level||'A0',idx=Number(languageProfile?.lesson_index||0);
+ if(level==='A0'){
+  const panel=document.getElementById('enTeacherPanel');
+  if(!panel||panel.dataset.a0Ready!=='true'){status.textContent='برای دریافت ۱۰ امتیاز، هر سه سؤال درس را درست جواب بده، تمرین گفتاری را انجام بده و حداقل ۱۰ نویسه به انگلیسی بنویس.';panel?.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  lessonProof.en=idx;status.textContent='در حال ثبت پیشرفت درس...';
+  try{await completeLanguageLesson();}catch(e){lessonProof.en=null;status.textContent='ثبت پیشرفت انجام نشد: '+(e?.message||String(e));}
+  return;
+ }
  status.textContent=window.rafighyarT('lessonPreparingEn');
  try{startLessonQuiz('en');}
  catch(e){console.error('English lesson quiz error:',e);status.textContent=window.rafighyarT('lessonOpenEn',{error:e?.message||String(e)});}
