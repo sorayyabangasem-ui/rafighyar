@@ -2659,7 +2659,18 @@ header.ry-header{min-height:0!important;padding:17px 18px 25px!important;align-i
 .ry-language-hub button{min-height:112px;border:1px solid #dbe4f0;border-radius:16px;background:var(--card-bg,#fff);color:var(--text-color,inherit);padding:14px;text-align:right;display:flex;flex-direction:column;justify-content:center;gap:7px;box-shadow:0 3px 12px rgba(20,45,80,.06)}
 .ry-language-hub button b{font-size:1rem}.ry-language-hub button small{opacity:.75;line-height:1.6}
 .ry-language-hub .ry-hub-icon{font-size:1.5rem}
-.ry-language-subpage{margin-top:12px}.ry-language-subpage[hidden],.ry-language-hub[hidden],.ry-language-welcome[hidden]{display:none!important}
+.ry-language-subpage{margin-top:12px}.ry-language-subpage[hidden],.ry-language-hub[hidden],.ry-language-welcome[hidden],.ry-academy-dashboard[hidden]{display:none!important}
+.ry-language-welcome{padding:24px 18px;text-align:center;background:linear-gradient(145deg,#f6f4ff,#edf8ff);border:1px solid #e0e7f5;border-radius:20px;margin:14px 0}
+.ry-welcome-icon{font-size:44px}.ry-welcome-kicker{font-size:10px;letter-spacing:1.5px;color:#6473b8;margin:5px 0}.ry-language-welcome h3{font-size:21px;margin:8px 0}.ry-language-welcome p{font-size:14px;line-height:1.9;color:var(--muted);margin:8px 0 17px}.ry-language-welcome small{display:block;color:var(--muted);font-size:11px;line-height:1.8}
+.ry-language-welcome button,.ry-academy-dashboard button{width:100%;margin:7px 0;min-height:46px}.ry-welcome-start{background:linear-gradient(110deg,#5546d7,#287fd0);font-size:16px}
+.ry-academy-dashboard{margin:14px 0}.ry-dashboard-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}.ry-dashboard-heading h3{margin:3px 0 12px}.ry-dashboard-heading small,.ry-dashboard-progress small,.ry-next-lesson small{color:var(--muted);font-size:11px}.ry-dashboard-heading>button{width:auto;padding:7px 12px;min-height:36px;background:#eef2ff;color:#394c9b;box-shadow:none}
+.ry-dashboard-progress,.ry-next-lesson,.ry-first-start{padding:15px;border:1px solid var(--border,#e5e7eb);border-radius:16px;margin:12px 0;background:var(--card,#fff)}
+.ry-dashboard-stats{display:flex;justify-content:space-between;gap:12px}.ry-dashboard-stats div{display:grid;gap:4px}.ry-dashboard-stats b{font-size:16px}.ry-dashboard-track{height:9px;background:#e9edf5;border-radius:20px;overflow:hidden;margin:12px 0 7px}.ry-dashboard-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,#5d58d6,#31a6a0);border-radius:20px}.ry-dashboard-progress p,.ry-next-lesson p,.ry-first-start p{font-size:12px;color:var(--muted);line-height:1.8;margin:6px 0}
+.ry-next-lesson{background:linear-gradient(140deg,#f4f3ff,#f1faff)}.ry-next-lesson h4,.ry-first-start h4{margin:6px 0}.ry-next-lesson button,.ry-first-start [data-start-zero]{background:#514cc7;color:white}
+.ry-first-start [data-placement]{background:#eef2ff;color:#384b9c;box-shadow:none}
+.ry-path-title{font-size:15px;margin:20px 0 10px}.ry-level-path{display:flex;align-items:center;gap:5px;justify-content:space-between;padding:13px 8px;border:1px solid var(--border,#e5e7eb);border-radius:14px}.ry-level-path span{font-size:11px;font-weight:700;background:#edf0ff;color:#4555a6;padding:7px;border-radius:9px}.ry-level-path i{height:2px;flex:1;background:#d9dfec}
+.ry-academy-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ry-academy-tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px 5px;background:#f7f8fc;color:var(--text);box-shadow:none;border:1px solid var(--border,#e5e7eb);font-size:20px}.ry-academy-tools b{font-size:11px}.ry-academy-tools small{font-size:9px;color:var(--muted)}
+@media(max-width:380px){.ry-academy-tools{grid-template-columns:1fr}.ry-level-path{gap:3px}.ry-level-path span{padding:6px 4px;font-size:10px}}
 .ry-language-welcome{margin:14px 0;padding:20px 16px;border:1px solid #e2e7f4;border-radius:20px;background:linear-gradient(145deg,#f6f4ff,#f0f9ff);text-align:center}
 .ry-welcome-icon{font-size:42px;margin:0 0 8px}.ry-language-welcome h3{font-size:19px;margin:6px 0 9px}.ry-language-welcome p{font-size:13px;line-height:2;color:var(--muted);margin:0 0 14px}
 .ry-language-welcome button{display:block;width:100%;margin:9px 0}.ry-welcome-start{background:linear-gradient(110deg,#5546d7,#287fd0);font-size:16px;min-height:52px}
@@ -2670,81 +2681,86 @@ header.ry-header{min-height:0!important;padding:17px 18px 25px!important;align-i
 @media(max-width:420px){.ry-language-hub{gap:8px}.ry-language-hub button{padding:11px;min-height:105px}}
 </style>
 <script>
-/* RY_LANGUAGE_HUB_V2: شروع روشن، مسیر یادگیری و ابزارهای جانبی */
+/* RY_LANGUAGE_ACADEMY_FLOW_V3: welcome -> dashboard -> lesson */
 (()=>{
  const configs=[
-  {code:'en',academy:'languageAcademy',name:'انگلیسی',gate:'languageGate',assessment:'languageAssessment',lessons:'languageLessons',status:'languageStatus',conversation:'englishConversation',mastery:'englishMasteryTools'},
-  {code:'tr',academy:'turkishAcademy',name:'ترکی استانبولی',gate:'turkishGate',assessment:'turkishAssessment',lessons:'turkishLessons',status:'turkishStatus',conversation:'turkishConversation',mastery:'turkishMasteryTools'}
+  {code:'en',academy:'languageAcademy',name:'انگلیسی',flag:'🇬🇧',gate:'languageGate',assessment:'languageAssessment',lessons:'languageLessons',status:'languageStatus',conversation:'englishConversation',mastery:'englishMasteryTools',level:'languageLevel',xp:'languageXp',progress:'languageProgress',description:'languageLevelDescription',content:'languageLessonContent'},
+  {code:'tr',academy:'turkishAcademy',name:'ترکی استانبولی',flag:'🇹🇷',gate:'turkishGate',assessment:'turkishAssessment',lessons:'turkishLessons',status:'turkishStatus',conversation:'turkishConversation',mastery:'turkishMasteryTools',level:'turkishLevel',xp:'turkishXp',progress:'turkishProgress',description:'turkishLevelDescription',content:'turkishLessonContent'}
  ];
  configs.forEach(cfg=>{
   const academy=document.getElementById(cfg.academy);
-  if(!academy||academy.dataset.ryHubReady)return;
-  academy.dataset.ryHubReady='1';
+  if(!academy||academy.dataset.ryHubReady==='3')return;
+  academy.dataset.ryHubReady='3';
   const intro=academy.querySelector(':scope > p.lang-muted');
   const welcome=document.createElement('section');
   welcome.className='ry-language-welcome';
-  welcome.id='ry'+cfg.code.toUpperCase()+'Welcome';
-  welcome.innerHTML='<div class="ry-welcome-icon">'+(cfg.code==='en'?'🇬🇧':'🇹🇷')+'</div><h3>مسیر یادگیری '+cfg.name+' در رفیق‌یار</h3><p>قدم‌به‌قدم یاد بگیر؛ درس‌ها، واژه‌ها، تمرین شنیداری و مکالمه را با برنامه پیش ببر.</p><button type="button" class="ry-welcome-start" data-start-learning>▶ شروع یادگیری</button><button type="button" class="ry-welcome-secondary" data-placement>قبلاً این زبان را خوانده‌ام؛ تعیین سطح اختیاری</button><button type="button" class="ry-welcome-tools" data-tools>دیدن امکانات و تمرین‌های بیشتر</button>';
+  welcome.innerHTML='<div class="ry-welcome-icon">'+cfg.flag+'</div><div class="ry-welcome-kicker">RAFIGHYAR LANGUAGE ACADEMY</div><h3>آموزش زبان '+cfg.name+'</h3><p>از درس‌های پایه تا مهارت‌های واقعی؛ قدم‌به‌قدم یاد بگیر، تمرین کن و پیشرفتت را ببین.</p><button type="button" class="ry-welcome-start" data-start-learning>▶ شروع یادگیری</button><small>تعیین سطح برای کسانی که قبلاً این زبان را خوانده‌اند، اختیاری است.</small>';
   if(intro)intro.insertAdjacentElement('afterend',welcome);else academy.prepend(welcome);
-  const hub=document.createElement('div');
-  hub.className='ry-language-hub';hub.hidden=true;
-  hub.id='ry'+cfg.code.toUpperCase()+'LanguageHub';
-  hub.innerHTML=
-   '<button type="button" data-open="learn"><span class="ry-hub-icon">📘</span><b>آموزش و درس‌ها</b><small>ادامه مسیر یادگیری و درس بعدی</small></button>'+
-   '<button type="button" data-open="speaking"><span class="ry-hub-icon">🗣️</span><b>گفت‌وگو و مکالمه</b><small>تمرین صحبت‌کردن در موقعیت‌های واقعی</small></button>'+
-   '<button type="button" data-open="tests"><span class="ry-hub-icon">📝</span><b>آزمون و مهارت‌سنجی</b><small>آزمون‌های تمرینی و ارزیابی مهارت</small></button>'+
-   '<button type="button" data-open="review"><span class="ry-hub-icon">🔁</span><b>مرور و تمرین</b><small>مرور واژگان و تثبیت آموخته‌ها</small></button>'+
-   '<button type="button" data-open="welcome" style="grid-column:1/-1;min-height:54px"><b>↩ بازگشت به معرفی آکادمی</b></button>'+
-   '<button type="button" data-open="chooser" style="grid-column:1/-1;min-height:54px"><b>🌍 انتخاب زبان دیگر</b></button>';
-  const pageWrap=document.createElement('div');pageWrap.className='ry-language-subpage';pageWrap.id='ry'+cfg.code.toUpperCase()+'LearnPage';pageWrap.hidden=true;
-  const speaking=document.createElement('div');speaking.className='ry-language-subpage';speaking.id='ry'+cfg.code.toUpperCase()+'SpeakingPage';speaking.hidden=true;
-  const tests=document.createElement('div');tests.className='ry-language-subpage';tests.id='ry'+cfg.code.toUpperCase()+'TestsPage';tests.hidden=true;
-  const review=document.createElement('div');review.className='ry-language-subpage';review.id='ry'+cfg.code.toUpperCase()+'ReviewPage';review.hidden=true;
-  const gate=document.getElementById(cfg.gate),assessment=document.getElementById(cfg.assessment),lessons=document.getElementById(cfg.lessons),status=document.getElementById(cfg.status);
-  const conversation=document.getElementById(cfg.conversation),mastery=document.getElementById(cfg.mastery);
-  function backButton(){const b=document.createElement('button');b.type='button';b.className='ry-language-back';b.textContent='← بازگشت به امکانات آکادمی';b.addEventListener('click',showHub);return b;}
-  [pageWrap,speaking,tests,review].forEach(p=>p.appendChild(backButton()));
-  [gate,assessment,lessons,status].forEach(el=>{if(el)pageWrap.appendChild(el);});
+  const dashboard=document.createElement('section');
+  dashboard.className='ry-academy-dashboard';dashboard.hidden=true;
+  dashboard.innerHTML=
+   '<div class="ry-dashboard-heading"><div><small>مسیر یادگیری تو</small><h3>'+cfg.flag+' آکادمی '+cfg.name+'</h3></div><button type="button" data-back-welcome>بازگشت</button></div>'+
+   '<div class="ry-dashboard-progress"><div class="ry-dashboard-stats"><div><small>سطح فعلی</small><b data-dash-level>هنوز شروع نکرده‌ای</b></div><div><small>امتیاز زبان</small><b data-dash-xp>۰</b></div></div><div class="ry-dashboard-track"><span data-dash-progress></span></div><p data-dash-description>با اولین درس، مسیر یادگیری تو آغاز می‌شود.</p></div>'+
+   '<div class="ry-next-lesson"><small>قدم بعدی تو</small><h4 data-next-title>اولین درس '+cfg.name+'</h4><p data-next-description>یک درس کوتاه را شروع کن و اولین قدمت را بردار.</p><button type="button" data-start-next>شروع درس اول ←</button></div>'+
+   '<div class="ry-first-start" data-first-start hidden><h4>از کجا شروع کنیم؟</h4><p>اگر تازه‌کاری، از سطح پایه شروع کن. اگر قبلاً این زبان را یاد گرفته‌ای، می‌توانی تعیین سطح بدهی.</p><button type="button" data-start-zero>شروع از صفر (A0)</button><button type="button" data-placement>تعیین سطح اختیاری</button></div>'+
+   '<h4 class="ry-path-title">مسیر پیشرفت زبان</h4><div class="ry-level-path"><span>A0</span><i></i><span>A1</span><i></i><span>A2</span><i></i><span>B1</span><i></i><span>B2</span><i></i><span>C1</span></div>'+
+   '<h4 class="ry-path-title">مهارت‌ها و تمرین‌های بیشتر</h4><div class="ry-academy-tools"><button type="button" data-open="speaking">🗣️<b>شنیداری و مکالمه</b><small>تمرین گفت‌وگو</small></button><button type="button" data-open="review">🔁<b>واژگان و مرور</b><small>تثبیت آموخته‌ها</small></button><button type="button" data-open="tests">📝<b>آزمون‌ها</b><small>سنجش مهارت‌ها</small></button></div>';
+  const lessonPage=document.createElement('div');lessonPage.className='ry-language-subpage';lessonPage.hidden=true;
+  const speaking=document.createElement('div');speaking.className='ry-language-subpage';speaking.hidden=true;
+  const tests=document.createElement('div');tests.className='ry-language-subpage';tests.hidden=true;
+  const review=document.createElement('div');review.className='ry-language-subpage';review.hidden=true;
+  const gate=document.getElementById(cfg.gate),assessment=document.getElementById(cfg.assessment),lessons=document.getElementById(cfg.lessons);
+  const status=document.getElementById(cfg.status),conversation=document.getElementById(cfg.conversation),mastery=document.getElementById(cfg.mastery);
+  function backButton(){const b=document.createElement('button');b.type='button';b.className='ry-language-back';b.textContent='← بازگشت به صفحه آکادمی';b.addEventListener('click',showDashboard);return b;}
+  [lessonPage,speaking,tests,review].forEach(p=>p.appendChild(backButton()));
+  if(gate)dashboard.appendChild(gate);
+  if(status)dashboard.appendChild(status);
+  if(assessment)lessonPage.appendChild(assessment);
+  if(lessons)lessonPage.appendChild(lessons);
   if(conversation)speaking.appendChild(conversation);
   if(mastery)tests.appendChild(mastery);
   const reviewButton=document.getElementById(cfg.code==='en'?'enStartReview':'trStartReview');
   const reviewArea=document.getElementById(cfg.code==='en'?'enReviewArea':'trReviewArea');
   if(reviewButton&&reviewArea){const panel=document.createElement('div');panel.className='lang-panel';const h=document.createElement('h3');h.textContent='🔁 مرور هوشمند واژگان';panel.append(h,reviewButton,reviewArea);review.appendChild(panel);}
-  academy.append(hub,pageWrap,speaking,tests,review);
-  function showWelcome(){welcome.hidden=false;hub.hidden=true;pageWrap.hidden=true;speaking.hidden=true;tests.hidden=true;review.hidden=true;scrollTop();}
-  function showHub(){welcome.hidden=true;hub.hidden=false;pageWrap.hidden=true;speaking.hidden=true;tests.hidden=true;review.hidden=true;scrollTop();}
+  academy.append(dashboard,lessonPage,speaking,tests,review);
   function scrollTop(){window.scrollTo({top:academy.getBoundingClientRect().top+window.scrollY-12,behavior:'smooth'});}
-  function showPage(which){
-   welcome.hidden=true;hub.hidden=true;pageWrap.hidden=which!=='learn';speaking.hidden=which!=='speaking';tests.hidden=which!=='tests';review.hidden=which!=='review';
-   if(which==='speaking'&&lessons?.hidden)speaking.insertAdjacentHTML('afterbegin','<div class="ry-language-lock" data-ry-lock>برای استفاده از کارگاه مکالمه، ابتدا مسیر یادگیری را شروع کن.</div>');
-   else speaking.querySelector('[data-ry-lock]')?.remove();
-   if(which==='tests'&&lessons?.hidden)tests.insertAdjacentHTML('afterbegin','<div class="ry-language-lock" data-ry-lock>برای دسترسی به آزمون‌های مهارتی، ابتدا مسیر یادگیری را شروع کن.</div>');
-   else tests.querySelector('[data-ry-lock]')?.remove();
-   if(which==='review'&&lessons?.hidden)review.insertAdjacentHTML('afterbegin','<div class="ry-language-lock" data-ry-lock>برای شروع مرور، ابتدا مسیر یادگیری را شروع کن.</div>');
-   else review.querySelector('[data-ry-lock]')?.remove();
-   scrollTop();
+  function syncDashboard(){
+   const level=document.getElementById(cfg.level),xp=document.getElementById(cfg.xp),progress=document.getElementById(cfg.progress),desc=document.getElementById(cfg.description),content=document.getElementById(cfg.content);
+   const started=lessons&&!lessons.hidden;
+   dashboard.querySelector('[data-first-start]').hidden=!!started;
+   dashboard.querySelector('[data-start-next]').hidden=!started;
+   dashboard.querySelector('[data-dash-level]').textContent=started&&level?level.textContent:'شروع نشده';
+   dashboard.querySelector('[data-dash-xp]').textContent=started&&xp?xp.textContent:'۰';
+   dashboard.querySelector('[data-dash-progress]').style.width=started&&progress?progress.style.width:'0%';
+   dashboard.querySelector('[data-dash-description]').textContent=started&&desc?desc.textContent:'با اولین درس، مسیر یادگیری تو آغاز می‌شود.';
+   const title=content?.querySelector('h3,h4,b');
+   dashboard.querySelector('[data-next-title]').textContent=started&&title?title.textContent:'اولین درس '+cfg.name;
+   dashboard.querySelector('[data-next-description]').textContent=started?'درس بعدی در مسیر یادگیری تو آماده است.':'برای شروع، از صفر آغاز کن یا در صورت تجربه، تعیین سطح اختیاری را انتخاب کن.';
   }
-  welcome.querySelector('[data-start-learning]').addEventListener('click',()=>showPage('learn'));
-  welcome.querySelector('[data-placement]').addEventListener('click',()=>{
-   showPage('learn');
-   const fn=cfg.code==='en'?window.ryBeginPlacementEn:window.ryBeginPlacementTr;
+  function showWelcome(){welcome.hidden=false;dashboard.hidden=true;lessonPage.hidden=true;speaking.hidden=true;tests.hidden=true;review.hidden=true;scrollTop();}
+  function showDashboard(){welcome.hidden=true;dashboard.hidden=false;lessonPage.hidden=true;speaking.hidden=true;tests.hidden=true;review.hidden=true;syncDashboard();scrollTop();}
+  function showPage(which){welcome.hidden=true;dashboard.hidden=true;lessonPage.hidden=which!=='learn';speaking.hidden=which!=='speaking';tests.hidden=which!=='tests';review.hidden=which!=='review';scrollTop();}
+  welcome.querySelector('[data-start-learning]').addEventListener('click',showDashboard);
+  dashboard.querySelector('[data-back-welcome]').addEventListener('click',showWelcome);
+  dashboard.querySelector('[data-start-next]').addEventListener('click',()=>showPage('learn'));
+  dashboard.querySelector('[data-start-zero]').addEventListener('click',()=>{
+   const fn=cfg.code==='en'?window.ryStartLanguageFromZero:window.ryStartTurkishFromZero;
    if(typeof fn==='function')fn();
+   showDashboard();
   });
-  welcome.querySelector('[data-tools]').addEventListener('click',showHub);
-  hub.querySelectorAll('[data-open]').forEach(btn=>btn.addEventListener('click',()=>{
-   const action=btn.dataset.open;
-   if(action==='chooser'){window.ryReturnToEducationChooser?.();return;}
-   if(action==='welcome'){showWelcome();return;}
-   showPage(action);
-  }));
-  [pageWrap,speaking,tests,review].forEach(p=>p.hidden=true);
-  welcome.hidden=false;
+  dashboard.querySelector('[data-placement]').addEventListener('click',()=>{
+   const fn=cfg.code==='en'?window.ryBeginPlacementEn:window.ryBeginPlacementTr;
+   if(typeof fn==='function'){showPage('learn');fn();}
+  });
+  dashboard.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.open)));
+  welcome.hidden=false;dashboard.hidden=true;lessonPage.hidden=true;speaking.hidden=true;tests.hidden=true;review.hidden=true;
+  window['ryRefreshAcademy'+(cfg.code==='en'?'En':'Tr')]=syncDashboard;
  });
 })();
 document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
  button.addEventListener('click',()=>{
   const code=button.dataset.ryLevelLanguage;
-  const welcome=document.getElementById(code==='en'?'ryENWelcome':'ryTRWelcome');
+  const welcome=document.querySelector('#'+(code==='en'?'languageAcademy':'turkishAcademy')+' .ry-language-welcome');
   welcome?.querySelector('[data-start-learning]')?.click();
  });
 });</script>
