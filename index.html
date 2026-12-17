@@ -280,6 +280,13 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
 body.ry-dark .ry-dict-result,body.ry-dark .ry-dict-result .ry-dict-example{background:#293149;color:var(--ink);border-color:#414966}
 body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var(--ink);border-color:#414966}
 </style>
+
+<style id="ry-overflow-portal-fix">
+/* The menu is portalled to body; keep the entire panel within the phone viewport. */
+#ryOverflowMenu.ry-overflow-menu{position:fixed!important;right:12px!important;left:auto!important;top:72px!important;width:min(280px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 90px - env(safe-area-inset-bottom))!important;overflow-x:hidden!important;overflow-y:auto!important;z-index:2147483000!important;transform:none!important;}
+#ryOverflowMenu button{display:flex!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;white-space:normal!important;overflow:visible!important;}
+#ryOverflowMenu button span{display:block!important;flex:1 1 auto!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;}
+</style>
 </head>
 <body>
 <header class="ry-header"><div class="ry-brand"><h1 class="ry-brand-title"><span class="ry-logo-mark" aria-hidden="true"><span>✦</span><i></i></span><span>رفیق‌یار</span></h1><p>هر روز یک قدم بهتر؛ برنامه‌ریزی، یادگیری و سرگرمی</p></div><button type="button" id="ryBackButton" class="ry-back-button" aria-label="بازگشت به صفحه قبل" title="بازگشت به صفحه قبل" hidden><span aria-hidden="true">←</span></button><div class="ry-overflow-wrap"><button type="button" id="ryOverflowButton" class="ry-overflow-button" aria-label="تنظیمات و گزینه‌های بیشتر" aria-expanded="false">⋮</button><div id="ryOverflowMenu" class="ry-overflow-menu" hidden><button type="button" data-ry-go="settings">⚙️ <span data-ry-label="settings">تنظیمات</span></button><button type="button" data-ry-go="personalize">🎨 <span data-ry-label="personalize">شخصی‌سازی</span></button><button type="button" data-ry-go="store">🪙 <span data-ry-label="store">فروشگاه و کیف پول</span></button></div></div></header>
@@ -643,7 +650,37 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
   if(target)requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView({behavior:document.documentElement.classList.contains('ry-reduce-motion')?'auto':'smooth',block:'start'}));
  }));
  const trigger=document.getElementById('ryOverflowButton'),menu=document.getElementById('ryOverflowMenu');
- if(trigger&&menu){trigger.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();menu.hidden=!menu.hidden;trigger.setAttribute('aria-expanded',String(!menu.hidden));});menu.addEventListener('click',e=>e.stopPropagation());document.addEventListener('click',e=>{if(!menu.hidden&&e.target instanceof Element&&!e.target.closest('.ry-overflow-wrap')){menu.hidden=true;trigger.setAttribute('aria-expanded','false');}});menu.querySelectorAll('[data-ry-go]').forEach(item=>item.addEventListener('click',()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false');}));}
+ if(trigger&&menu){
+  /* Move the menu to body so header/animation/overflow containers cannot crop it. */
+  if(menu.parentElement!==document.body)document.body.appendChild(menu);
+  menu.style.setProperty('position','fixed','important');
+  menu.style.setProperty('right','12px','important');
+  menu.style.setProperty('left','auto','important');
+  menu.style.setProperty('inset-inline-start','auto','important');
+  menu.style.setProperty('inset-inline-end','auto','important');
+  menu.style.setProperty('width','min(280px, calc(100vw - 24px))','important');
+  menu.style.setProperty('max-width','calc(100vw - 24px)','important');
+  menu.style.setProperty('z-index','2147483000','important');
+  trigger.addEventListener('click',e=>{
+   e.preventDefault();e.stopPropagation();
+   menu.hidden=!menu.hidden;
+   if(!menu.hidden){
+    const rect=trigger.getBoundingClientRect();
+    const top=Math.min(rect.bottom+8,Math.max(12,window.innerHeight-190));
+    menu.style.setProperty('top',top+'px','important');
+   }
+   trigger.setAttribute('aria-expanded',String(!menu.hidden));
+  });
+  menu.addEventListener('click',e=>e.stopPropagation());
+  document.addEventListener('click',e=>{
+   if(!menu.hidden&&e.target instanceof Element&&!e.target.closest('.ry-overflow-wrap')&&!e.target.closest('#ryOverflowMenu')){
+    menu.hidden=true;trigger.setAttribute('aria-expanded','false');
+   }
+  });
+  menu.querySelectorAll('[data-ry-go]').forEach(item=>item.addEventListener('click',()=>{
+   menu.hidden=true;trigger.setAttribute('aria-expanded','false');
+  }));
+ }
  const editProfileButton=document.getElementById('ryEditProfileButton'),profileEditor=document.getElementById('ryProfileEditor');
  editProfileButton?.addEventListener('click',()=>{profileEditor.hidden=!profileEditor.hidden;editProfileButton.setAttribute('aria-expanded',String(!profileEditor.hidden));if(!profileEditor.hidden)document.getElementById('name')?.focus();});
  const prefsKey='ryPersonalizationV1';
