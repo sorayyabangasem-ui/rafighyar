@@ -575,7 +575,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
   const overflowWrap=document.querySelector('.ry-overflow-wrap');if(overflowWrap)overflowWrap.hidden=false;
   const trigger=document.getElementById('ryOverflowButton');if(trigger){trigger.hidden=false;trigger.setAttribute('aria-expanded','false');}
   if(backButton){
-   const showBack=page!=='home';
+   const showBack=pageStack.length>1;
    backButton.hidden=!showBack;
    backButton.disabled=!showBack;
    backButton.setAttribute('aria-hidden',String(!showBack));
@@ -3107,11 +3107,6 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
  }
  Object.values(academies).forEach(academy=>{
   academy.hidden=true;
-  if(!academy.querySelector('[data-ry-education-back]')){
-   const back=document.createElement('button');back.type='button';back.className='ry-education-back';back.dataset.ryEducationBack='1';
-   back.textContent='← بازگشت به انتخاب زبان';back.addEventListener('click',returnToChooser);
-   academy.insertBefore(back,academy.firstChild);
-  }
  });
  chooser.hidden=false;
  chooser.querySelectorAll('[data-ry-select-language]').forEach(button=>button.addEventListener('click',()=>openLanguage(button.dataset.rySelectLanguage)));
