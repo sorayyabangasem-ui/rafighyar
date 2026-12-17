@@ -1832,7 +1832,7 @@ function bindTeacherLessonPanel(language,lesson){
   panel.querySelector(isEnglish?'[data-speak-en-a0]':'[data-speak-a0]')?.addEventListener('click',()=>speakLesson(pack.audio,isEnglish?'en-US':'tr-TR'));
   const qSelector=isEnglish?'[data-en-a0-question]':'[data-a0-question]',choiceAttr=isEnglish?'data-en-a0-choice':'data-a0-choice',feedbackSelector=isEnglish?'[data-en-a0-feedback]':'[data-a0-feedback]',retryAttr=isEnglish?'data-en-a0-retry':'data-a0-retry';
   panel.querySelectorAll(qSelector).forEach(section=>{
-   const qi=Number(section.dataset[isEnglish?'enA0Question':'a0Question']),q=full.activities[qi],buttons=[...section.querySelectorAll('[data-'+choiceAttr+']')],feedback=section.querySelector(feedbackSelector);
+   const qi=Number(section.dataset[isEnglish?'enA0Question':'a0Question']),q=full.activities[qi],buttons=[...section.querySelectorAll('['+choiceAttr+']')],feedback=section.querySelector(feedbackSelector);
    const bindChoices=()=>buttons.forEach(btn=>btn.addEventListener('click',()=>{
     if(btn.disabled)return;
     const chosen=Number(btn.getAttribute(choiceAttr)),correct=chosen===q.a;
