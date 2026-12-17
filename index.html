@@ -2710,5 +2710,44 @@ body.ry-dark #ryLevelDetailText{color:#c0c7dc}
 })();
 </script>
 
+
+<script>
+/* RY_300Q_BANK_V1: تکمیل بانک ارزیابی انگلیسی و ترکی */
+(function(){
+  function fillBank(bank, lessons, language){
+    const levels=['A0','A1','A2','B1','B2','C1'];
+    const templates = language==='en' ? [
+      'معنی واژه «{w}» در انگلیسی چیست؟','کدام ترجمه برای عبارت «{w}» درست است؟',
+      'اگر واژهٔ انگلیسی «{w}» را ببینی، معنی آن چیست؟','گزینهٔ درست برای مفهوم «{w}» کدام است؟',
+      'در واژگان انگلیسی، «{w}» به چه معناست؟','ترجمهٔ دقیق‌تر «{w}» را انتخاب کن.'
+    ] : [
+      'معنی واژهٔ ترکی «{w}» چیست؟','کدام ترجمه برای عبارت ترکی «{w}» درست است؟',
+      'اگر واژهٔ ترکی «{w}» را ببینی، معنی آن چیست؟','گزینهٔ درست برای مفهوم «{w}» کدام است؟',
+      'در واژگان ترکی استانبولی، «{w}» به چه معناست؟','ترجمهٔ دقیق‌تر «{w}» را انتخاب کن.'
+    ];
+    levels.forEach((level,tier)=>{
+      const rows=(lessons[level]||[]).filter(x=>Array.isArray(x)&&x.length>=4&&x[0]&&x[1]);
+      if(rows.length<3) return;
+      let made=0,cursor=0,attempts=0;
+      while(bank.filter(q=>q.tier===tier).length<50&&attempts<1000){
+        const row=rows[cursor%rows.length];
+        const other1=rows[(cursor+Math.max(1,Math.floor(rows.length/3)))%rows.length];
+        const other2=rows[(cursor+Math.max(2,Math.floor(rows.length*2/3)))%rows.length];
+        cursor++;attempts++;
+        if(!row||!other1||!other2||row[0]===other1[0]||row[0]===other2[0]||row[1]===other1[1]||row[1]===other2[1])continue;
+        const choices=[row[1],other1[1],other2[1]],shift=(made*7+cursor)%3;
+        const opts=[choices[shift],choices[(shift+1)%3],choices[(shift+2)%3]];
+        const q=templates[made%templates.length].replace('{w}',row[0])+(made>=rows.length?' (تمرین '+(made+1)+')':'');
+        if(bank.some(x=>x.tier===tier&&x.q===q))continue;
+        bank.push({tier,q,a:opts,correct:opts.indexOf(row[1]),why:'«'+row[0]+'» یعنی «'+row[1]+'». این واژه در درس سطح '+level+' آمده است.'});
+        made++;
+      }
+    });
+  }
+  fillBank(placementQuestions,languageLessons,'en');
+  fillBank(turkishQuestions,turkishLessons,'tr');
+})();
+</script>
+
 </body>
 </html>
