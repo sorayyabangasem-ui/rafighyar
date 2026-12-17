@@ -1989,16 +1989,8 @@ function showLanguageGate(message,buttonText){
 }
 window.ryBeginPlacementEn=beginPlacement;
 async function migrateLegacyLanguageProgress(profile,language,lessonMap){
- if(!profile||!profile.assessment_completed)return profile;
- const level=profile.level||'A0',lessons=lessonMap[level]||lessonMap.A0,idx=Number(profile.lesson_index||0);
- const pending=getChapterTest(language);
- if(idx>lessons.length&&(!pending||Number(pending.end||0)>lessons.length)){
-  if(pending)setChapterTest(language,null);
-  const normalized=idx%lessons.length;
-  const {data,error}=await supabaseClient.from('language_profiles').update({lesson_index:normalized,updated_at:new Date().toISOString()}).eq('user_id',user.id).eq('language',language).select().single();
-  if(error)throw error;
-  return data;
- }
+ // پیشرفت ذخیره‌شده را هنگام بارگذاری هرگز باقیمانده‌گیری یا به درس اول برنگردان.
+ // اگر شماره درس از تعداد محتوای فعلی بیشتر بود، همان مقدار را نگه دار تا داده کاربر از بین نرود.
  return profile;
 }
 function clearLanguageLocalProgress(language){
@@ -2686,7 +2678,7 @@ function answerTurkishPlacement(choice){
 async function finishTurkishPlacement(){
  const t=window.rafighyarT,st=turkishPlacementState;
  let level=st.score<=1?'A0':st.score<=2?'A1':st.score===3?'A2':st.score===4?'B1':st.score===5?'B2':'C1';
- const {data,error}=await supabaseClient.from('language_profiles').upsert({user_id:user.id,language:'tr',level,assessment_completed:true,assessment_score:st.score,updated_at:new Date().toISOString()},{onConflict:'user_id,language'}).select().single();
+ const {data,error}=await supabaseClient.from('language_profiles').upsert({user_id:user.id,language:'tr',level,lesson_index:Number(turkishProfile?.lesson_index||0),level_lesson_index:Number(turkishProfile?.level_lesson_index||turkishProfile?.lesson_index||0),xp:Number(turkishProfile?.xp||0),assessment_completed:true,assessment_score:st.score,updated_at:new Date().toISOString()},{onConflict:'user_id,language'}).select().single();
  if(error){trEl('turkishAssessment').innerHTML='<p>'+t('placementSaveFail',{error:safeText(error.message)})+'</p><button id="retryTurkishSave">'+t('placementRetry')+'</button>';trEl('retryTurkishSave').addEventListener('click',finishTurkishPlacement);return;}
  turkishProfile=data;trEl('turkishAssessment').hidden=true;renderTurkish();window.ryShowAcademyDashboardTr?.();trEl('turkishStatus').textContent=t('turkishPlacementDone',{level,name:languageLevelNames[level]});
 }
