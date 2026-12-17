@@ -243,7 +243,7 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
   <button type="button" class="ry-profile-link" data-ry-go="personalize"><span>🌙</span><span><b>حالت شب و ظاهر برنامه</b><small>شخصی‌سازی تجربه کاربری</small></span><i>‹</i></button>
  </div>
 </section>
-<section class="card" id="languageSettingsCard" data-ry-page="education">
+<section class="card" id="languageSettingsCard" data-ry-page="settings">
  <h2>🌍 کشور و زبان‌های من</h2>
  <p class="note">کشور محل زندگی، زبان محیط برنامه و زبان یادگیری مستقل از هم انتخاب می‌شوند.</p>
  <label for="countryPreference">کشور</label>
@@ -252,11 +252,7 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
  <select id="appLanguagePreference" class="preference-select"><option value="">در حال بارگذاری زبان‌ها...</option></select>
  <label for="learningLanguagePreference">زبانی که می‌خواهم یاد بگیرم</label>
  <select id="learningLanguagePreference" class="preference-select"><option value="">در حال بارگذاری زبان‌ها...</option></select>
- <div class="ry-education-language-choices" aria-label="انتخاب زبان آموزشی">
-  <button type="button" data-ry-select-language="en"><span>🇬🇧</span><b>آموزش انگلیسی</b><small>ورود به صفحه مستقل انگلیسی</small></button>
-  <button type="button" data-ry-select-language="tr"><span>🇹🇷</span><b>آموزش ترکی استانبولی</b><small>ورود به صفحه مستقل ترکی</small></button>
- </div>
- <button type="button" id="saveLanguagePreferences" style="width:100%;margin-top:12px">ذخیره انتخاب‌ها</button>
+<button type="button" id="saveLanguagePreferences" style="width:100%;margin-top:12px">ذخیره انتخاب‌ها</button>
  <div id="languagePreferencesStatus" class="note" role="status" aria-live="polite">انتخاب‌ها پس از ورود به حساب ذخیره می‌شوند.</div>
 </section>
 <section class="card" id="coinWalletCard" data-ry-page="store">
@@ -336,6 +332,15 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
 <section class="card" id="dailyQuizCard" data-ry-page="home"><h2>🧠 آزمون کوتاه روزانه</h2><div class="level-line"><b id="dailyQuizTopic">آزمون ترکیبی</b><small id="dailyQuizCount">سؤال ۱ از ۳</small></div><div class="lang-progress"><div id="dailyQuizBar" style="width:0%"></div></div><p id="dailyQuizQuestion" class="quiz-question"></p><div id="dailyQuizOptions"></div><p id="dailyQuizFeedback" aria-live="polite"></p><div id="dailyQuizActions"></div><small>برای هر سؤال فقط یک انتخاب داری. با پاسخ به حداقل ۲ سؤال، مأموریت آزمون کامل می‌شود. پاداش ۲۰ امتیازی آزمون فقط برای اولین قبولی است.</small></section>
 <section class="card" id="dailyWordCard" data-ry-page="home"><h2>📘 واژه انگلیسی امروز</h2><div class="word"><b>Improve</b><p>یعنی «بهتر کردن / پیشرفت کردن».</p><small>مثال: I want to improve. یعنی می‌خواهم پیشرفت کنم.</small></div></section>
 
+
+<section class="card" id="ryEducationLanguageChooser" data-ry-page="education">
+ <h2>📚 انتخاب زبان آموزشی</h2>
+ <p class="note">زبان موردنظرت را انتخاب کن تا وارد آکادمی مستقل همان زبان شوی.</p>
+ <div class="ry-education-language-choices" aria-label="انتخاب زبان آموزشی">
+  <button type="button" data-ry-select-language="en"><span>🇬🇧</span><b>آموزش انگلیسی</b><small>ورود به صفحه مستقل انگلیسی</small></button>
+  <button type="button" data-ry-select-language="tr"><span>🇹🇷</span><b>آموزش ترکی استانبولی</b><small>ورود به صفحه مستقل ترکی</small></button>
+ </div>
+</section>
 
 <section class="card" id="languageAcademy" data-ry-page="education">
  <h2>📚 آکادمی زبان انگلیسی</h2>
@@ -2718,26 +2723,24 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
 
 <script id="ry-education-language-routing">
 (()=> {
- const chooser=document.getElementById('languageSettingsCard');
+ const chooser=document.getElementById('ryEducationLanguageChooser');
  const academies={en:document.getElementById('languageAcademy'),tr:document.getElementById('turkishAcademy')};
- const preference=document.getElementById('learningLanguagePreference');
  if(!chooser||!academies.en||!academies.tr)return;
- const returnToChooser=()=>{academies.en.hidden=true;academies.tr.hidden=true;chooser.hidden=false;window.scrollTo({top:0,left:0,behavior:'auto'});};
+ const returnToChooser=()=>{
+  academies.en.hidden=true;academies.tr.hidden=true;chooser.hidden=false;
+  window.scrollTo({top:0,left:0,behavior:'auto'});
+ };
  function openLanguage(code){
   const selected=academies[code];if(!selected)return;
-  if(preference){preference.value=code;preference.dispatchEvent(new Event('change',{bubbles:true}));}
-  const save=document.getElementById('saveLanguagePreferences');if(save)save.click();
-  chooser.hidden=true;academies.en.hidden=code!=='en';academies.tr.hidden=code!=='tr';selected.hidden=false;
-  const hub=selected.querySelector('.ry-language-hub');if(hub)hub.hidden=false;
-  selected.querySelectorAll('.ry-language-subpage').forEach(page=>page.hidden=true);
-  window.scrollTo({top:0,left:0,behavior:'auto'});
+  chooser.hidden=true;academies.en.hidden=code!=='en';academies.tr.hidden=code!=='tr';
+  selected.hidden=false;window.scrollTo({top:0,left:0,behavior:'auto'});
  }
  Object.values(academies).forEach(academy=>{
   academy.hidden=true;
   if(!academy.querySelector('[data-ry-education-back]')){
    const back=document.createElement('button');back.type='button';back.className='ry-education-back';back.dataset.ryEducationBack='1';
-   back.textContent='← بازگشت به انتخاب کشور و زبان';back.addEventListener('click',returnToChooser);
-   const hub=academy.querySelector('.ry-language-hub');academy.insertBefore(back,hub||academy.firstChild);
+   back.textContent='← بازگشت به انتخاب زبان';back.addEventListener('click',returnToChooser);
+   academy.insertBefore(back,academy.firstChild);
   }
  });
  chooser.hidden=false;
