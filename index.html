@@ -636,7 +636,7 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
  window.addEventListener('rafighyar-app-language-change',applyLabels);
  const originalApply=window.rafighyarApplyAppLanguage;
  window.addEventListener('storage',e=>{if(e.key==='ryAppLanguage')applyLabels();});
- go('home');
+ // Keep the page restored by the main router; never force the home page on startup.
 })();
 </script>
 <script>
