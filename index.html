@@ -289,7 +289,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
 </style>
 </head>
 <body>
-<header class="ry-header"><div class="ry-brand"><h1 class="ry-brand-title"><span class="ry-logo-mark" aria-hidden="true"><span>✦</span><i></i></span><span>رفیق‌یار</span></h1><p>هر روز یک قدم بهتر؛ برنامه‌ریزی، یادگیری و سرگرمی</p></div><button type="button" id="ryBackButton" class="ry-back-button" aria-label="بازگشت به صفحه قبل" title="بازگشت به صفحه قبل" hidden><span aria-hidden="true">←</span></button><div class="ry-overflow-wrap"><button type="button" id="ryOverflowButton" class="ry-overflow-button" aria-label="تنظیمات و گزینه‌های بیشتر" aria-expanded="false">⋮</button><div id="ryOverflowMenu" class="ry-overflow-menu" hidden><button type="button" data-ry-go="settings">⚙️ <span data-ry-label="settings">تنظیمات</span></button><button type="button" data-ry-go="personalize">🎨 <span data-ry-label="personalize">شخصی‌سازی</span></button><button type="button" data-ry-go="store">🪙 <span data-ry-label="store">فروشگاه و کیف پول</span></button></div></div></header>
+<header class="ry-header"><div class="ry-brand"><h1 class="ry-brand-title"><span class="ry-logo-mark" aria-hidden="true"><span>✦</span><i></i></span><span>رفیق‌یار</span></h1><p>هر روز یک قدم بهتر؛ برنامه‌ریزی، یادگیری و سرگرمی</p></div><button type="button" id="ryBackButton" class="ry-back-button" aria-label="بازگشت به صفحه قبل" title="بازگشت به صفحه قبل" hidden><span aria-hidden="true">←</span></button><div class="ry-overflow-wrap"></div></header>
 <main class="ry-main">
 <section class="card" data-ry-page="profile">
  <h2 id="profileCard">👤 پروفایل من</h2>
@@ -310,7 +310,8 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
  </div>
 </section>
 <section class="card" id="languageSettingsCard" data-ry-page="settings">
- <h2>🌍 کشور و زبان‌های من</h2>
+ <h2>⚙️ تنظیمات رفیق‌یار</h2>
+ <p class="note">همه تنظیمات برنامه، شخصی‌سازی و فروشگاه در همین صفحه قرار دارند.</p>
  <p class="note">کشور محل زندگی، زبان محیط برنامه و زبان یادگیری مستقل از هم انتخاب می‌شوند.</p>
  <label for="countryPreference">کشور</label>
  <select id="countryPreference" class="preference-select"><option value="">در حال بارگذاری کشورها...</option></select>
@@ -569,13 +570,18 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
  };
  const main=document.querySelector('.ry-main');
  if(!main)return;
+ const settingsPage=main.querySelector('#languageSettingsCard');
+ const personalizationPage=main.querySelector('#ryPersonalizationPage');
+ const walletPage=main.querySelector('#coinWalletCard');
+ if(settingsPage&&personalizationPage){personalizationPage.removeAttribute('data-ry-page');personalizationPage.style.marginTop='18px';settingsPage.appendChild(personalizationPage);}
+ if(settingsPage&&walletPage){walletPage.removeAttribute('data-ry-page');walletPage.style.marginTop='18px';settingsPage.appendChild(walletPage);}
  const sections=[...main.querySelectorAll(':scope > section')];
  const assign=(selector,page)=>{const el=main.querySelector(selector);if(el)el.dataset.ryPage=page;};
  assign('#progressCard','home');assign('#achievementsCard','profile');assign('#tasksCard','home');assign('#dailyQuizCard','home');assign('#dailyWordCard','home');
  assign('#languageAcademy','education');assign('#turkishAcademy','education');assign('#friendsCard','friends');
  const firstProfile=sections.find(x=>x.querySelector('#profileCard'));if(firstProfile)firstProfile.dataset.ryPage='profile';
  sections.forEach(el=>{if(el.dataset.ryPage){el.classList.remove('ry-page-active');}});
- const pageNames=['home','education','library','competitions','friends','profile','settings','personalize','store','help','dictionary'];
+ const pageNames=['home','education','library','competitions','friends','profile','settings','help','dictionary'];
  let current='home';
  const pageStack=[];
  const backButton=document.getElementById('ryBackButton');
