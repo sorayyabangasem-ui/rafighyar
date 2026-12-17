@@ -1856,7 +1856,7 @@ async function finishPlacement(){
  if(st.score<=1)level='A0';else if(st.score<=2)level='A1';else if(st.score===3)level='A2';else if(st.score===4)level='B1';else if(st.score===5)level='B2';else level='C1';
  const {data,error}=await supabaseClient.from('language_profiles').upsert({user_id:user.id,language:'en',level,assessment_completed:true,assessment_score:st.score,updated_at:new Date().toISOString()},{onConflict:'user_id,language'}).select().single();
  if(error){langEl('languageAssessment').innerHTML='<p>'+t('placementSaveFail',{error:safeText(error.message)})+'</p><button id="retrySavePlacement">'+t('placementRetry')+'</button>';langEl('retrySavePlacement').addEventListener('click',finishPlacement);return;}
- languageProfile=data;langEl('languageAssessment').hidden=true;renderLanguage();langEl('languageStatus').textContent=t('placementDone',{level,name:languageLevelNames[level]});
+ languageProfile=data;langEl('languageAssessment').hidden=true;renderLanguage();window.ryShowAcademyDashboardEn?.();langEl('languageStatus').textContent=t('placementDone',{level,name:languageLevelNames[level]});
 }
 const lessonProof={en:null,tr:null};
 function speakLesson(text,lang){if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){alert('پخش صدا در این مرورگر پشتیبانی نمی‌شود.');return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=0.78;window.speechSynthesis.speak(u);}
@@ -2408,7 +2408,7 @@ async function finishTurkishPlacement(){
  let level=st.score<=1?'A0':st.score<=2?'A1':st.score===3?'A2':st.score===4?'B1':st.score===5?'B2':'C1';
  const {data,error}=await supabaseClient.from('language_profiles').upsert({user_id:user.id,language:'tr',level,assessment_completed:true,assessment_score:st.score,updated_at:new Date().toISOString()},{onConflict:'user_id,language'}).select().single();
  if(error){trEl('turkishAssessment').innerHTML='<p>'+t('placementSaveFail',{error:safeText(error.message)})+'</p><button id="retryTurkishSave">'+t('placementRetry')+'</button>';trEl('retryTurkishSave').addEventListener('click',finishTurkishPlacement);return;}
- turkishProfile=data;trEl('turkishAssessment').hidden=true;renderTurkish();trEl('turkishStatus').textContent=t('turkishPlacementDone',{level,name:languageLevelNames[level]});
+ turkishProfile=data;trEl('turkishAssessment').hidden=true;renderTurkish();window.ryShowAcademyDashboardTr?.();trEl('turkishStatus').textContent=t('turkishPlacementDone',{level,name:languageLevelNames[level]});
 }
 async function completeTurkishLesson(){
  if(!turkishProfile?.assessment_completed||lessonProof.tr!==Number(turkishProfile.lesson_index||0))return;
@@ -2757,6 +2757,7 @@ header.ry-header{min-height:0!important;padding:17px 18px 25px!important;align-i
   dashboard.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.open)));
   welcome.hidden=false;dashboard.hidden=true;lessonPage.hidden=true;speaking.hidden=true;tests.hidden=true;review.hidden=true;
   window['ryRefreshAcademy'+(cfg.code==='en'?'En':'Tr')]=syncDashboard;
+  window['ryShowAcademyDashboard'+(cfg.code==='en'?'En':'Tr')]=showDashboard;
  });
 })();
 document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
