@@ -3175,7 +3175,7 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
   const entries=words[lang].slice().sort((a,b)=>b.word.length-a.word.length);
   if(!entries.length)return;
   let pattern;
-  try{pattern=new RegExp('(^|[^\\p{L}\\p{N}_])('+entries.map(x=>x.word.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\</body>')).join('|')+')(?=$|[^\\p{L}\\p{N}_])','giu');}catch(e){return;}
+  try{pattern=new RegExp('(^|[^\\p{L}\\p{N}_])('+entries.map(x=>Array.from(x.word).map(ch=>'.*+?^${}()|[]'.includes(ch)||ch===String.fromCharCode(92)?String.fromCharCode(92)+ch:ch).join('')).join('|')+')(?=$|[^\\p{L}\\p{N}_])','giu');}catch(e){return;}
   const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT,{acceptNode(node){
    const p=node.parentElement;if(!p||p.closest('button,a,textarea,input,select,script,style,[data-ry-dict-word],.ry-dict-inline'))return NodeFilter.FILTER_REJECT;
    if(!node.nodeValue.trim())return NodeFilter.FILTER_REJECT;
