@@ -2763,7 +2763,8 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
   const selected=academies[code];if(!selected)return;
   chooser.hidden=true;academies.en.hidden=code!=='en';academies.tr.hidden=code!=='tr';
   selected.hidden=false;
-  const hub=selected.querySelector('.ry-language-hub');if(hub)hub.hidden=false;
+  const welcome=selected.querySelector('.ry-language-welcome');if(welcome)welcome.hidden=false;
+  const hub=selected.querySelector('.ry-language-hub');if(hub)hub.hidden=true;
   selected.querySelectorAll('.ry-language-subpage').forEach(page=>page.hidden=true);
   window.scrollTo({top:0,left:0,behavior:'auto'});
  }
