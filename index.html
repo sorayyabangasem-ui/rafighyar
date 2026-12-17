@@ -1843,7 +1843,12 @@ function englishA0Picture(word){
  'who':svg('شخص','<circle cx="60" cy="27" r="17" fill="#e9bc9a"/><path d="M26 82q2-35 34-35t34 35" fill="#78a5c9"/>'),
  'please':svg('درخواست مودبانه','<path d="M22 18h76v48H55L36 81V66H22z" fill="#e9f0ff" stroke="#7894c7" stroke-width="3"/>'),
  'water':svg('لیوان آب','<path d="M35 16h50l-6 64H41z" fill="#c8eaff" stroke="#5c9dc4" stroke-width="3"/><path d="M40 49h40l-3 27H43z" fill="#65b9e8"/>'),
- 'thank you':svg('تشکر','<path d="M60 14v62M29 45h62" stroke="#65a17b" stroke-width="8" stroke-linecap="round"/><path d="M60 8q-10-12-20 0 0 13 20 23 20-10 20-23-10-12-20 0z" fill="#e9879c"/>')
+ 'thank you':svg('تشکر','<path d="M60 14v62M29 45h62" stroke="#65a17b" stroke-width="8" stroke-linecap="round"/><path d="M60 8q-10-12-20 0 0 13 20 23 20-10 20-23-10-12-20 0z" fill="#e9879c"/>'),
+ 'my name is':svg('کارت معرفی با نام','<rect x="17" y="15" width="86" height="60" rx="10" fill="#fff" stroke="#7894c7" stroke-width="3"/><circle cx="40" cy="40" r="12" fill="#e9bc9a"/><path d="M27 65q1-13 13-13t13 13" fill="#6e9ac7"/><path d="M62 34h27M62 47h22M62 59h17" stroke="#7894c7" stroke-width="4" stroke-linecap="round"/>'),
+ 'i am from':svg('کره زمین و کشور','<circle cx="60" cy="44" r="34" fill="#9ed5ef" stroke="#4c89b5" stroke-width="3"/><path d="M39 20q8 9 4 17l-8 7 8 9 8-2 6 16M74 14l-3 13 10 8-4 12 10 7M25 45h70" fill="none" stroke="#4b9b70" stroke-width="5" stroke-linecap="round"/>'),
+ 'i speak':svg('حباب گفتار و زبان','<path d="M17 16h86v48H60L42 80V64H17z" fill="#eaf1ff" stroke="#7894c7" stroke-width="3"/><path d="M34 32h51M34 45h38" stroke="#5576b6" stroke-width="4" stroke-linecap="round"/><circle cx="88" cy="70" r="10" fill="#e8b85d"/>'),
+ 'nice to meet you':svg('دو نفر در حال آشنایی','<circle cx="34" cy="28" r="12" fill="#e8b991"/><circle cx="86" cy="28" r="12" fill="#d4a17e"/><path d="M14 78q1-34 20-34t20 34M66 78q1-34 20-34t20 34" fill="#7199c9"/><path d="M45 58q15-13 30 0" fill="none" stroke="#d5a04d" stroke-width="5" stroke-linecap="round"/>'),
+ 'here':svg('نشان مکان نزدیک','<path d="M60 82S25 49 25 32a35 35 0 1 1 70 0C95 49 60 82 60 82z" fill="#62a981" stroke="#397c58" stroke-width="3"/><circle cx="60" cy="32" r="11" fill="#fff"/>')
  };
  return drawings[w]||svg('تصویر آموزشی','<rect x="15" y="12" width="90" height="66" rx="12" fill="#eaf0ff" stroke="#9aabd1" stroke-width="2"/><text x="60" y="53" text-anchor="middle" font-size="17" font-weight="bold" fill="#52649a">'+safeText(w.slice(0,10))+'</text>');
 }
