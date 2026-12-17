@@ -2824,7 +2824,7 @@ body.ry-dark #ryLevelDetailText{color:#c0c7dc}
   }
   hub.querySelectorAll('[data-open]').forEach(btn=>btn.addEventListener('click',()=>{
     const action=btn.dataset.open;
-    if(action==='chooser'){document.querySelector('#languageChooser')?.querySelector('[data-ry-language]')?.closest('#languageChooser')?.scrollIntoView({behavior:'smooth'});document.getElementById('ryBackToLanguageChooser')?.click();return;}
+    if(action==='chooser'){academy.querySelector('.ry-change-language')?.click();return;}
     showPage(action);
   }));
   academy.querySelectorAll('.ry-language-subpage').forEach(p=>p.hidden=true);
