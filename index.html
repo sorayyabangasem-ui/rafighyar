@@ -2733,7 +2733,10 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
  function openLanguage(code){
   const selected=academies[code];if(!selected)return;
   chooser.hidden=true;academies.en.hidden=code!=='en';academies.tr.hidden=code!=='tr';
-  selected.hidden=false;window.scrollTo({top:0,left:0,behavior:'auto'});
+  selected.hidden=false;
+  const hub=selected.querySelector('.ry-language-hub');if(hub)hub.hidden=false;
+  selected.querySelectorAll('.ry-language-subpage').forEach(page=>page.hidden=true);
+  window.scrollTo({top:0,left:0,behavior:'auto'});
  }
  Object.values(academies).forEach(academy=>{
   academy.hidden=true;
