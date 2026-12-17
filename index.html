@@ -147,13 +147,13 @@ body.ry-dark .ry-profile-link,body.ry-dark .ry-help-block{background:#293149;col
 .ry-bottom-nav button.ry-active{color:#5146c8!important;background:#f0efff!important}
 body.ry-dark .ry-bottom-nav button{color:#d0d5e8!important}
 body.ry-dark .ry-bottom-nav button.ry-active{color:#d2ccff!important;background:#34335e!important}
-/* Make the Profile destination unmistakable on every screen size and theme. */
-.ry-bottom-nav button[data-ry-go="profile"]{color:#4036a8!important;background:#eeecff!important;border:1px solid #d8d3ff!important;opacity:1!important;visibility:visible!important}
-.ry-bottom-nav button[data-ry-go="profile"] span,.ry-bottom-nav button[data-ry-go="profile"] small{color:#4036a8!important;opacity:1!important;visibility:visible!important;font-weight:800!important}
-.ry-bottom-nav button[data-ry-go="profile"].ry-active{color:#fff!important;background:#5146c8!important;border-color:#5146c8!important}
-.ry-bottom-nav button[data-ry-go="profile"].ry-active span,.ry-bottom-nav button[data-ry-go="profile"].ry-active small{color:#fff!important}
-body.ry-dark .ry-bottom-nav button[data-ry-go="profile"]{color:#e6e2ff!important;background:#37345f!important;border-color:#625aa0!important}
-body.ry-dark .ry-bottom-nav button[data-ry-go="profile"] span,body.ry-dark .ry-bottom-nav button[data-ry-go="profile"] small{color:#e6e2ff!important}
+/* All bottom navigation items share one selected-state style; none is highlighted by default. */
+.ry-bottom-nav button[data-ry-go="profile"]{color:inherit!important;background:transparent!important;border:0!important;opacity:1!important;visibility:visible!important}
+.ry-bottom-nav button[data-ry-go="profile"] span,.ry-bottom-nav button[data-ry-go="profile"] small{color:inherit!important;opacity:1!important;visibility:visible!important;font-weight:inherit!important}
+.ry-bottom-nav button[data-ry-go="profile"].ry-active{color:#5146c8!important;background:#f0efff!important;border:1px solid #d8d3ff!important}
+.ry-bottom-nav button[data-ry-go="profile"].ry-active span,.ry-bottom-nav button[data-ry-go="profile"].ry-active small{color:#5146c8!important;font-weight:800!important}
+body.ry-dark .ry-bottom-nav button[data-ry-go="profile"].ry-active{color:#d2ccff!important;background:#34335e!important;border-color:#625aa0!important}
+body.ry-dark .ry-bottom-nav button[data-ry-go="profile"].ry-active span,body.ry-dark .ry-bottom-nav button[data-ry-go="profile"].ry-active small{color:#d2ccff!important}
 
 
 /* تثبیت نمایش در موبایل: حذف اسکرول نرم و جابه‌جایی‌های ناخواسته */
@@ -573,10 +573,19 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
   event.stopImmediatePropagation();
   if(current!=='home')goBack();
  },true);
- let initialPage='home';try{const hashPage=new URLSearchParams(location.hash.replace(/^#/,'')).get('ry-page');const statePage=history.state?.ryPage;const savedPage=hashPage||statePage||sessionStorage.getItem('ryLastPageV1')||localStorage.getItem('ryLastPageV1');if(pageNames.includes(savedPage))initialPage=savedPage;}catch(e){}
- renderPage(initialPage);
- window.addEventListener('pageshow',()=>{try{const hashPage=new URLSearchParams(location.hash.replace(/^#/,'')).get('ry-page');const savedPage=hashPage||history.state?.ryPage||sessionStorage.getItem('ryLastPageV1')||localStorage.getItem('ryLastPageV1');if(pageNames.includes(savedPage)&&savedPage!==current)renderPage(savedPage);}catch(e){}});
- window.addEventListener('popstate',()=>{try{const hashPage=new URLSearchParams(location.hash.replace(/^#/,'')).get('ry-page');if(pageNames.includes(hashPage)&&hashPage!==current)renderPage(hashPage);}catch(e){}});
+ const readSavedPage=()=>{
+  try{
+   const localPage=localStorage.getItem('ryLastPageV1');
+   const sessionPage=sessionStorage.getItem('ryLastPageV1');
+   const hashPage=new URLSearchParams(location.hash.replace(/^#/,'')).get('ry-page');
+   const statePage=history.state?.ryPage;
+   for(const candidate of [localPage,sessionPage,hashPage,statePage])if(pageNames.includes(candidate))return candidate;
+  }catch(e){}
+  return 'home';
+ };
+ renderPage(readSavedPage());
+ window.addEventListener('pageshow',()=>{const savedPage=readSavedPage();if(pageNames.includes(savedPage)&&savedPage!==current)renderPage(savedPage);});
+ window.addEventListener('popstate',()=>{const hashPage=new URLSearchParams(location.hash.replace(/^#/,'')).get('ry-page');if(pageNames.includes(hashPage)&&hashPage!==current)renderPage(hashPage);});
  document.querySelectorAll('[data-ry-go]').forEach(b=>b.addEventListener('click',()=>{
   const target=b.dataset.ryTarget;
   go(b.dataset.ryGo);
