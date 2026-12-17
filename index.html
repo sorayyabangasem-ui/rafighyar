@@ -677,8 +677,12 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
     menu.hidden=true;trigger.setAttribute('aria-expanded','false');
    }
   });
-  menu.querySelectorAll('[data-ry-go]').forEach(item=>item.addEventListener('click',()=>{
+  menu.querySelectorAll('[data-ry-go]').forEach(item=>item.addEventListener('click',event=>{
+   event.preventDefault();
+   event.stopPropagation();
+   const targetPage=item.dataset.ryGo;
    menu.hidden=true;trigger.setAttribute('aria-expanded','false');
+   go(targetPage);
   }));
  }
  const editProfileButton=document.getElementById('ryEditProfileButton'),profileEditor=document.getElementById('ryProfileEditor');
