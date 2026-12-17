@@ -1842,10 +1842,9 @@ function renderTeacherLessonPanel(language,lesson,lessons){
    '<h4>۳. گفت‌وگوی نمونه</h4><div class="ry-dialogue">'+dialogue+'</div>'+
    '<h4>۴. گوش بده و تکرار کن</h4><button type="button" class="ry-audio-button" data-speak-a0>🔊 شنیدن تلفظ ترکی</button><p class="lang-muted" dir="ltr">'+safeText(full.audio)+'</p>'+
    '<h4>۵. تمرین و آزمون</h4>'+questions+
-   '<h4>۶. تمرین مکالمه</h4><div class="ry-output-task"><p>'+safeText(full.speaking)+'</p></div>'+
+   '<h4>۶. تمرین مکالمه</h4><div class="ry-output-task"><p>'+safeText(full.speaking)+'</p><label class="ry-a0-confirm"><input type="checkbox" id="trA0SpeakingDone"> تمرین گفتاری را انجام دادم</label></div>'+
    '<h4>۷. تمرین نوشتن</h4><div class="ry-output-task"><p>'+safeText(full.writing)+'</p><textarea id="trA0LessonOutput" rows="4" placeholder="پاسخت را به ترکی بنویس..." dir="auto"></textarea></div>'+
    '<h4>۸. مرور درس</h4><p>'+safeText(full.review)+'</p>'+
-   '<div class="ry-output-task"><b>تمرین گفتاری</b><p>'+safeText(full.speaking)+'</p><label class="ry-a0-confirm"><input type="checkbox" id="trA0SpeakingDone"> تمرین گفتاری را انجام دادم</label></div>'+
    '<div class="ry-grammar-card" id="trA0CompletionProgress" aria-live="polite">برای تکمیل درس، هر سه سؤال را درست پاسخ بده، تمرین گفتاری را تأیید کن و پاسخ نوشتاری را وارد کن.</div>'+
    '</div>';
  }
