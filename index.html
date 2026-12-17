@@ -1739,7 +1739,7 @@ async function loadLanguageProfile(){
   if(createError)throw createError;languageProfile=created;
  }else languageProfile=data;
  languageProfile=await migrateLegacyLanguageProgress(languageProfile,'en',languageLessons);
- renderLanguage();
+ renderLanguage();window.ryRefreshAcademyEn?.();
 }
 function renderLanguage(){
  const t=window.rafighyarT;if(!languageProfile)return;
@@ -2305,7 +2305,7 @@ async function loadTurkishProfile(){
   if(createError)throw createError;turkishProfile=created;
  }else turkishProfile=data;
  turkishProfile=await migrateLegacyLanguageProgress(turkishProfile,'tr',turkishLessons);
- renderTurkish();
+ renderTurkish();window.ryRefreshAcademyTr?.();
 }
 function renderTurkish(){
  const t=window.rafighyarT;if(!turkishProfile)return;
