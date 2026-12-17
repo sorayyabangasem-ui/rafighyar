@@ -1732,9 +1732,50 @@ const RY_A2_LESSONS={
   {topic:"حل مسئله",goal:"بتوانی مشکل را توضیح بدهی و راه‌حل پیشنهاد کنی.",dialogue:[["İş arkadaşı","Bilgisayar çalışmıyor.","کامپیوتر کار نمی‌کند."],["Sen","Önce kabloyu kontrol edelim. Olmazsa yeniden başlatabiliriz.","اول کابل را بررسی کنیم. اگر نشد می‌توانیم دوباره راه‌اندازی کنیم."],["İş arkadaşı","İyi fikir. Hemen deneyelim.","فکر خوبی است. همین حالا امتحان کنیم."]],vocab:[["kontrol etmek","بررسی کردن"],["yeniden başlatmak","دوباره راه‌اندازی کردن"],["çözüm","راه‌حل"]],grammar:"پیشنهاد مشترک با -elim/-alım",rule:"برای پیشنهاد انجام کاری با هم از پسوند -elim/-alım استفاده می‌کنیم: gidelim یعنی برویم، kontrol edelim یعنی بررسی کنیم. انتخاب پسوند با هماهنگی واکه‌هاست.",q:"کدام گزینه معنی «بیایید بررسی کنیم» می‌دهد؟",options:["Kontrol ettim.","Kontrol edelim.","Kontrol ediyorsun."],correct:1,why:"پسوند -elim در edelim پیشنهاد مشترک را بیان می‌کند.",task:"یک مشکل روزمره را انتخاب کن و با سه جمله مشکل و راه‌حل را به ترکی توضیح بده."}
  ]
 };
+
+function getA2TeacherPack(language,lesson,idx){
+ const bank=RY_A2_LESSONS[language]||[],title=String(lesson?.[0]||''),sample=String(lesson?.[2]||''),translation=String(lesson?.[3]||'');
+ if(language==='en'&&/travel situations/i.test(title))return {
+  topic:"درخواست اطلاعات در سفر",goal:"بتوانی در ایستگاه قطار اطلاعات مسیر و زمان حرکت را مؤدبانه بپرسی و پاسخ را متوجه شوی.",
+  dialogue:[["Passenger","Excuse me, could you tell me when the train to Ankara leaves?","ببخشید، ممکن است بگویید قطار آنکارا چه زمانی حرکت می‌کند؟"],["Staff","It leaves at half past six from platform three.","ساعت شش‌ونیم از سکوی سه حرکت می‌کند."],["Passenger","Thank you. Do I need to change trains?","ممنون. آیا باید قطار عوض کنم؟"],["Staff","No, it's a direct train.","نه، قطار مستقیم است."]],
+  vocab:[["platform","سکو"],["leave","حرکت کردن"],["direct train","قطار مستقیم"],["change trains","قطار عوض کردن"]],
+  grammar:"سؤال غیرمستقیم با Could you tell me...?",
+  rule:"در سؤال مستقیم می‌گوییم: When does the train leave? اما پس از عبارت مؤدبانه Could you tell me... ترتیب جمله خبری می‌شود: Could you tell me when the train leaves? دقت کن که در بخش دوم دیگر از does استفاده نمی‌کنیم و فعل برای train به صورت leaves می‌آید. همین الگو: Do you know where the station is?",
+  q:"کدام جمله از نظر ترتیب کلمات در سؤال غیرمستقیم درست است؟",
+  options:["Could you tell me when does the train leave?","Could you tell me when the train leaves?","Could you tell me when leaves the train?"],
+  correct:1,
+  why:"پس از Could you tell me، ترتیب جمله خبری (فاعل + فعل) می‌آید؛ بنابراین when the train leaves درست است، نه when does the train leave.",
+  task:"در یک ایستگاه قطار، سه سؤال مؤدبانه بنویس: زمان حرکت، شماره سکو و نیاز داشتن یا نداشتن به تعویض قطار."
+ };
+ if(language==='tr'&&/karar vermek/i.test(title))return {
+  topic:"بیان تصمیم و برنامه",goal:"بتوانی تصمیمی را که گرفته‌ای با ساختار طبیعی ترکی بیان کنی.",
+  dialogue:[["Arkadaş","Yeni işin için ne yapmaya karar verdin?","برای شغل جدیدت تصمیم گرفتی چه کار کنی؟"],["Sen","Önce Türkçemi geliştirmeye karar verdim.","اول تصمیم گرفتم ترکی‌ام را تقویت کنم."],["Arkadaş","Sonra ne yapacaksın?","بعد چه کار خواهی کرد؟"],["Sen","Daha sonra yeni işlere başvuracağım.","بعداً برای کارهای جدید درخواست می‌دهم."]],
+  vocab:[["karar vermek","تصمیم گرفتن"],["geliştirmek","تقویت کردن / توسعه دادن"],["başvurmak","درخواست دادن"]],
+  grammar:"karar vermek + -maya/-meye",
+  rule:"پس از karar vermek برای بیان کاری که تصمیم گرفته‌ای انجام بدهی، مصدر با پسوند -maya/-meye می‌آید: çalışmaya karar verdim، gitmeye karar verdim. در جمله Önce Türkçemi geliştirmeye karar verdim، یعنی اول تصمیم گرفتم ترکی‌ام را تقویت کنم.",
+  q:"کدام عبارت از نظر ساختار درست است؟",
+  options:["Türkçe öğrenmek karar verdim.","Türkçe öğrenmeye karar verdim.","Türkçe öğreniyorum karar verdim."],
+  correct:1,why:"ساختار درست karar vermek + -maya/-meye است؛ بنابراین öğrenmeye درست است.",
+  task:"سه تصمیم واقعی یا فرضی خودت را با ساختار -maya/-meye karar verdim بنویس."
+ };
+ if(bank[idx])return bank[idx];
+ const distractors=language==='en'?["Could you tell me when does it start?","Could you tell me when it starts?","Could you tell me when start it?"]:[sample,lesson?.[0]||"",lesson?.[1]||""];
+ return {
+  topic:title,goal:"بتوانی مفهوم این موضوع را در مثال ببینی و آن را در یک موقعیت تازه به کار ببری.",
+  dialogue:[["Example",sample,translation],["Teacher","Notice how this expression is used in context.","دقت کن این ساختار در بافت جمله چگونه به کار رفته است."],["Learner","Can I use it in a new situation?","آیا می‌توانم آن را در موقعیتی تازه به کار ببرم؟"]],
+  vocab:[[title,lesson?.[1]||""],["Example","مثال"],["Context","بافت و موقعیت"]],
+  grammar:"نکته اصلی این درس: "+title,
+  rule:"موضوع این درس «"+title+"» است. نمونه موجود: "+sample+" معنی آن: "+translation+" هنگام یادگیری، به رابطه میان ساختار و معنی توجه کن و سپس یک مثال تازه با همین مفهوم بساز. برای توضیح تخصصی‌تر این مبحث باید محتوای آموزشی اختصاصی آن تکمیل شود.",
+  q:"کدام گزینه با مثال این درس مطابقت دارد؟",
+  options:[translation,"معنی مخالف عبارت درس","معنی نامرتبط با مثال"],
+  correct:0,why:"این معنی با جمله نمونه همین درس مطابقت دارد: "+translation,
+  task:"یک جمله تازه با موضوع «"+title+"» بساز و معنی آن را به فارسی بنویس."
+ };
+}
+
 function renderTeacherLessonPanel(language,lesson,lessons){
  const isTr=language==='tr',prefix=isTr?'tr':'en',levelLessons=isTr?turkishLessons:languageLessons;
- const isA2=lessons===levelLessons.A2,idx=lessons.indexOf(lesson),pack=isA2?RY_A2_LESSONS[language][idx]:null;
+ const isA2=lessons===levelLessons.A2,idx=lessons.indexOf(lesson),pack=isA2?getA2TeacherPack(language,lesson,idx):null;
  const t=window.rafighyarT,appLang=localStorage.getItem('ryAppLanguage')||'fa';
  if(pack){
   const dialogue=pack.dialogue.map(row=>'<div class="ry-dialogue-line"><b>'+safeText(row[0])+'</b><p><span dir="ltr" data-no-translate>'+safeText(row[1])+'</span><small>'+safeText(row[2])+'</small></p></div>').join('');
@@ -1757,7 +1798,7 @@ function bindTeacherLessonPanel(language,lesson){
  if(!panel)return;
  const isStructured=panel.dataset.structuredLevel==='A2';
  if(isStructured){
-  const idx=(language==='tr'?turkishLessons:languageLessons).A2.indexOf(lesson),pack=RY_A2_LESSONS[language][idx];
+  const idx=(language==='tr'?turkishLessons:languageLessons).A2.indexOf(lesson),pack=getA2TeacherPack(language,lesson,idx);
   panel.querySelector('[data-speak-dialogue]')?.addEventListener('click',()=>speakLesson(pack.dialogue.map(x=>x[1]).join('. '),language==='tr'?'tr-TR':'en-US'));
   const buttons=[...panel.querySelectorAll('[data-teacher-choice]')],feedback=panel.querySelector('#'+prefix+'TeacherFeedback');
   buttons.forEach(btn=>btn.addEventListener('click',()=>{
