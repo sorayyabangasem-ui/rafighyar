@@ -1773,8 +1773,8 @@ function renderEnglishMastery(level,lessons){
  langEl('enStartSkillsTest').onclick=()=>startEnglishSkillsTest(level,lessons);
  langEl('enStartReview').onclick=()=>startEnglishSpacedReview(lessons);
  langEl('enSubmitProject').onclick=()=>{
-  const value=langEl('enProjectText').value.trim(),words=value.split(/\s+/).filter(Boolean),sentences=value.split(/[.!?]+/).filter(x=>x.trim()).length,min={A0:15,A1:25,A2:40,B1:60,B2:100,C1:140}[level]||15;
-  const ok=words.length>=min&&sentences>=3,feedback=ok?'از نظر حداقل حجم و ساختار اولیه پذیرفته شد. این بررسی خودکار، جایگزین تصحیح تخصصی معنا و دستور زبان نیست.':'متن هنوز کوتاه است؛ حداقل '+min+' واژه و ۳ جمله کامل بنویس.';
+  const value=langEl('enProjectText').value.trim(),words=value.split(/\s+/).filter(Boolean),sentences=value.split(/[.!?]+/).filter(x=>x.trim()).length,letters=(value.match(/\p{L}/gu)||[]).length,latin=(value.match(/\p{Script=Latin}/gu)||[]).length,min={A0:15,A1:25,A2:40,B1:60,B2:100,C1:140}[level]||15;
+  const ok=words.length>=min&&sentences>=3&&letters>0&&latin/letters>=0.7,feedback=ok?'از نظر حجم، تعداد جمله و استفاده از خط لاتین پذیرفته شد؛ این بررسی خودکار جایگزین تصحیح تخصصی معنا و دستور زبان نیست.':'متن باید حداقل '+min+' واژه، ۳ جمله کامل و عمدتاً به زبان انگلیسی باشد.';
   if(ok){d.project={level,text:value,feedback,passed:true,submittedAt:new Date().toISOString()};saveEnMastery(d);}langEl('enProjectFeedback').textContent=feedback;renderEnCertificate(level,d);
  };
 }
@@ -1791,7 +1791,7 @@ function startEnglishSkillsTest(level,lessons){
  function draw(){
   const q=tasks[n];area.innerHTML='<h4>آزمون '+(n+1)+' از ۴ · '+q.title+'</h4><p>'+safeText(q.prompt)+'</p>'+(q.display?'<p class="lang-word">'+safeText(q.display)+'</p>':'')+(q.audio?'<button type="button" id="enPlayListening">🔊 پخش دوباره جمله</button>':'')+(q.writing?'<textarea id="enSkillWriting" rows="4" placeholder="Write in English..."></textarea><button type="button" id="enSubmitWriting">ثبت پاسخ</button>':q.choices.map((v,i)=>'<button type="button" class="lang-option" data-en-skill="'+i+'">'+safeText(v)+'</button>').join(''))+'<p class="lang-muted"></p>';
   if(q.audio)area.querySelector('#enPlayListening').onclick=()=>speakLesson(q.display,'en-US');
-  if(q.writing)area.querySelector('#enSubmitWriting').onclick=()=>{const v=area.querySelector('#enSkillWriting').value.trim(),ok=v.split(/\s+/).filter(Boolean).length>=12&&/[.!?]/.test(v);record('writing',ok);if(ok)score++;n++;n<4?draw():finish();};
+  if(q.writing)area.querySelector('#enSubmitWriting').onclick=()=>{const v=area.querySelector('#enSkillWriting').value.trim(),letters=(v.match(/\p{L}/gu)||[]).length,latin=(v.match(/\p{Script=Latin}/gu)||[]).length,ok=v.split(/\s+/).filter(Boolean).length>=12&&(v.match(/[.!?]/g)||[]).length>=2&&letters>0&&latin/letters>=0.7;record('writing',ok);if(ok)score++;n++;n<4?draw():finish();};
   area.querySelectorAll('[data-en-skill]').forEach(b=>b.onclick=()=>{const ok=Number(b.dataset.enSkill)===q.correct;record(q.skill,ok);if(ok)score++;n++;n<4?draw():finish();});
  }
  function finish(){d.lastSkillsTest={level,score,total:4,passed:score>=3,at:new Date().toISOString()};saveEnMastery(d);area.innerHTML='<h4>'+(score>=3?'🎉 آزمون قبول شد':'نیاز به تمرین بیشتر')+'</h4><p>نتیجه: '+score+' از ۴؛ قبولی نیازمند حداقل ۳ امتیاز است.</p><button id="enSkillsAgain">تکرار آزمون</button><p class="lang-muted">بخش نوشتن با معیار اولیه حجم و جمله‌بندی سنجیده می‌شود؛ ارزیابی تخصصی هوش مصنوعی هنوز متصل نیست.</p>';area.querySelector('#enSkillsAgain').onclick=()=>startEnglishSkillsTest(level,lessons);renderEnglishMastery(level,lessons);}
@@ -2296,8 +2296,8 @@ function renderTurkishMastery(level,lessons){
  trEl('trStartSkillsTest').onclick=()=>startTurkishSkillsTest(level,lessons);
  trEl('trStartReview').onclick=()=>startTurkishSpacedReview(lessons);
  trEl('trSubmitProject').onclick=()=>{
-  const value=trEl('trProjectText').value.trim(),words=value.split(/\\s+/).filter(Boolean),sentences=value.split(/[.!?]+/).filter(x=>x.trim()).length,min={A0:12,A1:22,A2:35,B1:55,B2:90,C1:130}[level]||12;
-  const ok=words.length>=min&&sentences>=3,feedback=ok?'پروژه از نظر حجم و ساختار اولیه پذیرفته شد؛ این بررسی جایگزین تصحیح تخصصی دستور زبان و معنا نیست.':'متن هنوز کوتاه است؛ حداقل '+min+' واژه و ۳ جمله کامل به ترکی بنویس.';
+  const value=trEl('trProjectText').value.trim(),words=value.split(/\\s+/).filter(Boolean),sentences=value.split(/[.!?]+/).filter(x=>x.trim()).length,letters=(value.match(/\\p{L}/gu)||[]).length,latin=(value.match(/\\p{Script=Latin}/gu)||[]).length,min={A0:12,A1:22,A2:35,B1:55,B2:90,C1:130}[level]||12;
+  const ok=words.length>=min&&sentences>=3&&letters>0&&latin/letters>=0.7,feedback=ok?'پروژه از نظر حجم، جمله‌بندی و استفاده از خط لاتین پذیرفته شد؛ این بررسی جایگزین تصحیح تخصصی نیست.':'متن باید حداقل '+min+' واژه، ۳ جمله کامل و عمدتاً به زبان ترکی باشد.';
   if(ok){d.project={level,text:value,feedback,passed:true,submittedAt:new Date().toISOString()};saveTrMastery(d);}trEl('trProjectFeedback').textContent=feedback;renderTrCertificate(level,d);
  };
 }
@@ -2314,7 +2314,7 @@ function startTurkishSkillsTest(level,lessons){
  function draw(){
   const q=tasks[n];area.innerHTML='<h4>آزمون '+(n+1)+' از ۴ · '+q.title+'</h4><p>'+safeText(q.prompt)+'</p>'+(q.display?'<p class="lang-word" dir="ltr">'+safeText(q.display)+'</p>':'')+(q.audio?'<button type="button" id="trPlayListening">🔊 پخش دوباره جمله</button>':'')+(q.writing?'<textarea id="trSkillWriting" rows="4" dir="ltr" placeholder="Türkçe yaz..."></textarea><button type="button" id="trSubmitWriting">ثبت پاسخ</button>':q.choices.map((v,i)=>'<button type="button" class="lang-option" data-tr-skill="'+i+'">'+safeText(v)+'</button>').join(''));
   if(q.audio)area.querySelector('#trPlayListening').onclick=()=>speakLesson(q.display,'tr-TR');
-  if(q.writing)area.querySelector('#trSubmitWriting').onclick=()=>{const v=area.querySelector('#trSkillWriting').value.trim(),ok=v.split(/\\s+/).filter(Boolean).length>=10&&/[.!?]/.test(v);record('writing',ok);if(ok)score++;n++;n<4?draw():finish();};
+  if(q.writing)area.querySelector('#trSubmitWriting').onclick=()=>{const v=area.querySelector('#trSkillWriting').value.trim(),letters=(v.match(/\\p{L}/gu)||[]).length,latin=(v.match(/\\p{Script=Latin}/gu)||[]).length,ok=v.split(/\\s+/).filter(Boolean).length>=10&&(v.match(/[.!?]/g)||[]).length>=2&&letters>0&&latin/letters>=0.7;record('writing',ok);if(ok)score++;n++;n<4?draw():finish();};
   area.querySelectorAll('[data-tr-skill]').forEach(b=>b.onclick=()=>{const ok=Number(b.dataset.trSkill)===q.correct;record(q.skill,ok);if(ok)score++;n++;n<4?draw():finish();});
  }
  function finish(){d.lastSkillsTest={level,score,total:4,passed:score>=3,at:new Date().toISOString()};saveTrMastery(d);area.innerHTML='<h4>'+(score>=3?'🎉 آزمون قبول شد':'نیاز به تمرین بیشتر')+'</h4><p>نتیجه: '+score+' از ۴؛ قبولی نیازمند حداقل ۳ پاسخ درست است.</p><button id="trSkillsAgain">تکرار آزمون</button><p class="lang-muted">ارزیابی نوشتن بر اساس حجم و نشانه‌گذاری اولیه است؛ تصحیح تخصصی هوش مصنوعی هنوز متصل نیست.</p>';area.querySelector('#trSkillsAgain').onclick=()=>startTurkishSkillsTest(level,lessons);renderTurkishMastery(level,lessons);}
