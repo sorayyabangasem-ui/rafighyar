@@ -2916,7 +2916,7 @@ header.ry-header{min-height:0!important;padding:17px 18px 25px!important;align-i
   function showWelcome(){welcome.hidden=false;dashboard.hidden=true;lessonPage.hidden=true;speaking.hidden=true;tests.hidden=true;review.hidden=true;scrollTop();}
   function showDashboard(){welcome.hidden=true;dashboard.hidden=false;lessonPage.hidden=true;speaking.hidden=true;tests.hidden=true;review.hidden=true;syncDashboard();scrollTop();}
   function showPage(which){welcome.hidden=true;dashboard.hidden=true;lessonPage.hidden=which!=='learn';speaking.hidden=which!=='speaking';tests.hidden=which!=='tests';review.hidden=which!=='review';scrollTop();}
-  welcome.querySelector('[data-start-learning]').addEventListener('click',showDashboard);
+  welcome.querySelector('[data-start-learning]').addEventListener('click',()=>{showPage('learn');if(cfg.code==='en')window.ryRefreshAcademyEn?.();else window.ryRefreshAcademyTr?.();});
   dashboard.querySelector('[data-back-welcome]').addEventListener('click',showWelcome);
   dashboard.querySelector('[data-start-next]').addEventListener('click',()=>showPage('learn'));
   dashboard.querySelector('[data-start-zero]').addEventListener('click',async()=>{
