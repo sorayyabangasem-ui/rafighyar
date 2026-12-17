@@ -2831,6 +2831,15 @@ body.ry-dark #ryLevelDetailText{color:#c0c7dc}
   hub.hidden=false;
  });
 })();
+
+/* انتخاب «شروع آموزش» از کارت سطح، مستقیماً صفحه درس همان زبان را باز می‌کند */
+document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
+ button.addEventListener('click',()=>{
+  const code=button.dataset.ryLevelLanguage;
+  const hub=document.getElementById(code==='en'?'ryENLanguageHub':'ryTRLanguageHub');
+  hub?.querySelector('[data-open="learn"]')?.click();
+ });
+});
 </script>
 
 </body>
