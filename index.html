@@ -306,7 +306,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
   <button type="button" class="ry-profile-link" data-ry-go="dictionary"><span>📖</span><span><b>دیکشنری هوشمند</b><small>جست‌وجو، تلفظ و کلمات ذخیره‌شده</small></span><i>‹</i></button>
   <button type="button" class="ry-profile-link" data-ry-go="friends"><span>🌐</span><span><b>فهرست آنلاین و رتبه‌بندی</b><small>دوستان و جدول امتیازها</small></span><i>‹</i></button>
   <button type="button" class="ry-profile-link" data-ry-go="help"><span>💬</span><span><b>پشتیبانی، قوانین و درباره رفیق‌یار</b><small>راهنما و اصول استفاده</small></span><i>‹</i></button>
-  <button type="button" class="ry-profile-link" data-ry-go="personalize"><span>🌙</span><span><b>حالت شب و ظاهر برنامه</b><small>شخصی‌سازی تجربه کاربری</small></span><i>‹</i></button>
+  <button type="button" class="ry-profile-link" data-ry-go="settings"><span>🌙</span><span><b>تنظیمات ظاهری برنامه</b><small>شخصی‌سازی تجربه کاربری</small></span><i>‹</i></button>
  </div>
 </section>
 <section class="card" id="languageSettingsCard" data-ry-page="settings">
@@ -1176,7 +1176,7 @@ async function withTimeout(task,label,ms=12000){
 }
 
 let coinBalance=0, avatarCatalog=[], customAvatarCatalog=[], ownedAvatarKeys=new Set(), avatarFilter='all';
-document.getElementById('profileBuyCoins')?.addEventListener('click',()=>{const storeNav=document.querySelector('.ry-bottom-nav [data-ry-go="store"]');if(storeNav){storeNav.click();}else{const wallet=document.getElementById('coinWalletCard');if(wallet){document.querySelectorAll('.ry-main>[data-ry-page]').forEach(el=>el.classList.toggle('ry-page-active',el.dataset.ryPage==='store'));wallet.classList.add('ry-page-active');}try{localStorage.setItem('ryLastPageV1','store');sessionStorage.setItem('ryLastPageV1','store');history.replaceState({ryPage:'store'},'',location.pathname+location.search+'#ry-page=store');}catch(e){}}requestAnimationFrame(()=>document.getElementById('coinWalletCard')?.scrollIntoView({behavior:'smooth',block:'start'}));const status=document.getElementById('coinStatus');if(status)status.textContent=window.rafighyarT('coinPurchaseUnavailable');});
+document.getElementById('profileBuyCoins')?.addEventListener('click',()=>{const settingsNav=document.querySelector('.ry-bottom-nav [data-ry-go="settings"]');if(settingsNav)settingsNav.click();requestAnimationFrame(()=>document.getElementById('coinWalletCard')?.scrollIntoView({behavior:document.documentElement.classList.contains('ry-reduce-motion')?'auto':'smooth',block:'start'}));const status=document.getElementById('coinStatus');if(status)status.textContent=window.rafighyarT('coinPurchaseUnavailable');});
 async function refreshWalletAndStore(){
  if(!user)return;
  const [walletResult,catalogResult,inventoryResult,customResult]=await Promise.all([
