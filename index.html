@@ -572,8 +572,8 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
   main.querySelectorAll(':scope > [data-ry-page]').forEach(el=>el.classList.toggle('ry-page-active',el.dataset.ryPage===page));
   document.querySelectorAll('.ry-bottom-nav [data-ry-go]').forEach(b=>b.classList.toggle('ry-active',b.dataset.ryGo===page));
   const menu=document.getElementById('ryOverflowMenu');if(menu)menu.hidden=true;
-  const overflowWrap=document.querySelector('.ry-overflow-wrap');if(overflowWrap)overflowWrap.hidden=false;
-  const trigger=document.getElementById('ryOverflowButton');if(trigger){trigger.hidden=false;trigger.setAttribute('aria-expanded','false');}
+  const overflowWrap=document.querySelector('.ry-overflow-wrap');if(overflowWrap)overflowWrap.hidden=page!=='home';
+  const trigger=document.getElementById('ryOverflowButton');if(trigger){trigger.hidden=page!=='home';trigger.setAttribute('aria-expanded','false');}
   if(backButton){
    const showBack=pageStack.length>1;
    backButton.hidden=!showBack;
