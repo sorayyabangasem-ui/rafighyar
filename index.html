@@ -756,7 +756,7 @@ function show(n){
 function completedSet(){try{return new Set(JSON.parse(localStorage.getItem('ryGrade1Completed')||'[]'));}catch(e){return new Set();}}
 function updateProgress(){const box=list.querySelector('#ryG1Progress');if(!box)return;const done=completedSet().size,total=window.RY_GRADE1_CONTENT.reduce((n,b)=>n+b.lessons.length,0);box.innerHTML='<b>پیشرفت پایه اول</b><span>'+done+' از '+total+' درس</span><div><i style="width:'+Math.round(done/total*100)+'%"></i></div>';}
 function renderBook(index){
- const book=window.RY_GRADE1_CONTENT[index];if(!book)return;
+ const book=window.RY_GRADE1_CONTENT[index];if(!book)return;list.dataset.bookIndex=String(index);
  list.innerHTML='<button type="button" class="ry-g1-back" data-g1-back>← بازگشت به کتاب‌ها</button><h3 class="ry-g1-book-title">'+esc(book.icon)+' '+esc(book.name)+'</h3><p class="ry-g1-intro">'+esc(book.desc)+'</p><div class="ry-g1-lessons">'+book.lessons.map((lesson,i)=>'<button type="button" class="ry-g1-lesson" data-g1-lesson="'+i+'"><span>'+(i+1)+'</span><b>'+esc(lesson[0])+'</b><small>'+(completedSet().has(index+':'+i)?'✓ یادگرفته‌شده':'آموزش + تمرین')+'</small></button>').join('')+'</div>';
 }
 function renderLesson(bookIndex,lessonIndex){
