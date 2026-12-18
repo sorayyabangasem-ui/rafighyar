@@ -423,6 +423,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
    <button type="button" data-admin-tab="competitions" data-admin-requires="competitions_read">🏆 مسابقات</button>
    <button type="button" data-admin-tab="announcements" data-admin-requires="announcements_read">📢 اعلان‌ها</button>
    <button type="button" data-admin-tab="settings" data-admin-requires="system_manage">⚙️ سیستم</button>
+   <button type="button" data-admin-tab="roles" data-admin-owner-only>👤 مدیریت ادمین‌ها</button>
    <button type="button" data-admin-tab="audit" data-admin-requires="reports_read">🧾 سوابق</button>
   </div>
   <section class="ry-admin-panel" data-admin-panel="overview" hidden>
@@ -527,14 +528,15 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
    <label for="ryAdminLatestVersion">آخرین نسخه</label><input id="ryAdminLatestVersion" type="text" placeholder="1.0.0" dir="ltr">
    <button type="button" id="ryAdminSaveSettings" style="width:100%">ذخیره تنظیمات</button>
   </section>
-  <section class="ry-admin-panel" data-admin-panel="roles" hidden>
-   <h3>نقش‌ها و سطح دسترسی</h3>
-   <p class="note">مدیر کل می‌تواند برای همکاران نقش محدود تعریف کند. نقش‌ها در سمت پایگاه داده کنترل می‌شوند. پیش از واگذاری دسترسی واقعی، احراز هویت دومرحله‌ای (MFA/AAL2) را در تنظیمات Supabase فعال و آزمایش کن؛ این پنل هنوز 2FA را اجباری نکرده است.</p>
-   <label for="ryAdminRoleUser">شناسه کاربر همکار</label><input id="ryAdminRoleUser" type="text" dir="ltr" placeholder="UUID کاربر">
+  <section class="ry-admin-panel" data-admin-panel="roles" data-admin-owner-only hidden>
+   <h3>مدیریت ادمین‌ها و همکاران</h3>
+   <p class="note">فقط مدیر اصلی می‌تواند دسترسی بدهد یا آن را قطع کند. ابتدا همکار باید با حساب خودش حداقل یک‌بار وارد رفیق‌یار شود؛ سپس از بخش «کاربران» او را جستجو و انتخاب کن تا شناسه‌اش اینجا قرار بگیرد.</p>
+   <label for="ryAdminRoleUser">شناسه حساب همکار انتخاب‌شده</label><input id="ryAdminRoleUser" type="text" dir="ltr" placeholder="با انتخاب کاربر پر می‌شود" readonly>
    <label for="ryAdminRoleName">نقش</label><select id="ryAdminRoleName" class="preference-select"><option value="support">پشتیبانی</option><option value="content_manager">مدیر محتوا</option><option value="accountant">حسابدار</option><option value="analyst">تحلیلگر</option></select>
    <label class="ry-admin-inline-check"><input id="ryAdminRoleActive" type="checkbox" checked> دسترسی فعال باشد</label>
    <button type="button" id="ryAdminSaveRole" style="width:100%">ثبت نقش</button>
    <div id="ryAdminRoleResults" class="ry-admin-table-wrap"></div>
+   <p class="lang-muted">برای تغییر یا قطع دسترسی یک همکار، دکمه «ویرایش» کنار نام او را بزن، وضعیت را تغییر بده و ذخیره کن.</p>
   </section>
   <section class="ry-admin-panel" data-admin-panel="audit" hidden>
    <h3>سوابق و حسابرسی</h3><p class="note">تغییرات مدیریتی ثبت‌شده در پایگاه داده در این بخش قابل پیگیری است.</p>
@@ -3730,7 +3732,11 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
  }
  async function loadRoles(){
   const items=await rpc('ry_admin_list_roles');
-  table('ryAdminRoleResults',['ایمیل','نقش','وضعیت','شناسه'],items.map(x=>[x.email||'—',x.role,x.is_active?'فعال':'غیرفعال',x.user_id]));
+  const labels={support:'پشتیبانی',content_manager:'مدیر محتوا',accountant:'حسابدار',analyst:'تحلیلگر'};
+  table('ryAdminRoleResults',['ایمیل','نقش','وضعیت','شناسه','عملیات'],items.map(x=>{
+   const edit=btn('ویرایش',{'data-admin-edit-role':x.user_id,'data-admin-role':x.role,'data-admin-active':String(x.is_active)});
+   return [x.email||'—',labels[x.role]||x.role,x.is_active?'فعال':'غیرفعال',x.user_id,edit];
+  }));
  }
  async function loadAudit(){
   const items=await rpc('ry_admin_list_audit_logs',{p_limit:100});
@@ -3753,7 +3759,7 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
  }
  async function refreshAll(){
   status('در حال تازه‌سازی اطلاعات پنل...');
-  try{if(has('reports_read'))await loadDashboard();status('اطلاعات پنل مدیریت به‌روز شد.');}
+  try{if(has('reports_read'))await loadDashboard();if(owner())await loadRoles();status('اطلاعات پنل مدیریت به‌روز شد.');}
   catch(e){status('بارگذاری داشبورد انجام نشد: '+(e.message||e));}
  }
  window.ryAdminDashboardInit=async()=>{
@@ -3765,7 +3771,7 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
   document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.remove('active'));
   if(panel.dataset.ryAdminWired!=='1'){
    panel.dataset.ryAdminWired='1';
-   document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.adminTab)));
+   document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>{setTab(b.dataset.adminTab);if(b.dataset.adminTab==='roles'&&owner())loadRoles().catch(e=>status('بارگذاری فهرست ادمین‌ها انجام نشد: '+e.message));}));
    panel.addEventListener('click',e=>{if(e.target.closest('[data-admin-close]')){document.querySelectorAll('[data-admin-panel]').forEach(p=>p.hidden=true);document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.remove('active'));}});
    $('ryAdminRefresh')?.addEventListener('click',refreshAll);
    $('ryAdminSearchUsers')?.addEventListener('click',()=>loadUsers().catch(e=>status('خطا در جستجوی کاربران: '+e.message)));
@@ -3792,7 +3798,7 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
    $('ryAdminLoadAudit')?.addEventListener('click',()=>loadAudit().catch(e=>status(e.message)));
    $('ryAdminUserResults')?.addEventListener('click',async e=>{
     const pick=e.target.closest('[data-admin-pick-user]'),ban=e.target.closest('[data-admin-ban-user]');
-    if(pick){$('ryAdminTargetUser').value=pick.dataset.adminPickUser;status('کاربر برای عملیات کیف پول انتخاب شد.');}
+    if(pick){$('ryAdminTargetUser').value=pick.dataset.adminPickUser;if($('ryAdminRoleUser'))$('ryAdminRoleUser').value=pick.dataset.adminPickUser;status('کاربر انتخاب شد؛ می‌توانی در بخش مدیریت ادمین‌ها برایش دسترسی تعیین کنی.');}
     if(ban){if(!confirm(ban.dataset.adminBanValue==='true'?'این حساب مسدود شود؟':'مسدودی این حساب برداشته شود؟'))return;ban.disabled=true;try{await rpc('ry_admin_set_user_ban',{p_user_id:ban.dataset.adminBanUser,p_banned:ban.dataset.adminBanValue==='true',p_reason:'اقدام از پنل مدیریت'});await loadUsers();status('وضعیت حساب کاربر به‌روزرسانی شد.');}catch(err){status('عملیات انجام نشد: '+err.message);}finally{ban.disabled=false;}}
    });
    $('ryAdminApplyCoins')?.addEventListener('click',async()=>{
@@ -3841,9 +3847,19 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
      status('تنظیمات در پایگاه داده ذخیره شد؛ اعمال سراسری حالت تعمیرات/نسخه در گام اتصال انجام می‌شود.');
     }catch(e){status('ذخیره تنظیمات انجام نشد: '+e.message);}
    });
+   $('ryAdminRoleResults')?.addEventListener('click',e=>{
+    const edit=e.target.closest('[data-admin-edit-role]');if(!edit)return;
+    $('ryAdminRoleUser').value=edit.dataset.adminEditRole;
+    $('ryAdminRoleName').value=edit.dataset.adminRole;
+    $('ryAdminRoleActive').checked=edit.dataset.adminActive==='true';
+    status('اطلاعات همکار انتخاب شد؛ پس از تغییر وضعیت یا نقش، ذخیره را بزن.');
+   });
    $('ryAdminSaveRole')?.addEventListener('click',async()=>{
-    const id=$('ryAdminRoleUser').value.trim();if(!id){status('شناسه کاربر همکار را وارد کن.');return;}
-    try{await rpc('ry_admin_set_role',{p_user_id:id,p_role:$('ryAdminRoleName').value,p_active:$('ryAdminRoleActive').checked});await loadRoles();status('نقش همکار ثبت شد.');}catch(e){status('ثبت نقش انجام نشد: '+e.message);}
+    const id=$('ryAdminRoleUser').value.trim();if(!id){status('ابتدا از بخش کاربران یک حساب را انتخاب کن.');return;}
+    const b=$('ryAdminSaveRole');b.disabled=true;
+    try{await rpc('ry_admin_set_role',{p_user_id:id,p_role:$('ryAdminRoleName').value,p_active:$('ryAdminRoleActive').checked});await loadRoles();status($('ryAdminRoleActive').checked?'دسترسی همکار ثبت/به‌روزرسانی شد.':'دسترسی همکار قطع شد.');}
+    catch(e){status('ثبت دسترسی انجام نشد: '+e.message);}
+    finally{b.disabled=false;}
    });
   }
   try{
@@ -3855,6 +3871,7 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
    if(has('competitions_read'))await loadCompetitions();
    if(has('announcements_read'))await loadAnnouncements();
    if(has('system_manage'))await loadSettings();
+   if(owner())await loadRoles();
   }catch(e){status('بخشی از اطلاعات بارگذاری نشد: '+(e.message||e));}
  };
  if(window.ryAdminPendingInit&&typeof window.ryAdminDashboardInit==='function'){window.ryAdminPendingInit=false;window.ryAdminDashboardInit();}
