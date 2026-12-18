@@ -659,10 +659,14 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
  <div class="ry-grade-grid" role="group" aria-label="انتخاب پایه تحصیلی">
   <button type="button" class="ry-grade-button active" data-ry-grade="1">پایه اول</button><button type="button" class="ry-grade-button" data-ry-grade="2">پایه دوم</button><button type="button" class="ry-grade-button" data-ry-grade="3">پایه سوم</button><button type="button" class="ry-grade-button" data-ry-grade="4">پایه چهارم</button><button type="button" class="ry-grade-button" data-ry-grade="5">پایه پنجم</button><button type="button" class="ry-grade-button" data-ry-grade="6">پایه ششم</button>
  </div>
- <div id="ryGradeClassroom" class="ry-grade-classroom" aria-live="polite">
-  <div class="ry-grade-heading"><span>📚</span><div><b id="ryGradeTitle">کتاب‌های پایه اول</b><small id="ryGradeSubtitle">کتاب‌های درسی و مسیر یادگیری</small></div></div>
-  <div id="ryGradeBookList" class="ry-book-list"></div>
-  <div class="ry-school-note">عنوان کتاب‌ها و موضوعات کلی این بخش برای راهنمایی دانش‌آموز است. برای نمایش متن کامل هر درس و فایل کتاب، باید نسخه رسمی همان کتاب به این بخش متصل شود.</div>
+ <div id="ryGradeModal" class="ry-grade-modal" aria-hidden="true">
+  <div class="ry-grade-modal-backdrop" data-ry-close-grade></div>
+  <div class="ry-grade-modal-panel" role="dialog" aria-modal="true" aria-labelledby="ryGradeTitle">
+   <div class="ry-grade-modal-top"><div class="ry-grade-heading"><span>📚</span><div><b id="ryGradeTitle">کتاب‌های پایه اول</b><small id="ryGradeSubtitle">کتاب‌ها و درس‌های این پایه</small></div></div><button type="button" class="ry-grade-modal-close" data-ry-close-grade aria-label="بستن پنجره">✕</button></div>
+   <div id="ryGradeBookList" class="ry-book-list"></div>
+   <p class="ry-school-note">برای مشاهده نسخه رسمی کتاب‌ها، به پایگاه کتاب‌های درسی آموزش‌وپرورش مراجعه کنید.</p>
+   <a class="ry-official-books-link" href="https://chap.sch.ir/" target="_blank" rel="noopener">مشاهده کتاب‌های رسمی درسی ↗</a>
+  </div>
  </div>
  <div class="ry-class-features"><div><b>🎥 کلاس زنده با معلم</b><small>جلسه آنلاین و پرسش‌وپاسخ</small><span>مرحله بعد</span></div><div><b>▶️ آموزش ویدئویی هر درس</b><small>آموزش قدم‌به‌قدم کتاب‌ها</small><span>مرحله بعد</span></div><div><b>📝 تمرین، تکلیف و آزمون</b><small>سنجش یادگیری پس از هر درس</small><span>مرحله بعد</span></div></div>
  <button type="button" class="ry-language-back" data-ry-go="education">بازگشت به آموزش</button>
@@ -673,7 +677,14 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
 #ryOnlineClassesPage .ry-grade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0}
 #ryOnlineClassesPage .ry-grade-button{background:#f1f0ff;color:#5146c8;border:1px solid #dedbff;box-shadow:none;padding:12px 5px;font-size:13px}
 #ryOnlineClassesPage .ry-grade-button.active{background:linear-gradient(135deg,#5146c8,#287fd0);color:#fff;border-color:transparent}
-#ryOnlineClassesPage .ry-grade-classroom{border:1px solid #e5e8f5;border-radius:17px;padding:13px;background:linear-gradient(145deg,#fff,#f7f8ff)}
+#ryOnlineClassesPage .ry-grade-modal{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;padding:16px}
+#ryOnlineClassesPage .ry-grade-modal.open{display:flex}
+#ryOnlineClassesPage .ry-grade-modal-backdrop{position:absolute;inset:0;background:rgba(8,12,32,.72);backdrop-filter:blur(4px)}
+#ryOnlineClassesPage .ry-grade-modal-panel{position:relative;z-index:1;width:min(100%,560px);max-height:85vh;overflow:auto;background:#fff;color:#20243a;border-radius:20px;padding:16px;box-shadow:0 18px 60px #0005}
+#ryOnlineClassesPage .ry-grade-modal-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#ryOnlineClassesPage .ry-grade-modal-close{flex:0 0 38px;width:38px;height:38px;border:0;border-radius:50%;background:#f0f1f7;color:#343952;font-size:18px}
+#ryOnlineClassesPage .ry-official-books-link{display:block;text-align:center;text-decoration:none;padding:11px;border-radius:12px;background:#edf2ff;color:#3c50a2;font-size:12px;margin-top:10px}
+#ryOnlineClassesPage .ry-grade-classroom{display:none}
 #ryOnlineClassesPage .ry-grade-heading{display:flex;align-items:center;gap:10px;margin-bottom:13px}#ryOnlineClassesPage .ry-grade-heading>span{font-size:30px}#ryOnlineClassesPage .ry-grade-heading b,#ryOnlineClassesPage .ry-grade-heading small{display:block}#ryOnlineClassesPage .ry-grade-heading small{margin-top:4px}
 #ryOnlineClassesPage .ry-book-list{display:grid;gap:9px}
 #ryOnlineClassesPage .ry-book-card{padding:12px;border:1px solid #e5e8f5;border-radius:13px;background:#fff}
@@ -695,8 +706,12 @@ const books={
 6:[['📖','فارسی ششم دبستان','درک متن، ادبیات، استدلال و مهارت‌های زبانی',['درک و تحلیل متن','واژه‌آموزی','شعر و نثر','گفت‌وگو']],['✍️','نگارش فارسی ششم','انشا، خلاصه‌نویسی، گزارش و نوشتن خلاق',['انشا','خلاصه‌نویسی','گزارش‌نویسی','نوشتن خلاق']],['➗','ریاضی ششم','عددهای صحیح و اعشاری، کسر، نسبت، تناسب، درصد و هندسه',['عددها و کسرها','نسبت و تناسب','درصد','هندسه و حل مسئله']],['🔬','علوم تجربی ششم','کاوش علمی، بدن، انرژی، زمین، مواد و فناوری',['کاوش علمی','بدن و سلامت','انرژی','زمین و مواد']],['🌍','مطالعات اجتماعی ششم','تاریخ و جغرافیای ایران، شهروندی و جامعه',['تاریخ ایران','جغرافیا','شهروندی','جامعه']],['🕌','هدیه‌های آسمان ششم','آموزه‌های دینی، اخلاق و آمادگی برای دوره بعد',['آموزه‌های دینی','اخلاق','عبادت','مسئولیت اجتماعی']],['📗','آموزش قرآن ششم','روخوانی، مفاهیم و پیام‌های قرآنی',['روخوانی','مفاهیم قرآنی','پیام‌ها']]]
 };
 const names=['اول','دوم','سوم','چهارم','پنجم','ششم'];const title=root.querySelector('#ryGradeTitle'),sub=root.querySelector('#ryGradeSubtitle'),list=root.querySelector('#ryGradeBookList');
-function show(n){title.textContent='کتاب‌های پایه '+names[n-1];sub.textContent='فهرست کتاب‌ها و محورهای یادگیری پایه '+names[n-1];list.innerHTML=books[n].map(b=>'<article class="ry-book-card"><div class="ry-book-head"><span class="ry-book-icon">'+b[0]+'</span><b>'+b[1]+'</b></div><p>'+b[2]+'</p><div class="ry-book-topics">'+b[3].map(t=>'<span>'+t+'</span>').join('')+'</div></article>').join('');}
-root.querySelectorAll('[data-ry-grade]').forEach(btn=>btn.addEventListener('click',()=>{const n=Number(btn.dataset.ryGrade);root.querySelectorAll('[data-ry-grade]').forEach(x=>x.classList.toggle('active',x===btn));show(n);}));show(1);
+const modal=root.querySelector('#ryGradeModal');
+function show(n){title.textContent='کتاب‌ها و درس‌های پایه '+names[n-1];sub.textContent='برای انتخاب کتاب و دیدن محورهای درس، فهرست زیر را ببینید';list.innerHTML=books[n].map(b=>'<article class="ry-book-card"><div class="ry-book-head"><span class="ry-book-icon">'+b[0]+'</span><b>'+b[1]+'</b></div><p>'+b[2]+'</p><div class="ry-book-topics">'+b[3].map((t,i)=>'<span>درس '+(i+1)+' · '+t+'</span>').join('')+'</div></article>').join('');modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
+function closeModal(){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+root.querySelectorAll('[data-ry-grade]').forEach(btn=>btn.addEventListener('click',()=>{const n=Number(btn.dataset.ryGrade);root.querySelectorAll('[data-ry-grade]').forEach(x=>x.classList.toggle('active',x===btn));show(n);}));
+modal.querySelectorAll('[data-ry-close-grade]').forEach(el=>el.addEventListener('click',closeModal));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeModal();});
 })();
 </script>
 <section class="card" id="ryEducationMenu" data-ry-page="education">
