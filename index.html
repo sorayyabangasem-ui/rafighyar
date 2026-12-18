@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<div id="rySettingsModal" hidden role="dialog" aria-modal="true" aria-labelledby="rySettingsModalTitle">
+ <div class="ry-settings-dialog"><div class="ry-settings-dialog-head"><h3 id="rySettingsModalTitle">تنظیمات</h3><button type="button" class="ry-settings-close" id="rySettingsModalClose" aria-label="بستن">×</button></div><div id="rySettingsModalBody"></div></div>
+</div>
 <script>
 (()=>{try{const saved=localStorage.getItem('ryAppLanguage');if(['fa','ar','en','tr','de'].includes(saved)){document.documentElement.lang=saved;document.documentElement.dir=(saved==='fa'||saved==='ar')?'rtl':'ltr';document.documentElement.classList.add('ry-language-pending');}}catch(e){}})();
 </script>
@@ -226,6 +230,23 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
 /* First-launch welcome screen */
 .ry-welcome-screen{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:calc(28px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));background:radial-gradient(circle at 15% 18%,#6c58ef55 0,transparent 32%),radial-gradient(circle at 88% 78%,#19c6b655 0,transparent 34%),linear-gradient(145deg,#11152e 0%,#24245b 48%,#164e70 100%);color:#fff;text-align:center}
 .ry-welcome-screen[hidden]{display:none!important}.ry-welcome-glow{position:absolute;width:280px;height:280px;border:1px solid #ffffff1c;border-radius:50%;pointer-events:none}.ry-welcome-glow:before,.ry-welcome-glow:after{content:"";position:absolute;inset:22px;border:1px solid #ffffff13;border-radius:50%}.ry-welcome-glow:after{inset:48px}.ry-welcome-glow.one{top:-150px;right:-100px}.ry-welcome-glow.two{bottom:-170px;left:-110px;width:340px;height:340px}.ry-welcome-content{position:relative;z-index:1;width:min(100%,440px);display:flex;flex-direction:column;align-items:center}.ry-welcome-logo{width:112px;height:112px;display:grid;place-items:center;margin-bottom:25px;border:1px solid #ffffff45;border-radius:34px;background:linear-gradient(145deg,#ffffff2b,#ffffff0b);box-shadow:0 18px 55px #070b2855,inset 0 1px #ffffff55;transform:rotate(-5deg)}.ry-welcome-logo span{font-size:65px;line-height:1;filter:drop-shadow(0 5px 12px #0a0e3b88);transform:rotate(5deg)}.ry-welcome-kicker{font-size:11px;letter-spacing:3px;color:#c9d5ff;font-weight:700;margin-bottom:9px}.ry-welcome-title{font-size:35px;font-weight:900;letter-spacing:-1px;margin:0 0 12px;color:#fff}.ry-welcome-slogan{font-size:15px;line-height:2;color:#e1e8ff;max-width:330px;margin:0 0 34px}.ry-welcome-points{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-bottom:35px}.ry-welcome-points span{padding:8px 12px;border:1px solid #ffffff25;border-radius:30px;background:#ffffff12;color:#eef3ff;font-size:11px}.ry-welcome-start{width:min(100%,310px);min-height:56px;border-radius:18px;background:linear-gradient(100deg,#8270ff,#438fe9 62%,#24bda9);box-shadow:0 12px 30px #111b5b77;color:#fff;font-size:16px;font-weight:800}.ry-welcome-start:active{transform:scale(.98)}.ry-welcome-foot{font-size:10px;color:#c2cce8;margin-top:17px;opacity:.85}@media(max-height:650px){.ry-welcome-logo{width:84px;height:84px;border-radius:27px;margin-bottom:15px}.ry-welcome-logo span{font-size:50px}.ry-welcome-slogan{margin-bottom:20px}.ry-welcome-points{margin-bottom:20px}}
+
+/* RafighYar settings sub-panels */
+#rySettingsMenu{background:var(--card,#fff)!important;color:var(--ink)!important;border:1px solid var(--line);box-shadow:0 8px 24px #26345b0c}
+#rySettingsMenu [data-ry-settings-target]{border-bottom-color:var(--line)!important;color:var(--ink)!important}
+#rySettingsMenu [data-ry-settings-target]:active{background:color-mix(in srgb,var(--purple) 9%,transparent)!important}
+#rySettingsMenu [data-ry-settings-target]>span:first-child{background:linear-gradient(135deg,var(--purple),var(--blue))!important;color:#fff}
+#rySettingsModal[hidden]{display:none!important}
+#rySettingsModal{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:16px max(12px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#10152c88;backdrop-filter:blur(7px)}
+#rySettingsModal .ry-settings-dialog{width:min(100%,620px);max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;background:var(--card,#fff);color:var(--ink);border:1px solid var(--line);border-radius:23px;padding:17px;box-shadow:0 22px 65px #10152c55}
+#rySettingsModal .ry-settings-dialog-head{position:sticky;top:-17px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-17px -17px 14px;padding:15px 17px;background:var(--card,#fff);border-bottom:1px solid var(--line);border-radius:23px 23px 0 0}
+#rySettingsModal .ry-settings-dialog-head h3{margin:0;font-size:17px}
+#rySettingsModal .ry-settings-close{width:40px;min-height:40px;padding:0;border:0;border-radius:12px;background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;font-size:23px;box-shadow:none}
+#rySettingsModal .lang-panel{margin:0!important;background:transparent!important;color:var(--ink)!important;border-color:var(--line)!important}
+#rySettingsModal .note{color:var(--muted)}
+body.ry-dark #rySettingsModal .ry-settings-dialog,body.ry-dark #rySettingsModal .ry-settings-dialog-head{background:#222940;color:var(--ink)}
+body.ry-dark #rySettingsMenu{background:#222940!important;border-color:#39405a}
+body.ry-dark #rySettingsMenu [data-ry-settings-target]{color:var(--ink)!important;border-bottom-color:#39405a!important}
 </style>
 
 <style id="ry-education-language-style">
@@ -1066,7 +1087,23 @@ window.addEventListener('unhandledrejection',event=>{
 const SUPABASE_URL='https://tkflqneseqyvrvogmeki.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_bqdW7xCrAzmirMchaLd_Kg_TwhiPeAv';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
- document.getElementById('rySettingsMenu')?.addEventListener('click',event=>{const b=event.target.closest('[data-ry-settings-target]');if(!b)return;document.getElementById(b.dataset.rySettingsTarget)?.scrollIntoView({behavior:'smooth',block:'start'});});
+ (()=>{
+  const overlay=document.getElementById('rySettingsModal'),body=document.getElementById('rySettingsModalBody'),title=document.getElementById('rySettingsModalTitle'),close=document.getElementById('rySettingsModalClose');
+  let activeNode=null,placeholder=null,previousFocus=null;
+  const closePanel=()=>{if(activeNode&&placeholder?.parentNode)placeholder.parentNode.insertBefore(activeNode,placeholder);placeholder?.remove();activeNode=null;placeholder=null;overlay.hidden=true;document.body.style.overflow='';previousFocus?.focus?.();};
+  document.getElementById('rySettingsMenu')?.addEventListener('click',event=>{
+   const button=event.target.closest('[data-ry-settings-target]');if(!button)return;
+   const node=document.getElementById(button.dataset.rySettingsTarget);
+   if(!node){return;}
+   if(activeNode)closePanel();
+   previousFocus=button;activeNode=node;placeholder=document.createComment('ry-settings-panel-position');node.parentNode.insertBefore(placeholder,node);
+   body.appendChild(node);title.textContent=button.querySelector('b')?.textContent||'تنظیمات';
+   overlay.hidden=false;document.body.style.overflow='hidden';close.focus();
+  });
+  close?.addEventListener('click',closePanel);
+  overlay?.addEventListener('click',event=>{if(event.target===overlay)closePanel();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&overlay&&!overlay.hidden)closePanel();});
+ })();
  document.getElementById('rySignOutButton')?.addEventListener('click',async()=>{const status=document.getElementById('rySignOutStatus'),button=document.getElementById('rySignOutButton');if(!window.confirm('از حساب رفیق‌یار خارج می‌شوی. ادامه می‌دهی؟'))return;try{const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;const activeUser=data.session?.user;if(activeUser&&(activeUser.is_anonymous===true||activeUser.app_metadata?.provider==='anonymous')){if(status)status.textContent='برای جلوگیری از ازدست‌رفتن دسترسی به پیشرفت و کیف پول، ابتدا حساب مهمان را از بخش حساب کاربری به گوگل متصل کن؛ سپس خارج شو.';return;}button.disabled=true;if(status)status.textContent='در حال خروج امن از حساب...';const result=await supabaseClient.auth.signOut();if(result.error)throw result.error;window.location.replace(window.location.origin+window.location.pathname+'?signedout=1');}catch(error){if(status)status.textContent='خروج انجام نشد: '+(error?.message||String(error));button.disabled=false;} });
 const boxes=[...document.querySelectorAll('input[type=checkbox]')];
 const scoreEl=document.getElementById('score');
