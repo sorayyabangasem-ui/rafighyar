@@ -729,29 +729,13 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
 
 <script id="ry-online-grade-selector">
 (()=>{const root=document.getElementById('ryOnlineClassesPage');if(!root||root.dataset.gradeWired==='1')return;root.dataset.gradeWired='1';
-const books={
- 1:[
-  ['📖','فارسی می‌خوانم (اجرای آزمایشی) — اول دبستان','عنوان ثبت‌شده در فهرست بسته‌های نونگاشت پایه اول ۱۴۰۵–۱۴۰۶.'],
-  ['✍️','فارسی می‌نویسم (اجرای آزمایشی) — اول دبستان','عنوان ثبت‌شده در فهرست بسته‌های نونگاشت پایه اول ۱۴۰۵–۱۴۰۶.'],
-  ['➗','ریاضی دوست‌داشتنی، جلد اول (اجرای آزمایشی) — اول دبستان','عنوان ثبت‌شده در فهرست بسته‌های نونگاشت پایه اول ۱۴۰۵–۱۴۰۶.'],
-  ['🌍','جهان پیرامون (اجرای آزمایشی) — اول دبستان','عنوان ثبت‌شده در فهرست بسته‌های نونگاشت پایه اول ۱۴۰۵–۱۴۰۶.'],
-  ['🕌','آموزش قرآن، بخش اول (اجرای آزمایشی) — اول دبستان','عنوان ثبت‌شده در فهرست بسته‌های نونگاشت پایه اول ۱۴۰۵–۱۴۰۶.'],
-  ['🎨','کتاب کار هنر و خلاقیت (اجرای آزمایشی) — اول دبستان','عنوان ثبت‌شده در فهرست بسته‌های نونگاشت پایه اول ۱۴۰۵–۱۴۰۶.'],
-  ['🤸','کتاب کار حرکت و بازی (اجرای آزمایشی) — اول دبستان','عنوان ثبت‌شده در فهرست بسته‌های نونگاشت پایه اول ۱۴۰۵–۱۴۰۶.']
- ]
-};
 const names=['اول','دوم','سوم','چهارم','پنجم','ششم'];const title=root.querySelector('#ryGradeTitle'),sub=root.querySelector('#ryGradeSubtitle'),list=root.querySelector('#ryGradeBookList');
 const modal=root.querySelector('#ryGradeModal');
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function show(n){
- title.textContent='کتاب‌های پایه '+names[n-1];
- if(n===1){
-  sub.textContent='۷ عنوان رسمیِ بسته نونگاشت پایه اول · ۱۴۰۵–۱۴۰۶';
-  list.innerHTML='<div class="ry-school-note"><b>توجه مهم:</b> این فهرست مربوط به بسته نونگاشتِ اجرای آزمایشی است. این برنامه در مدارس منتخب اجرا شده؛ هنوز نباید فرض کنیم همه مدارس همین بسته را دریافت کرده‌اند. نسخه مدرسه دانش‌آموز باید مشخص شود.</div><div class="ry-book-list">'+books[1].map(b=>'<article class="ry-book-card"><div class="ry-book-head"><span class="ry-book-icon">'+b[0]+'</span><b>'+esc(b[1])+'</b></div><p>'+esc(b[2])+'</p></article>').join('')+'</div><a class="ry-official-books-link" href="https://chap.oerp.ir/" target="_blank" rel="noopener">مشاهده و دریافت نسخه رسمی از پایگاه کتاب‌های درسی</a><p class="ry-school-note">درس‌ها و فعالیت‌های داخل برنامه تا زمان تطبیق با نسخه دقیق مدرسه غیرفعال‌اند؛ محتوای تألیفی قبلی به‌عنوان درس رسمی ارائه نمی‌شود.</p>';
- }else{
-  sub.textContent='فهرست رسمی این پایه هنوز با نسخه سال تحصیلی ۱۴۰۵–۱۴۰۶ تطبیق داده نشده است.';
-  list.innerHTML='<div class="ry-school-note"><b>در حال بررسی نسخه رسمی</b><p>برای جلوگیری از نمایش کتاب یا درس اشتباه، فهرست و محتوای این پایه تا زمان تطبیق با نسخه رسمی آموزش‌وپرورش نمایش داده نمی‌شود.</p></div><a class="ry-official-books-link" href="https://chap.sch.ir/" target="_blank" rel="noopener">پایگاه رسمی کتاب‌های درسی</a>';
- }
+ title.textContent='کتاب‌های رسمی پایه '+names[n-1];
+ sub.textContent='فهرست کتاب‌ها و درس‌های مصوب آموزش‌وپرورش · سال تحصیلی ۱۴۰۵–۱۴۰۶';
+ list.innerHTML='<div class="ry-school-note"><b>اصل محتوایی رفیق‌یار</b><p>در این بخش فقط کتاب‌هایی نمایش داده می‌شوند که عنوان، پایه، سال چاپ و ترتیب درس‌های آن‌ها با نسخه رسمی آموزش‌وپرورش تطبیق و تأیید شده باشد.</p><p>فهرست این پایه هنوز در رفیق‌یار به‌طور کامل راستی‌آزمایی نشده است؛ بنابراین فعلاً هیچ کتاب یا درس تأییدنشده‌ای نمایش داده نمی‌شود.</p></div><a class="ry-official-books-link" href="https://chap.sch.ir/" target="_blank" rel="noopener">ورود به پایگاه رسمی کتاب‌های درسی آموزش‌وپرورش</a>';
  modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
 }
 function completedSet(){try{return new Set(JSON.parse(localStorage.getItem('ryGrade1Completed')||'[]'));}catch(e){return new Set();}}
