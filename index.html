@@ -385,29 +385,114 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
  <div id="rySyncProfilePanel" hidden class="lang-panel"><h3>🔄 همگام‌سازی اطلاعات</h3><p class="note">پیشرفت‌های متصل به حساب از طریق پایگاه داده رفیق‌یار ذخیره می‌شوند. برای اطمینان، هنگام استفاده از حساب گوگل اتصال اینترنت را حفظ کن. همگام‌سازی دستی جداگانه در این نسخه فعال نیست.</p></div>
  <div id="ryPrivacyProfilePanel" hidden class="lang-panel"><h3>🛡️ حریم خصوصی و حذف حساب</h3><p class="note">اطلاعات خصوصی پروفایل عمومی نمی‌شوند. حذف کامل حساب و داده‌ها هنوز از این پنجره اجرا نمی‌شود؛ برای جلوگیری از حذف ناخواسته، این گزینه پس از آماده‌شدن فرایند تأیید هویت و حذف امن فعال خواهد شد.</p></div>
 </section>
-<section class="card" id="ryAdminPage" data-ry-page="admin">
- <h2>👑 مدیریت رفیق‌یار</h2>
- <p class="note">مدیریت کاربران و امکانات سامانه؛ دسترسی این بخش فقط برای مدیر کل تأییدشده فعال است.</p>
- <section id="ryOwnerAdminPanel" class="lang-panel" style="margin:16px 0;padding:14px;border:1px solid #d8d4ff;border-radius:16px" hidden>
-  <h3 style="margin:0 0 8px">👑 پنل مدیریت کل رفیق‌یار</h3>
+<section class="card ry-admin-page" id="ryAdminPage" data-ry-page="admin">
+ <div class="ry-admin-heading"><div><h2>👑 مرکز مدیریت رفیق‌یار</h2><p class="ry-admin-subtitle">کنترل کاربران، آموزش، مسابقات، کیف پول و وضعیت سامانه</p></div><button type="button" id="ryAdminRefresh" class="ry-admin-refresh">↻ بروزرسانی</button></div>
+ <section id="ryOwnerAdminPanel" class="ry-admin-shell" hidden>
   <p id="ryAdminStatus" class="note" role="status" aria-live="polite">در حال بررسی دسترسی مدیر...</p>
-  <div id="ryAdminStats" class="stats" hidden>
-   <div class="stat"><strong id="ryAdminUsers">—</strong><span>کل حساب‌ها</span></div>
-   <div class="stat"><strong id="ryAdminGoogle">—</strong><span>حساب‌های متصل به گوگل</span></div>
-   <div class="stat"><strong id="ryAdminCoins">—</strong><span>مجموع سکه کاربران</span></div>
-   <div class="stat"><strong id="ryAdminAvatars">—</strong><span>آواتارهای فعال فروشگاه</span></div>
+  <div class="ry-admin-tabs" role="tablist" aria-label="بخش‌های مدیریت">
+   <button type="button" data-admin-tab="overview" data-admin-requires="reports_read">📊 داشبورد</button>
+   <button type="button" data-admin-tab="users" data-admin-requires="users_read">👥 کاربران</button>
+   <button type="button" data-admin-tab="finance" data-admin-requires="finance_read">🪙 کیف پول</button>
+   <button type="button" data-admin-tab="content" data-admin-requires="content_read">📚 محتوا</button>
+   <button type="button" data-admin-tab="competitions" data-admin-requires="competitions_read">🏆 مسابقات</button>
+   <button type="button" data-admin-tab="announcements" data-admin-requires="announcements_read">📢 اعلان‌ها</button>
+   <button type="button" data-admin-tab="settings" data-admin-requires="system_manage">⚙️ سیستم</button>
+   <button type="button" data-admin-tab="roles" data-admin-owner-only>🛡️ نقش‌ها</button>
+   <button type="button" data-admin-tab="audit" data-admin-requires="reports_read">🧾 سوابق</button>
   </div>
-  <h4 style="margin:16px 0 8px">🪙 مدیریت سکه کاربر</h4>
-  <label for="ryAdminTargetUser">شناسه کاربر (User ID)</label>
-  <input id="ryAdminTargetUser" type="text" placeholder="شناسه UUID کاربر" dir="ltr" autocomplete="off">
-  <label for="ryAdminCoinAmount">مقدار سکه (مثبت برای افزودن، منفی برای کسر)</label>
-  <input id="ryAdminCoinAmount" type="number" step="1" min="-1000000" max="1000000" placeholder="مثلاً 500">
-  <label for="ryAdminCoinReason">دلیل تغییر</label>
-  <input id="ryAdminCoinReason" type="text" maxlength="180" placeholder="هدیه مدیر کل">
-  <button type="button" id="ryAdminApplyCoins" style="width:100%">ثبت تغییر موجودی</button>
-  <h4 style="margin:18px 0 8px">🎨 بازکردن تمام آواتورها</h4>
-  <button type="button" id="ryAdminUnlockAvatars" style="width:100%">بازکردن همه آواتورها برای این کاربر</button>
-  <p class="note">تمام عملیات با مجوز مدیر در پایگاه داده بررسی و ثبت می‌شوند. پرداخت واقعی از این پنل فعال نمی‌شود.</p>
+  <section class="ry-admin-panel" data-admin-panel="overview">
+   <h3>نمای کلی سامانه</h3>
+   <div id="ryAdminStats" class="stats">
+    <div class="stat"><strong id="ryAdminUsers">—</strong><span>کل حساب‌ها</span></div>
+    <div class="stat"><strong id="ryAdminActiveUsers">—</strong><span>فعال در ۳۰ روز</span></div>
+    <div class="stat"><strong id="ryAdminNewUsers">—</strong><span>ثبت‌نام ۷ روز اخیر</span></div>
+    <div class="stat"><strong id="ryAdminGoogle">—</strong><span>اتصال گوگل</span></div>
+    <div class="stat"><strong id="ryAdminCoins">—</strong><span>مجموع سکه‌ها</span></div>
+    <div class="stat"><strong id="ryAdminTransactions">—</strong><span>تراکنش‌های سکه</span></div>
+    <div class="stat"><strong id="ryAdminCompetitions">—</strong><span>کل مسابقات</span></div>
+    <div class="stat"><strong id="ryAdminQuestions">—</strong><span>سوالات اطلاعات عمومی</span></div>
+   </div>
+   <div class="ry-admin-revenue"><b>درآمد واقعی: <span id="ryAdminRevenue">۰</span></b><small id="ryAdminRevenueNote">درگاه پرداخت هنوز متصل نشده است.</small></div>
+   <p class="note">آمار کاربران و فعالیت از پایگاه داده خوانده می‌شود. موجودی سکه درآمد نقدی محسوب نمی‌شود.</p>
+  </section>
+  <section class="ry-admin-panel" data-admin-panel="users" hidden>
+   <h3>مدیریت کاربران</h3>
+   <div class="ry-admin-search"><input id="ryAdminUserSearch" type="search" placeholder="جستجو با نام، ایمیل یا شناسه کاربر" dir="auto"><button type="button" id="ryAdminSearchUsers">جستجو</button><button type="button" id="ryAdminExportUsers" class="secondary">خروجی CSV</button></div>
+   <div id="ryAdminUserResults" class="ry-admin-table-wrap"><p class="lang-muted">برای دیدن کاربران، جستجو را بزن.</p></div>
+   <div class="ry-admin-selected-user"><b>کاربر انتخاب‌شده برای عملیات کیف پول</b><input id="ryAdminTargetUser" type="text" placeholder="شناسه UUID کاربر" dir="ltr" autocomplete="off"></div>
+  </section>
+  <section class="ry-admin-panel" data-admin-panel="finance" hidden>
+   <h3>کیف پول و تراکنش‌ها</h3>
+   <div class="ry-admin-actions"><button type="button" id="ryAdminLoadTransactions">بارگذاری تراکنش‌ها</button><button type="button" id="ryAdminExportTransactions" class="secondary">خروجی CSV</button></div>
+   <div id="ryAdminTransactionResults" class="ry-admin-table-wrap"><p class="lang-muted">تراکنش‌ها را بارگذاری کن.</p></div>
+   <div class="ry-admin-owner-tools" data-admin-owner-only>
+    <h4>اصلاح موجودی سکه کاربر</h4>
+    <label for="ryAdminCoinAmount">مقدار سکه (مثبت یا منفی)</label><input id="ryAdminCoinAmount" type="number" step="1" min="-1000000" max="1000000" placeholder="مثلاً ۵۰۰">
+    <label for="ryAdminCoinReason">دلیل تغییر</label><input id="ryAdminCoinReason" type="text" maxlength="180" placeholder="دلیل ثبت در سوابق">
+    <button type="button" id="ryAdminApplyCoins" style="width:100%">ثبت تغییر موجودی</button>
+    <h4>آواتورها</h4><button type="button" id="ryAdminUnlockAvatars" style="width:100%">بازکردن همه آواتورها برای کاربر انتخاب‌شده</button>
+   </div>
+  </section>
+  <section class="ry-admin-panel" data-admin-panel="content" hidden>
+   <h3>مدیریت سوالات روزانه</h3>
+   <div id="ryAdminQuestionResults" class="ry-admin-table-wrap"><p class="lang-muted">سوالات بارگذاری نشده‌اند.</p></div>
+   <div class="ry-admin-form">
+    <h4>افزودن یا ویرایش سوال</h4>
+    <label for="ryAdminQuestionKey">کلید یکتا</label><input id="ryAdminQuestionKey" type="text" maxlength="100" placeholder="مثلاً history_001" dir="ltr">
+    <label for="ryAdminQuestionTopic">موضوع</label><input id="ryAdminQuestionTopic" type="text" maxlength="100" placeholder="تاریخ، علم، جغرافیا...">
+    <label for="ryAdminQuestionPrompt">متن سوال</label><textarea id="ryAdminQuestionPrompt" rows="3" maxlength="1000"></textarea>
+    <div class="ry-admin-option-grid">
+     <div><label for="ryAdminOption0">گزینه ۱</label><input id="ryAdminOption0" type="text"></div>
+     <div><label for="ryAdminOption1">گزینه ۲</label><input id="ryAdminOption1" type="text"></div>
+     <div><label for="ryAdminOption2">گزینه ۳</label><input id="ryAdminOption2" type="text"></div>
+     <div><label for="ryAdminOption3">گزینه ۴</label><input id="ryAdminOption3" type="text"></div>
+    </div>
+    <label for="ryAdminCorrectOption">پاسخ درست</label><select id="ryAdminCorrectOption" class="preference-select"><option value="0">گزینه ۱</option><option value="1">گزینه ۲</option><option value="2">گزینه ۳</option><option value="3">گزینه ۴</option></select>
+    <label for="ryAdminQuestionExplanation">توضیح پاسخ</label><textarea id="ryAdminQuestionExplanation" rows="2" maxlength="2000"></textarea>
+    <label class="ry-admin-inline-check"><input id="ryAdminQuestionActive" type="checkbox" checked> سوال فعال باشد</label>
+    <button type="button" id="ryAdminSaveQuestion" style="width:100%">ذخیره سوال</button>
+   </div>
+  </section>
+  <section class="ry-admin-panel" data-admin-panel="competitions" hidden>
+   <h3>مدیریت مسابقات</h3>
+   <p class="note">از اینجا وضعیت مسابقه‌های موجود را کنترل می‌کنی. ساخت و ویرایش کامل مسابقه در گام بعدی به همین بخش اضافه می‌شود.</p>
+   <div id="ryAdminCompetitionResults" class="ry-admin-table-wrap"><p class="lang-muted">مسابقات بارگذاری نشده‌اند.</p></div>
+  </section>
+  <section class="ry-admin-panel" data-admin-panel="announcements" hidden>
+   <h3>اعلان‌ها و پیام‌های داخل برنامه</h3>
+   <p class="note">در این مرحله پیام در پایگاه داده ثبت می‌شود؛ ارسال Push، پیامک و ایمیل هنوز به سرویس ارسال متصل نیست.</p>
+   <div class="ry-admin-form">
+    <label for="ryAdminAnnouncementTitle">عنوان</label><input id="ryAdminAnnouncementTitle" type="text" maxlength="120">
+    <label for="ryAdminAnnouncementBody">متن پیام</label><textarea id="ryAdminAnnouncementBody" rows="4" maxlength="4000"></textarea>
+    <label for="ryAdminAnnouncementStatus">وضعیت</label><select id="ryAdminAnnouncementStatus" class="preference-select"><option value="draft">پیش‌نویس</option><option value="published">منتشرشده در پنل</option><option value="scheduled">زمان‌بندی‌شده</option></select>
+    <label for="ryAdminAnnouncementDate">زمان انتشار (برای زمان‌بندی)</label><input id="ryAdminAnnouncementDate" type="datetime-local">
+    <button type="button" id="ryAdminSaveAnnouncement" style="width:100%">ذخیره اعلان</button>
+   </div>
+   <div id="ryAdminAnnouncementResults" class="ry-admin-table-wrap"></div>
+  </section>
+  <section class="ry-admin-panel" data-admin-panel="settings" hidden>
+   <h3>تنظیمات سامانه</h3>
+   <p class="note">این مقادیر در پایگاه داده ذخیره می‌شوند؛ حالت تعمیرات و حداقل نسخه هنوز به کنترل سراسری ورود کاربران متصل نشده‌اند.</p>
+   <label class="ry-admin-inline-check"><input id="ryAdminMaintenance" type="checkbox"> حالت تعمیرات</label>
+   <label for="ryAdminMaintenanceMessage">پیام تعمیرات</label><input id="ryAdminMaintenanceMessage" type="text" maxlength="500">
+   <label for="ryAdminMinVersion">حداقل نسخه</label><input id="ryAdminMinVersion" type="text" placeholder="1.0.0" dir="ltr">
+   <label for="ryAdminLatestVersion">آخرین نسخه</label><input id="ryAdminLatestVersion" type="text" placeholder="1.0.0" dir="ltr">
+   <button type="button" id="ryAdminSaveSettings" style="width:100%">ذخیره تنظیمات</button>
+  </section>
+  <section class="ry-admin-panel" data-admin-panel="roles" hidden>
+   <h3>نقش‌ها و سطح دسترسی</h3>
+   <p class="note">مدیر کل می‌تواند برای همکاران نقش محدود تعریف کند. نقش‌ها در سمت پایگاه داده کنترل می‌شوند.</p>
+   <label for="ryAdminRoleUser">شناسه کاربر همکار</label><input id="ryAdminRoleUser" type="text" dir="ltr" placeholder="UUID کاربر">
+   <label for="ryAdminRoleName">نقش</label><select id="ryAdminRoleName" class="preference-select"><option value="support">پشتیبانی</option><option value="content_manager">مدیر محتوا</option><option value="accountant">حسابدار</option><option value="analyst">تحلیلگر</option></select>
+   <label class="ry-admin-inline-check"><input id="ryAdminRoleActive" type="checkbox" checked> دسترسی فعال باشد</label>
+   <button type="button" id="ryAdminSaveRole" style="width:100%">ثبت نقش</button>
+   <div id="ryAdminRoleResults" class="ry-admin-table-wrap"></div>
+  </section>
+  <section class="ry-admin-panel" data-admin-panel="audit" hidden>
+   <h3>سوابق و حسابرسی</h3><p class="note">تغییرات مدیریتی ثبت‌شده در پایگاه داده در این بخش قابل پیگیری است.</p>
+   <button type="button" id="ryAdminLoadAudit">بارگذاری سوابق</button>
+   <div id="ryAdminAuditResults" class="ry-admin-table-wrap"></div>
+  </section>
  </section>
 </section>
 <section class="card" id="languageSettingsCard" data-ry-page="settings">
