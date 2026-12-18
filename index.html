@@ -405,7 +405,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
  <div id="languagePreferencesStatus" class="note" role="status" aria-live="polite">انتخاب‌ها پس از ورود به حساب ذخیره می‌شوند.</div>
   </div><div id="rySignOutContent" hidden class="lang-panel" style="padding:14px;border:1px solid var(--line);border-radius:16px"><p class="note">برای خروج از حساب کاربری، تأیید کن.</p><button type="button" id="rySignOutButton" style="width:100%;margin-top:22px;background:#b83242;color:#fff;border:0;border-radius:14px;padding:14px;font-weight:700">🚪 خروج از حساب</button><p id="rySignOutStatus" class="note" role="status" aria-live="polite"></p></div>
 </section>
-<section class="card" id="coinWalletCard" data-ry-page="store">
+<section class="card" id="coinWalletCard" hidden>
  <h2>🪙 کیف پول و فروشگاه آواتار</h2>
  <div class="points"><span>موجودی سکه تو</span><span class="score-number" id="coinBalance">۰</span></div>
  <p class="note">با یادگیری و انجام مأموریت‌ها سکه بگیر و آواتارهای تازه باز کن. خرید با سکه واقعی نیست و فعلاً هیچ پرداخت پولی فعال نشده است.</p>
@@ -597,7 +597,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
  <div id="friendsBoard">در حال دریافت فهرست دوستان...</div>
 </section>
 <section class="card" data-ry-page="friends"><h2>🏆 جدول رتبه‌بندی دوستان</h2><div id="leaderboard">در حال دریافت جدول...</div><p class="note">رتبه‌بندی بین کاربران رفیق‌یار نمایش داده می‌شود. برای ثبت امتیاز، اتصال اینترنت لازم است.</p><div id="syncStatus">در حال اتصال امن...</div></section>
-<section class="card" data-ry-page="personalize" id="ryPersonalizationPage">
+<section class="card" id="ryPersonalizationPage" hidden>
  <h2>🎨 شخصی‌سازی رفیق‌یار</h2>
  <p class="note">ظاهر برنامه را مطابق سلیقه‌ات تنظیم کن. انتخاب‌ها روی همین دستگاه ذخیره می‌شوند.</p>
  <div class="ry-setting-row"><label for="ryThemeSelect">رنگ و پوسته برنامه</label><select id="ryThemeSelect" class="preference-select"><option value="light">روشن</option><option value="dark">تیره</option><option value="system">مطابق دستگاه</option></select></div>
@@ -609,7 +609,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
  </section>
  <section class="card" data-ry-page="competitions" id="ryCompetitionPreview"><h2>🏆 مسابقات</h2><p class="note">بخش مسابقات در نقشه راه رفیق‌یار قرار دارد و پس از تکمیل ساختار صفحات، طراحی و پیاده‌سازی خواهد شد.</p></section>
  
-<section class="card" data-ry-page="help" id="ryHelpPage">
+<section class="card" id="ryHelpPage" hidden>
  <h2>💬 راهنما، قوانین و درباره رفیق‌یار</h2>
  <div class="ry-help-block"><b>📚 یادگیری منصفانه</b><p>یادگیری پایه باید در دسترس همه باشد. امتیاز و سکه نباید جای دانش و تلاش واقعی را بگیرند.</p></div>
  <div class="ry-help-block"><b>🏆 رقابت سالم</b><p>در رقابت‌ها رعایت انصاف، پاسخ‌گویی مستقل و احترام به دیگر کاربران ضروری است. تقلب و دست‌کاری امتیاز پذیرفته نیست.</p></div>
