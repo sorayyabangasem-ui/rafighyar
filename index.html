@@ -695,6 +695,39 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
 #ryOnlineClassesPage .ry-class-features>div{display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:11px;border-radius:12px;background:#f1f6ff}
 #ryOnlineClassesPage .ry-class-features b{font-size:12px}#ryOnlineClassesPage .ry-class-features small{grid-column:1;line-height:1.7}#ryOnlineClassesPage .ry-class-features span{grid-column:2;grid-row:1/3;align-self:center;color:#8a6a24;font-size:10px;white-space:nowrap}
 </style>
+<style id="ry-grade1-content-style">
+#ryOnlineClassesPage .ry-g1-progress{padding:12px;border-radius:13px;background:#f2f3ff;margin-bottom:10px;display:grid;grid-template-columns:1fr auto;gap:8px;font-size:12px}
+#ryOnlineClassesPage .ry-g1-progress>div{grid-column:1/-1;height:8px;background:#e1e4f4;border-radius:20px;overflow:hidden}
+#ryOnlineClassesPage .ry-g1-progress i{display:block;height:100%;background:linear-gradient(90deg,#16a99f,#5546d7);border-radius:20px}
+#ryOnlineClassesPage .ry-g1-subjects,#ryOnlineClassesPage .ry-g1-lessons{display:grid;gap:8px}
+#ryOnlineClassesPage .ry-g1-subject,#ryOnlineClassesPage .ry-g1-lesson{display:flex;align-items:center;gap:10px;text-align:start;background:#fff;color:#202544;border:1px solid #e5e8f5;box-shadow:none;padding:12px;border-radius:14px}
+#ryOnlineClassesPage .ry-g1-subject>span:first-child{font-size:25px}
+#ryOnlineClassesPage .ry-g1-subject>span:nth-child(2){display:grid;gap:4px;flex:1}
+#ryOnlineClassesPage .ry-g1-subject small,#ryOnlineClassesPage .ry-g1-subject em{font-size:10px;color:#737b96;font-style:normal;line-height:1.7}
+#ryOnlineClassesPage .ry-g1-subject em{color:#5546d7}
+#ryOnlineClassesPage .ry-g1-subject>strong{font-size:22px;color:#5546d7}
+#ryOnlineClassesPage .ry-g1-footnote,#ryOnlineClassesPage .ry-g1-intro{font-size:11px;line-height:1.9;color:#737b96}
+#ryOnlineClassesPage .ry-g1-back{background:#eef0ff;color:#5146c8;box-shadow:none;margin-bottom:12px}
+#ryOnlineClassesPage .ry-g1-book-title{font-size:16px}
+#ryOnlineClassesPage .ry-g1-lesson{display:grid;grid-template-columns:32px 1fr auto}
+#ryOnlineClassesPage .ry-g1-lesson>span{width:30px;height:30px;display:grid;place-items:center;background:#f0efff;color:#5146c8;border-radius:10px}
+#ryOnlineClassesPage .ry-g1-lesson small{font-size:10px;color:#68708c}
+#ryOnlineClassesPage .ry-g1-lesson-content{line-height:2}
+#ryOnlineClassesPage .ry-g1-kicker{font-size:10px;color:#5546d7}
+#ryOnlineClassesPage .ry-g1-lesson-content h3{font-size:18px;margin:8px 0}
+#ryOnlineClassesPage .ry-g1-lesson-content>p{font-size:13px;line-height:2.1}
+#ryOnlineClassesPage .ry-g1-practice{background:#f0f8f6;border-radius:13px;padding:12px;font-size:12px}
+#ryOnlineClassesPage .ry-g1-practice p{margin:5px 0 0;line-height:1.9}
+#ryOnlineClassesPage .ry-g1-quiz{margin-top:14px;padding:13px;border:1px solid #e5e8f5;border-radius:14px}
+#ryOnlineClassesPage .ry-g1-quiz>p{font-size:13px;line-height:1.9}
+#ryOnlineClassesPage .ry-g1-options{display:grid;gap:7px}
+#ryOnlineClassesPage .ry-g1-options button{background:#f3f4ff;color:#202544;box-shadow:none;text-align:start}
+#ryOnlineClassesPage .ry-g1-options button.correct{background:#e4f7ec;color:#126b3d;border:1px solid #8fd0a8}
+#ryOnlineClassesPage .ry-g1-options button.wrong{background:#fff0ef;color:#a33a32;border:1px solid #efb3ae}
+#ryOnlineClassesPage .ry-g1-feedback{font-size:12px;line-height:1.9;margin-top:9px;color:#176d55}
+#ryOnlineClassesPage .ry-g1-complete{width:100%;margin-top:12px;background:linear-gradient(120deg,#5146c8,#287fd0)}
+</style>
+<script src="./grade1-lessons.js?v=1"></script>
 <script id="ry-online-grade-selector">
 (()=>{const root=document.getElementById('ryOnlineClassesPage');if(!root||root.dataset.gradeWired==='1')return;root.dataset.gradeWired='1';
 const books={
@@ -707,7 +740,40 @@ const books={
 };
 const names=['اول','دوم','سوم','چهارم','پنجم','ششم'];const title=root.querySelector('#ryGradeTitle'),sub=root.querySelector('#ryGradeSubtitle'),list=root.querySelector('#ryGradeBookList');
 const modal=root.querySelector('#ryGradeModal');
-function show(n){title.textContent='کتاب‌ها و درس‌های پایه '+names[n-1];sub.textContent='برای انتخاب کتاب و دیدن محورهای درس، فهرست زیر را ببینید';list.innerHTML=books[n].map(b=>'<article class="ry-book-card"><div class="ry-book-head"><span class="ry-book-icon">'+b[0]+'</span><b>'+b[1]+'</b></div><p>'+b[2]+'</p><div class="ry-book-topics">'+b[3].map((t,i)=>'<span>درس '+(i+1)+' · '+t+'</span>').join('')+'</div></article>').join('');modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function show(n){
+ title.textContent='کتاب‌ها و درس‌های پایه '+names[n-1];
+ if(n===1 && Array.isArray(window.RY_GRADE1_CONTENT)){
+  sub.textContent='۷ کتاب آموزشی · ۲۸ درس تألیفی · تمرین و آزمون پاسخ‌دار';
+  list.innerHTML='<div class="ry-g1-progress" id="ryG1Progress"></div><div class="ry-g1-subjects">'+window.RY_GRADE1_CONTENT.map((book,i)=>'<button type="button" class="ry-g1-subject" data-g1-book="'+i+'"><span>'+esc(book.icon)+'</span><span><b>'+esc(book.name)+'</b><small>'+esc(book.desc)+'</small><em>'+book.lessons.length+' درس</em></span><strong>‹</strong></button>').join('')+'</div><p class="ry-g1-footnote">محتوای آموزشی و پرسش‌ها تألیفی رفیق‌یارند و برای تمرین مهارت‌های پایه طراحی شده‌اند.</p>';
+  updateProgress();
+ }else{
+  sub.textContent='فهرست کلی کتاب‌ها و محورهای آموزشی این پایه';
+  list.innerHTML=books[n].map(b=>'<article class="ry-book-card"><div class="ry-book-head"><span class="ry-book-icon">'+b[0]+'</span><b>'+b[1]+'</b></div><p>'+b[2]+'</p><div class="ry-book-topics">'+b[3].map((t,i)=>'<span>محور '+(i+1)+' · '+t+'</span>').join('')+'</div></article>').join('');
+ }
+ modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+}
+function completedSet(){try{return new Set(JSON.parse(localStorage.getItem('ryGrade1Completed')||'[]'));}catch(e){return new Set();}}
+function updateProgress(){const box=list.querySelector('#ryG1Progress');if(!box)return;const done=completedSet().size,total=window.RY_GRADE1_CONTENT.reduce((n,b)=>n+b.lessons.length,0);box.innerHTML='<b>پیشرفت پایه اول</b><span>'+done+' از '+total+' درس</span><div><i style="width:'+Math.round(done/total*100)+'%"></i></div>';}
+function renderBook(index){
+ const book=window.RY_GRADE1_CONTENT[index];if(!book)return;
+ list.innerHTML='<button type="button" class="ry-g1-back" data-g1-back>← بازگشت به کتاب‌ها</button><h3 class="ry-g1-book-title">'+esc(book.icon)+' '+esc(book.name)+'</h3><p class="ry-g1-intro">'+esc(book.desc)+'</p><div class="ry-g1-lessons">'+book.lessons.map((lesson,i)=>'<button type="button" class="ry-g1-lesson" data-g1-lesson="'+i+'"><span>'+(i+1)+'</span><b>'+esc(lesson[0])+'</b><small>'+(completedSet().has(index+':'+i)?'✓ یادگرفته‌شده':'آموزش + تمرین')+'</small></button>').join('')+'</div>';
+}
+function renderLesson(bookIndex,lessonIndex){
+ const book=window.RY_GRADE1_CONTENT[bookIndex],l=book&&book.lessons[lessonIndex];if(!l)return;
+ list.innerHTML='<button type="button" class="ry-g1-back" data-g1-book-back="'+bookIndex+'">← بازگشت به درس‌های کتاب</button><article class="ry-g1-lesson-content"><span class="ry-g1-kicker">'+esc(book.name)+' · درس '+(lessonIndex+1)+'</span><h3>'+esc(l[0])+'</h3><p>'+esc(l[1])+'</p><div class="ry-g1-practice"><b>🎯 تمرین پیشنهادی</b><p>'+esc(l[2])+'</p></div><section class="ry-g1-quiz"><b>🧠 سؤال این درس</b><p>'+esc(l[3])+'</p><div class="ry-g1-options">'+l[4].map((opt,i)=>'<button type="button" data-g1-answer="'+i+'" '+(completedSet().has(bookIndex+':'+lessonIndex)?'disabled':'')+'>'+esc(opt)+'</button>').join('')+'</div><div class="ry-g1-feedback" id="ryG1Feedback" aria-live="polite"></div></section><button type="button" class="ry-g1-complete" data-g1-complete="'+bookIndex+':'+lessonIndex+'">علامت زدن به‌عنوان درس‌خوانده</button></article>';
+ if(completedSet().has(bookIndex+':'+lessonIndex)){const fb=list.querySelector('#ryG1Feedback');fb.textContent='این درس قبلاً تکمیل شده است. برای مرور دوباره، کتاب را باز کن.';}
+}
+list.addEventListener('click',e=>{
+ const bookBtn=e.target.closest('[data-g1-book]');if(bookBtn){renderBook(Number(bookBtn.dataset.g1Book));return;}
+ const lessonBtn=e.target.closest('[data-g1-lesson]');if(lessonBtn){const back=list.querySelector('[data-g1-back]');const bookIndex=Number(list.querySelector('.ry-g1-subject')?.dataset.g1Book||list.dataset.bookIndex||0);renderLesson(bookIndex,Number(lessonBtn.dataset.g1Lesson));return;}
+ const backBook=e.target.closest('[data-g1-book-back]');if(backBook){renderBook(Number(backBook.dataset.g1Book));return;}
+ const back=e.target.closest('[data-g1-back]');if(back){show(1);return;}
+ const answer=e.target.closest('[data-g1-answer]');if(answer){const bookIndex=Number(list.dataset.activeBook||0);const lessonIndex=Number(list.dataset.activeLesson||0);const l=window.RY_GRADE1_CONTENT[bookIndex].lessons[lessonIndex];const chosen=Number(answer.dataset.g1Answer);list.querySelectorAll('[data-g1-answer]').forEach(x=>{x.disabled=true;x.classList.toggle('correct',Number(x.dataset.g1Answer)===l[6]);x.classList.toggle('wrong',Number(x.dataset.g1Answer)===chosen&&chosen!==l[6]);});list.querySelector('#ryG1Feedback').textContent=(chosen===l[6]?'آفرین! پاسخ درست است. ':'این بار پاسخ درست نبود. پاسخ صحیح: '+l[4][l[6]]+'؛ ')+l[7];return;}
+ const complete=e.target.closest('[data-g1-complete]');if(complete){const set=completedSet();set.add(complete.dataset.g1Complete);try{localStorage.setItem('ryGrade1Completed',JSON.stringify([...set]));}catch(e){}const [bi,li]=complete.dataset.g1Complete.split(':').map(Number);renderLesson(bi,li);return;}
+});
+const oldRenderLesson=renderLesson;
+renderLesson=function(bi,li){list.dataset.activeBook=String(bi);list.dataset.activeLesson=String(li);oldRenderLesson(bi,li);};
 function closeModal(){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';}
 root.querySelectorAll('[data-ry-grade]').forEach(btn=>btn.addEventListener('click',()=>{const n=Number(btn.dataset.ryGrade);root.querySelectorAll('[data-ry-grade]').forEach(x=>x.classList.toggle('active',x===btn));show(n);}));
 modal.querySelectorAll('[data-ry-close-grade]').forEach(el=>el.addEventListener('click',closeModal));
