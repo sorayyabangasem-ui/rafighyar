@@ -655,9 +655,51 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
 
 
 <section class="card" id="ryOnlineClassesPage" data-ry-page="online-classes">
- <h2>🎥 کلاس آنلاین</h2>
- <p class="note">این بخش برای کلاس‌های آنلاین رفیق‌یار در نظر گرفته شده است. فعلاً در مرحله طراحی و برنامه‌ریزی است؛ جزئیات و امکانات آن پس از مشخص‌شدن نیازها اضافه می‌شود.</p>
+ <h2>🎥 مدرسه آنلاین رفیق‌یار</h2>
+ <p class="note">پایه تحصیلی را انتخاب کن. محتوای هر پایه شامل درس‌ها، کلاس زنده، تمرین و آزمون خواهد بود.</p>
+ <div class="ry-grade-grid" role="group" aria-label="انتخاب پایه تحصیلی">
+  <button type="button" class="ry-grade-button active" data-ry-grade="1">پایه اول</button>
+  <button type="button" class="ry-grade-button" data-ry-grade="2">پایه دوم</button>
+  <button type="button" class="ry-grade-button" data-ry-grade="3">پایه سوم</button>
+  <button type="button" class="ry-grade-button" data-ry-grade="4">پایه چهارم</button>
+  <button type="button" class="ry-grade-button" data-ry-grade="5">پایه پنجم</button>
+  <button type="button" class="ry-grade-button" data-ry-grade="6">پایه ششم</button>
+ </div>
+ <div id="ryGradeClassroom" class="ry-grade-classroom" aria-live="polite">
+  <div class="ry-grade-heading"><span>📘</span><div><b id="ryGradeTitle">کلاس‌های پایه اول</b><small>برنامه آموزشی دبستان</small></div></div>
+  <div class="ry-subject-grid">
+   <div class="ry-subject-card"><span>📖</span><b>فارسی و نگارش</b><small>روخوانی، املا و نوشتن</small></div>
+   <div class="ry-subject-card"><span>➕</span><b>ریاضی</b><small>آموزش مفهومی و تمرین</small></div>
+   <div class="ry-subject-card"><span>🌱</span><b>علوم تجربی</b><small>یادگیری با مثال و آزمایش</small></div>
+   <div class="ry-subject-card"><span>🌍</span><b>مطالعات و مهارت‌ها</b><small>آشنایی با زندگی و محیط</small></div>
+   <div class="ry-subject-card"><span>🕌</span><b>آموزش دینی و قرآن</b><small>متناسب با برنامه درسی کشور</small></div>
+   <div class="ry-subject-card"><span>🎨</span><b>هنر و خلاقیت</b><small>فعالیت‌های عملی و سرگرم‌کننده</small></div>
+  </div>
+  <div class="ry-class-features">
+   <div><b>🎥 کلاس زنده</b><small>جلسه آنلاین با معلم</small><span>در حال آماده‌سازی</span></div>
+   <div><b>▶️ درس‌های ویدئویی</b><small>آموزش هر مبحث به‌صورت مرحله‌ای</small><span>در حال آماده‌سازی</span></div>
+   <div><b>📝 تکلیف و آزمون</b><small>تمرین و سنجش یادگیری</small><span>در حال آماده‌سازی</span></div>
+  </div>
+  <p class="lang-muted">فعلاً ساختار پایه‌ها و درس‌ها آماده شده است؛ برای فعال‌شدن تدریس واقعی، باید محتوای درسی، معلم‌ها و سامانه پخش زنده را اضافه کنیم.</p>
+ </div>
+ <button type="button" class="ry-language-back" data-ry-go="education">بازگشت به آموزش</button>
 </section>
+<style id="ry-online-classroom-style">
+#ryOnlineClassesPage .ry-grade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0}
+#ryOnlineClassesPage .ry-grade-button{background:#f1f0ff;color:#5146c8;border:1px solid #dedbff;box-shadow:none;padding:12px 5px;font-size:13px}
+#ryOnlineClassesPage .ry-grade-button.active{background:linear-gradient(135deg,#5146c8,#287fd0);color:#fff;border-color:transparent}
+.ry-grade-classroom{border:1px solid #e5e8f5;border-radius:17px;padding:13px;background:linear-gradient(145deg,#fff,#f7f8ff)}
+.ry-grade-heading{display:flex;align-items:center;gap:10px;margin-bottom:13px}.ry-grade-heading>span{font-size:30px}.ry-grade-heading b,.ry-grade-heading small{display:block}.ry-grade-heading small{margin-top:4px}
+.ry-subject-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ry-subject-card{display:flex;flex-direction:column;gap:5px;padding:12px 9px;border:1px solid #e8eaf5;border-radius:13px;background:#fff;min-width:0}
+.ry-subject-card>span{font-size:23px}.ry-subject-card b{font-size:12px}.ry-subject-card small{font-size:10px;line-height:1.7}
+.ry-class-features{display:grid;gap:8px;margin-top:14px}
+.ry-class-features>div{display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:11px;border-radius:12px;background:#f1f6ff}
+.ry-class-features b{font-size:12px}.ry-class-features small{grid-column:1;line-height:1.7}.ry-class-features span{grid-column:2;grid-row:1/3;align-self:center;color:#8a6a24;font-size:10px;white-space:nowrap}
+</style>
+<script id="ry-online-grade-selector">
+(()=>{const root=document.getElementById('ryOnlineClassesPage');if(!root||root.dataset.gradeWired==='1')return;root.dataset.gradeWired='1';const title=root.querySelector('#ryGradeTitle');root.querySelectorAll('[data-ry-grade]').forEach(btn=>btn.addEventListener('click',()=>{root.querySelectorAll('[data-ry-grade]').forEach(x=>x.classList.toggle('active',x===btn));title.textContent='کلاس‌های پایه '+['اول','دوم','سوم','چهارم','پنجم','ششم'][Number(btn.dataset.ryGrade)-1];}));})();
+</script>
 
 <section class="card" id="ryEducationMenu" data-ry-page="education">
  <h2>📚 آموزش رفیق‌یار</h2>
@@ -852,7 +894,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
  assign('#languageAcademy','education');assign('#turkishAcademy','education');assign('#friendsCard','friends');
  const firstProfile=sections.find(x=>x.querySelector('#profileCard'));if(firstProfile)firstProfile.dataset.ryPage='profile';
  sections.forEach(el=>{if(el.dataset.ryPage){el.classList.remove('ry-page-active');}});
- const pageNames=['home','education','library','competitions','friends','profile','settings','help','dictionary','admin'];
+ const pageNames=['home','education','online-classes','library','competitions','friends','profile','settings','help','dictionary','admin'];
  let current='home';
  const pageStack=[];
  const backButton=document.getElementById('ryBackButton');
