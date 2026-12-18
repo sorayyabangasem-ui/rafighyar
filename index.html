@@ -466,6 +466,23 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
    <h3>مدیریت مسابقات</h3>
    <p class="note">از اینجا وضعیت مسابقه‌های موجود را کنترل می‌کنی. ساخت و ویرایش کامل مسابقه در گام بعدی به همین بخش اضافه می‌شود.</p>
    <div id="ryAdminCompetitionResults" class="ry-admin-table-wrap"><p class="lang-muted">مسابقات بارگذاری نشده‌اند.</p></div>
+   <div class="ry-admin-form" data-admin-requires="competitions_write">
+    <h4>ساخت مسابقه جدید</h4>
+    <label for="ryAdminCompetitionTitle">عنوان مسابقه</label><input id="ryAdminCompetitionTitle" type="text" maxlength="100">
+    <label for="ryAdminCompetitionDescription">توضیحات</label><textarea id="ryAdminCompetitionDescription" rows="2" maxlength="4000"></textarea>
+    <label for="ryAdminCompetitionCategory">دسته‌بندی</label><input id="ryAdminCompetitionCategory" type="text" value="general" maxlength="80">
+    <div class="ry-admin-option-grid">
+     <div><label for="ryAdminCompetitionDifficulty">سختی (۱ تا ۵)</label><input id="ryAdminCompetitionDifficulty" type="number" min="1" max="5" value="1"></div>
+     <div><label for="ryAdminCompetitionMax">ظرفیت</label><input id="ryAdminCompetitionMax" type="number" min="2" max="10000" value="100"></div>
+     <div><label for="ryAdminCompetitionEntry">هزینه ورود سکه</label><input id="ryAdminCompetitionEntry" type="number" min="0" value="0"></div>
+     <div><label for="ryAdminCompetitionPrize">جایزه سکه</label><input id="ryAdminCompetitionPrize" type="number" min="0" value="0"></div>
+    </div>
+    <div class="ry-admin-option-grid">
+     <div><label for="ryAdminCompetitionStart">شروع</label><input id="ryAdminCompetitionStart" type="datetime-local"></div>
+     <div><label for="ryAdminCompetitionEnd">پایان</label><input id="ryAdminCompetitionEnd" type="datetime-local"></div>
+    </div>
+    <button type="button" id="ryAdminCreateCompetition" style="width:100%">ساخت مسابقه (پیش‌نویس)</button>
+   </div>
   </section>
   <section class="ry-admin-panel" data-admin-panel="announcements" hidden>
    <h3>اعلان‌ها و پیام‌های داخل برنامه</h3>
@@ -3730,6 +3747,11 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
     const b=e.target.closest('[data-admin-save-competition]');if(!b)return;
     const sel=document.querySelector('[data-admin-competition-select="'+b.dataset.adminSaveCompetition+'"]');
     try{await rpc('ry_admin_set_competition_status',{p_competition_id:b.dataset.adminSaveCompetition,p_status:sel.value});await loadCompetitions();status('وضعیت مسابقه ذخیره شد.');}catch(err){status('ذخیره وضعیت مسابقه انجام نشد: '+err.message);}
+   });
+   $('ryAdminCreateCompetition')?.addEventListener('click',async()=>{
+    const start=$('ryAdminCompetitionStart').value,end=$('ryAdminCompetitionEnd').value;
+    const args={p_title:$('ryAdminCompetitionTitle').value.trim(),p_description:$('ryAdminCompetitionDescription').value.trim(),p_category_key:$('ryAdminCompetitionCategory').value.trim()||'general',p_difficulty:Number($('ryAdminCompetitionDifficulty').value),p_entry_fee:Number($('ryAdminCompetitionEntry').value),p_prize_pool:Number($('ryAdminCompetitionPrize').value),p_max_players:Number($('ryAdminCompetitionMax').value),p_starts_at:start?new Date(start).toISOString():null,p_ends_at:end?new Date(end).toISOString():null};
+    try{await rpc('ry_admin_create_competition',args);$('ryAdminCompetitionTitle').value='';$('ryAdminCompetitionDescription').value='';await loadCompetitions();status('مسابقه به‌صورت پیش‌نویس ساخته شد. پس از بررسی، وضعیت آن را باز کن.');}catch(err){status('ساخت مسابقه انجام نشد: '+err.message);}
    });
    $('ryAdminSaveAnnouncement')?.addEventListener('click',async()=>{
     const state=$('ryAdminAnnouncementStatus').value,raw=$('ryAdminAnnouncementDate').value;
