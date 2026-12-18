@@ -1112,30 +1112,41 @@ async function initOwnerAdminPanel(){
   status.textContent='دسترسی مدیر کل تأیید شد. این پنل فقط برای مالک اصلی پروژه فعال است. ✓';
  }catch(error){panel.hidden=true;console.warn('Rafighyar owner admin check:',error);}
 }
-document.getElementById('ryAdminApplyCoins')?.addEventListener('click',async()=>{
- const button=document.getElementById('ryAdminApplyCoins'),status=document.getElementById('ryAdminStatus');
- const target=document.getElementById('ryAdminTargetUser').value.trim(),amount=Number(document.getElementById('ryAdminCoinAmount').value);
- const reason=document.getElementById('ryAdminCoinReason').value.trim()||'تغییر توسط مدیر کل';
- if(!target||!Number.isInteger(amount)||amount===0||Math.abs(amount)>1000000){status.textContent='شناسه کاربر و مقدار صحیح بین ۱ تا ۱٬۰۰۰٬۰۰۰ را وارد کن.';return;}
- button.disabled=true;status.textContent='در حال ثبت تغییر موجودی...';
+// Admin actions use delegated events so clicks remain wired after page rendering.
+document.addEventListener('click',async(event)=>{
+ const coinButton=event.target.closest('#ryAdminApplyCoins');
+ const avatarButton=event.target.closest('#ryAdminUnlockAvatars');
+ if(!coinButton&&!avatarButton)return;
+ const button=coinButton||avatarButton;
+ const status=document.getElementById('ryAdminStatus');
+ const target=document.getElementById('ryAdminTargetUser')?.value.trim();
+ if(!status)return;
+ if(!target){status.textContent='شناسه کاربر خالی است؛ صفحه را تازه‌سازی کن.';return;}
+ button.disabled=true;
+ status.textContent=coinButton?'در حال ثبت تغییر موجودی در پایگاه داده...':'در حال بازکردن آواتورها در پایگاه داده...';
  try{
-  const {data,error}=await supabaseClient.rpc('ry_admin_adjust_coins',{p_user_id:target,p_amount:amount,p_reason:reason});
-  if(error)throw error;
-  status.textContent='موجودی جدید کاربر: '+fa(Number(data||0))+' سکه. ثبت شد. ✓';
-  await initOwnerAdminPanel();
- }catch(error){status.textContent='تغییر سکه انجام نشد: '+(error.message||error);}
- finally{button.disabled=false;}
-});
-document.getElementById('ryAdminUnlockAvatars')?.addEventListener('click',async()=>{
- const button=document.getElementById('ryAdminUnlockAvatars'),status=document.getElementById('ryAdminStatus');
- const target=document.getElementById('ryAdminTargetUser').value.trim();
- if(!target){status.textContent='ابتدا شناسه کاربر را وارد کن.';return;}
- button.disabled=true;status.textContent='در حال بازکردن آواتورها...';
- try{
-  const {data,error}=await supabaseClient.rpc('ry_admin_unlock_all_avatars',{p_user_id:target});
-  if(error)throw error;
-  status.textContent='آواتورهای فعال فروشگاه باز شدند. تعداد موارد جدید: '+fa(Number(data||0))+' ✓';
- }catch(error){status.textContent='بازکردن آواتورها انجام نشد: '+(error.message||error);}
+  if(coinButton){
+   const amount=Number(document.getElementById('ryAdminCoinAmount')?.value);
+   const reason=document.getElementById('ryAdminCoinReason')?.value.trim()||'شارژ حساب مدیر';
+   if(!Number.isInteger(amount)||amount===0||Math.abs(amount)>1000000)throw new Error('مقدار سکه باید عدد صحیح بین ۱ تا ۱٬۰۰۰٬۰۰۰ باشد.');
+   const {data,error}=await supabaseClient.rpc('ry_admin_adjust_coins',{p_user_id:target,p_amount:amount,p_reason:reason});
+   if(error)throw error;
+   status.textContent='ثبت شد؛ موجودی جدید: '+fa(Number(data||0))+' سکه. در حال تازه‌سازی کیف پول...';
+  }else{
+   const {data,error}=await supabaseClient.rpc('ry_admin_unlock_all_avatars',{p_user_id:target});
+   if(error)throw error;
+   status.textContent='عملیات پایگاه داده انجام شد؛ '+fa(Number(data||0))+' آواتور جدید باز شد. در حال تازه‌سازی فروشگاه...';
+  }
+  await refreshWalletAndStore();
+  const {data:summary,error:summaryError}=await supabaseClient.rpc('ry_admin_summary');
+  if(summaryError)throw summaryError;
+  document.getElementById('ryAdminCoins').textContent=fa(Number(summary.coins_total||0));
+  document.getElementById('ryAdminAvatars').textContent=fa(Number(summary.avatars_total||0));
+  status.textContent=coinButton?'✓ سکه‌ها با موفقیت ثبت شدند و کیف پول تازه‌سازی شد.':'✓ آواتورها باز شدند و فروشگاه تازه‌سازی شد.';
+ }catch(error){
+  console.error('Rafighyar admin action failed:',error);
+  status.textContent='عملیات انجام نشد: '+(error?.message||String(error));
+ }
  finally{button.disabled=false;}
 });
 const nameInput=document.getElementById('name');
