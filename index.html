@@ -546,6 +546,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
 <button type="button" data-ry-settings-target="ryCountryLanguageSettings" class="ry-settings-row"><span class="ry-settings-icon">🌐</span><span><b>زبان و کشور</b><small>زبان برنامه و زبان آموزشی</small></span><i>‹</i></button>
 <button type="button" data-ry-settings-target="coinWalletCard" class="ry-settings-row"><span class="ry-settings-icon">💎</span><span><b>کیف پول و سکه‌ها</b><small>موجودی، فروشگاه و تراکنش‌ها</small></span><i>‹</i></button>
 <button type="button" data-ry-settings-target="ryHelpPage" class="ry-settings-row"><span class="ry-settings-icon">📚</span><span><b>راهنما و آموزش استفاده</b><small>راهنمای برنامه، قوانین و پشتیبانی</small></span><i>‹</i></button>
+<button type="button" data-ry-go="admin" id="ryAdminSettingsRow" class="ry-settings-row" hidden><span class="ry-settings-icon">👑</span><span><b>مرکز مدیریت رفیق‌یار</b><small>داشبورد، کاربران، آموزش، مسابقات و گزارش‌ها</small></span><i>‹</i></button>
 <button type="button" data-ry-settings-target="rySignOutContent" class="ry-settings-row ry-settings-logout"><span class="ry-settings-icon">🚪</span><span><b>خروج از حساب</b><small>خروج امن از حساب کاربری</small></span><i>‹</i></button>
 </div><div id="rySecuritySettings" hidden class="lang-panel" style="margin:14px 0;padding:14px;border:1px solid var(--line,#e7e9f4);border-radius:14px"><h3>🔐 حریم خصوصی و امنیت</h3><p class="note">قفل PIN، الگو و اثر انگشت در مرحله بعد با ذخیره‌سازی امن و پشتیبانی دستگاه پیاده‌سازی می‌شود. فعلاً رمز محلی ناامن ذخیره نمی‌کنیم.</p></div>
  <div id="ryAccountSettingsContent" hidden class="lang-panel" style="padding:12px;border:1px solid var(--line);border-radius:16px"><div id="ryGoogleLinkCard" class="lang-panel" style="margin:14px 0;padding:14px;border:1px solid var(--line,#e7e9f4);border-radius:14px">
@@ -1401,13 +1402,14 @@ async function ryAdminMfaGate(){
 async function initOwnerAdminPanel(){
  const panel=document.getElementById('ryOwnerAdminPanel');
  const status=document.getElementById('ryAdminStatus');
- const adminNav=document.getElementById('ryAdminNavButton');
+ const adminSettingsRow=document.getElementById('ryAdminSettingsRow');
  if(!panel||!user)return;
- if(adminNav)adminNav.hidden=true;
+ if(adminSettingsRow)adminSettingsRow.hidden=true;
  try{
   const {data:canAccess,error:accessError}=await supabaseClient.rpc('ry_admin_can_access');
   if(accessError)throw accessError;
-  if(canAccess!==true){panel.hidden=true;return;}
+  if(canAccess!==true){panel.hidden=true;if(adminSettingsRow)adminSettingsRow.hidden=true;return;}
+  if(adminSettingsRow)adminSettingsRow.hidden=false;
   const {data:permissions,error:permissionsError}=await supabaseClient.rpc('ry_admin_my_permissions');
   if(permissionsError)throw permissionsError;
   const {data:isOwner,error:ownerError}=await supabaseClient.rpc('ry_admin_is_owner');
