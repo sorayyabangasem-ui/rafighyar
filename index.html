@@ -3742,7 +3742,7 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
    $('ryAdminSupportResults')?.addEventListener('click',async e=>{
     const b=e.target.closest('[data-admin-save-ticket]');if(!b)return;
     const id=b.dataset.adminSaveTicket,st=document.querySelector('[data-ticket-status="'+id+'"]'),pr=document.querySelector('[data-ticket-priority="'+id+'"]'),rp=document.querySelector('[data-ticket-reply="'+id+'"]');
-    try{await rpc('ry_admin_update_support_ticket',{p_ticket_id:id,p_status:st.value,p_priority:pr.value,p_reply:rp.value.trim()||null});await loadSupportTickets();await loadAudit();status('درخواست پشتیبانی به‌روزرسانی شد.');}catch(err){status('ذخیره درخواست انجام نشد: '+err.message);}
+    try{await rpc('ry_admin_update_support_ticket',{p_ticket_id:id,p_status:st.value,p_priority:pr.value,p_reply:rp.value.trim()||null});await loadSupportTickets();if(has('reports_read'))await loadAudit();status('درخواست پشتیبانی به‌روزرسانی شد.');}catch(err){status('ذخیره درخواست انجام نشد: '+err.message);}
    });
    $('ryAdminExportTransactions')?.addEventListener('click',()=>csv('rafighyar-coin-transactions.csv',transactions));
    $('ryAdminLoadAudit')?.addEventListener('click',()=>loadAudit().catch(e=>status(e.message)));
@@ -3830,9 +3830,15 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
    const t=document.createElement('table');t.className='ry-admin-table';
    const head=document.createElement('tr');['موضوع','وضعیت','اولویت','آخرین پیام'].forEach(x=>{const th=document.createElement('th');th.textContent=x;head.appendChild(th);});
    const thead=document.createElement('thead');thead.appendChild(head);t.appendChild(thead);
-   const body=document.createElement('tbody');data.forEach(x=>{const tr=document.createElement('tr');[x.subject,({open:'باز',in_progress:'در حال بررسی',waiting_user:'منتظر پاسخ تو',resolved:'حل‌شده',closed:'بسته'})[x.status]||x.status,x.priority,x.last_message||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});body.appendChild(tr);});t.appendChild(body);target.replaceChildren(t);
+   const body=document.createElement('tbody');data.forEach(x=>{const tr=document.createElement('tr');[x.subject,({open:'باز',in_progress:'در حال بررسی',waiting_user:'منتظر پاسخ تو',resolved:'حل‌شده',closed:'بسته'})[x.status]||x.status,x.priority,x.last_message||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});const action=document.createElement('td');const reply=document.createElement('button');reply.type='button';reply.textContent='پاسخ';reply.dataset.userReplyTicket=x.id;action.appendChild(reply);tr.appendChild(action);body.appendChild(tr);});t.appendChild(body);target.replaceChildren(t);
   }catch(e){target.textContent='بارگذاری درخواست‌ها انجام نشد: '+(e.message||e);}
  };
+ $('ryMySupportTickets')?.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-user-reply-ticket]');if(!b)return;
+  const message=prompt('پاسخ یا توضیح جدید را بنویس:');if(!message?.trim())return;
+  try{const {error}=await supabaseClient.rpc('ry_reply_support_ticket',{p_ticket_id:b.dataset.userReplyTicket,p_message:message.trim()});if(error)throw error;if(status)status.textContent='پاسخ ثبت شد.';await load();}
+  catch(err){if(status)status.textContent='ثبت پاسخ انجام نشد: '+err.message;}
+ });
  $('rySupportSubmit')?.addEventListener('click',async()=>{
   const subject=$('rySupportSubject').value.trim(),message=$('rySupportMessage').value.trim();
   if(subject.length<3||message.length<1){if(status)status.textContent='موضوع و شرح درخواست را کامل کن.';return;}
@@ -3841,7 +3847,7 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
   catch(e){if(status)status.textContent='ثبت درخواست انجام نشد: '+(e.message||e);}
   finally{b.disabled=false;}
  });
- if($('ryMySupportTickets'))load();
+ document.addEventListener('click',e=>{if(e.target.closest('[data-ry-settings-target="ryHelpPage"]')||e.target.closest('[data-ry-go="help"]'))load();});
  window.ryRefreshMySupportTickets=load;
 })();
 </script>
