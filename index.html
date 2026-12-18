@@ -699,23 +699,6 @@ function show(n){title.textContent='کتاب‌های پایه '+names[n-1];sub.
 root.querySelectorAll('[data-ry-grade]').forEach(btn=>btn.addEventListener('click',()=>{const n=Number(btn.dataset.ryGrade);root.querySelectorAll('[data-ry-grade]').forEach(x=>x.classList.toggle('active',x===btn));show(n);}));show(1);
 })();
 </script>
-<style id="ry-online-classroom-style">
-#ryOnlineClassesPage .ry-grade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0}
-#ryOnlineClassesPage .ry-grade-button{background:#f1f0ff;color:#5146c8;border:1px solid #dedbff;box-shadow:none;padding:12px 5px;font-size:13px}
-#ryOnlineClassesPage .ry-grade-button.active{background:linear-gradient(135deg,#5146c8,#287fd0);color:#fff;border-color:transparent}
-.ry-grade-classroom{border:1px solid #e5e8f5;border-radius:17px;padding:13px;background:linear-gradient(145deg,#fff,#f7f8ff)}
-.ry-grade-heading{display:flex;align-items:center;gap:10px;margin-bottom:13px}.ry-grade-heading>span{font-size:30px}.ry-grade-heading b,.ry-grade-heading small{display:block}.ry-grade-heading small{margin-top:4px}
-.ry-subject-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.ry-subject-card{display:flex;flex-direction:column;gap:5px;padding:12px 9px;border:1px solid #e8eaf5;border-radius:13px;background:#fff;min-width:0}
-.ry-subject-card>span{font-size:23px}.ry-subject-card b{font-size:12px}.ry-subject-card small{font-size:10px;line-height:1.7}
-.ry-class-features{display:grid;gap:8px;margin-top:14px}
-.ry-class-features>div{display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:11px;border-radius:12px;background:#f1f6ff}
-.ry-class-features b{font-size:12px}.ry-class-features small{grid-column:1;line-height:1.7}.ry-class-features span{grid-column:2;grid-row:1/3;align-self:center;color:#8a6a24;font-size:10px;white-space:nowrap}
-</style>
-<script id="ry-online-grade-selector">
-(()=>{const root=document.getElementById('ryOnlineClassesPage');if(!root||root.dataset.gradeWired==='1')return;root.dataset.gradeWired='1';const title=root.querySelector('#ryGradeTitle');root.querySelectorAll('[data-ry-grade]').forEach(btn=>btn.addEventListener('click',()=>{root.querySelectorAll('[data-ry-grade]').forEach(x=>x.classList.toggle('active',x===btn));title.textContent='کلاس‌های پایه '+['اول','دوم','سوم','چهارم','پنجم','ششم'][Number(btn.dataset.ryGrade)-1];}));})();
-</script>
-
 <section class="card" id="ryEducationMenu" data-ry-page="education">
  <h2>📚 آموزش رفیق‌یار</h2>
  <p class="note">بخش موردنظرت را انتخاب کن تا در یک پنجره جدا باز شود.</p>
