@@ -401,6 +401,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
   <div class="ry-admin-tabs" role="tablist" aria-label="بخش‌های مدیریت">
    <button type="button" data-admin-tab="overview" data-admin-requires="reports_read">📊 داشبورد</button>
    <button type="button" data-admin-tab="users" data-admin-requires="users_read">👥 کاربران</button>
+   <button type="button" data-admin-tab="support" data-admin-requires="support_read">📩 پشتیبانی</button>
    <button type="button" data-admin-tab="finance" data-admin-requires="finance_read">🪙 کیف پول</button>
    <button type="button" data-admin-tab="content" data-admin-requires="content_read">📚 محتوا</button>
    <button type="button" data-admin-tab="competitions" data-admin-requires="competitions_read">🏆 مسابقات</button>
@@ -429,6 +430,11 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
    <div class="ry-admin-search"><input id="ryAdminUserSearch" type="search" placeholder="جستجو با نام، ایمیل یا شناسه کاربر" dir="auto"><button type="button" id="ryAdminSearchUsers">جستجو</button><button type="button" id="ryAdminExportUsers" class="secondary">خروجی CSV</button></div>
    <div id="ryAdminUserResults" class="ry-admin-table-wrap"><p class="lang-muted">برای دیدن کاربران، جستجو را بزن.</p></div>
    <div class="ry-admin-selected-user"><b>کاربر انتخاب‌شده برای عملیات کیف پول</b><input id="ryAdminTargetUser" type="text" placeholder="شناسه UUID کاربر" dir="ltr" autocomplete="off"></div>
+  </section>
+  <section class="ry-admin-panel" data-admin-panel="support" hidden>
+   <h3>صندوق پشتیبانی</h3>
+   <div class="ry-admin-actions"><button type="button" id="ryAdminLoadTickets">بارگذاری درخواست‌ها</button></div>
+   <div id="ryAdminSupportResults" class="ry-admin-table-wrap"><p class="lang-muted">درخواست‌ها بارگذاری نشده‌اند.</p></div>
   </section>
   <section class="ry-admin-panel" data-admin-panel="finance" hidden>
    <h3>کیف پول و تراکنش‌ها</h3>
@@ -761,7 +767,14 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
  <div class="ry-help-block"><b>📚 یادگیری منصفانه</b><p>یادگیری پایه باید در دسترس همه باشد. امتیاز و سکه نباید جای دانش و تلاش واقعی را بگیرند.</p></div>
  <div class="ry-help-block"><b>🏆 رقابت سالم</b><p>در رقابت‌ها رعایت انصاف، پاسخ‌گویی مستقل و احترام به دیگر کاربران ضروری است. تقلب و دست‌کاری امتیاز پذیرفته نیست.</p></div>
  <div class="ry-help-block"><b>🔐 امنیت حساب</b><p>اطلاعات ورود و کدهای حساب خود را در اختیار دیگران قرار نده. برای حفظ پیشرفتت از حساب خودت استفاده کن.</p></div>
- <div class="ry-help-block"><b>🛠️ پشتیبانی</b><p>بخش پشتیبانی و ارتباط مستقیم در حال آماده‌سازی است. فعلاً می‌توانی مشکل یا پیشنهادت را از همین گفت‌وگو به ما منتقل کنی.</p></div>
+ <div class="ry-help-block"><b>🛠️ پشتیبانی رفیق‌یار</b><p>مشکل یا پیشنهادت را ثبت کن تا در صندوق پشتیبانی بررسی شود.</p></div>
+ <div class="ry-admin-form" id="rySupportTicketForm">
+  <label for="rySupportSubject">موضوع درخواست</label><input id="rySupportSubject" type="text" maxlength="160" placeholder="مثلاً مشکل ورود به حساب">
+  <label for="rySupportMessage">شرح مشکل یا پیشنهاد</label><textarea id="rySupportMessage" rows="4" maxlength="4000" placeholder="جزئیات را بنویس..."></textarea>
+  <button type="button" id="rySupportSubmit" style="width:100%">ثبت درخواست پشتیبانی</button>
+  <p id="rySupportStatus" class="lang-muted" role="status" aria-live="polite"></p>
+ </div>
+ <h3>درخواست‌های قبلی من</h3><div id="ryMySupportTickets" class="ry-admin-table-wrap"><p class="lang-muted">درخواست‌ها بارگذاری نشده‌اند.</p></div>
  <p class="note">رفیق‌یار؛ هر روز یک قدم بهتر. نسخه وب در حال توسعه است.</p>
  <button type="button" class="ry-help-back" data-ry-go="profile">بازگشت به پروفایل</button>
 </section>
@@ -3649,6 +3662,18 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
   });
   table('ryAdminUserResults',['نام','ایمیل / حساب','ورود با','وضعیت','سکه','انتخاب','اقدام'],rows);
  }
+ async function loadSupportTickets(){
+  const items=await rpc('ry_admin_list_support_tickets',{p_status:null});
+  table('ryAdminSupportResults',['درخواست','کاربر','موضوع','وضعیت','اولویت','آخرین پیام','اقدام'],items.map(t=>{
+   const wrap=document.createElement('div');
+   const statusSelect=document.createElement('select');['open','in_progress','waiting_user','resolved','closed'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=({open:'باز',in_progress:'در حال بررسی',waiting_user:'منتظر کاربر',resolved:'حل‌شده',closed:'بسته'})[v];if(t.status===v)o.selected=true;statusSelect.appendChild(o);});
+   const priority=document.createElement('select');['low','normal','high'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=({low:'کم',normal:'عادی',high:'زیاد'})[v];if(t.priority===v)o.selected=true;priority.appendChild(o);});
+   const reply=document.createElement('input');reply.type='text';reply.placeholder='پاسخ (اختیاری)';reply.maxLength=4000;
+   statusSelect.dataset.ticketStatus=t.id;priority.dataset.ticketPriority=t.id;reply.dataset.ticketReply=t.id;
+   const save=btn('ذخیره',{'data-admin-save-ticket':t.id});wrap.append(statusSelect,priority,reply,save);
+   return [t.id.slice(0,8),t.username||t.email||t.user_id,t.subject,t.status,t.priority,t.last_message||'—',wrap];
+  }));
+ }
  async function loadTransactions(){
   transactions=await rpc('ry_admin_list_transactions',{p_limit:100,p_offset:0});
   table('ryAdminTransactionResults',['شناسه','کاربر','مقدار','نوع','دلیل','تاریخ'],transactions.map(t=>[t.transaction_id,t.username||t.user_id,fmt(t.amount),t.transaction_type,t.reason||'—',new Date(t.created_at).toLocaleString('fa-IR')]));
@@ -3713,6 +3738,12 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
    $('ryAdminUserSearch')?.addEventListener('keydown',e=>{if(e.key==='Enter')loadUsers().catch(x=>status(x.message));});
    $('ryAdminExportUsers')?.addEventListener('click',()=>csv('rafighyar-users.csv',users));
    $('ryAdminLoadTransactions')?.addEventListener('click',()=>loadTransactions().catch(e=>status(e.message)));
+   $('ryAdminLoadTickets')?.addEventListener('click',()=>loadSupportTickets().catch(e=>status(e.message)));
+   $('ryAdminSupportResults')?.addEventListener('click',async e=>{
+    const b=e.target.closest('[data-admin-save-ticket]');if(!b)return;
+    const id=b.dataset.adminSaveTicket,st=document.querySelector('[data-ticket-status="'+id+'"]'),pr=document.querySelector('[data-ticket-priority="'+id+'"]'),rp=document.querySelector('[data-ticket-reply="'+id+'"]');
+    try{await rpc('ry_admin_update_support_ticket',{p_ticket_id:id,p_status:st.value,p_priority:pr.value,p_reply:rp.value.trim()||null});await loadSupportTickets();await loadAudit();status('درخواست پشتیبانی به‌روزرسانی شد.');}catch(err){status('ذخیره درخواست انجام نشد: '+err.message);}
+   });
    $('ryAdminExportTransactions')?.addEventListener('click',()=>csv('rafighyar-coin-transactions.csv',transactions));
    $('ryAdminLoadAudit')?.addEventListener('click',()=>loadAudit().catch(e=>status(e.message)));
    $('ryAdminUserResults')?.addEventListener('click',async e=>{
@@ -3774,6 +3805,7 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
   try{
    if(has('reports_read'))await loadDashboard();
    if(has('users_read'))await loadUsers();
+   if(has('support_read'))await loadSupportTickets();
    if(has('finance_read'))await loadTransactions();
    if(has('content_read'))await loadQuestions();
    if(has('competitions_read'))await loadCompetitions();
@@ -3783,6 +3815,34 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
   }catch(e){status('بخشی از اطلاعات بارگذاری نشد: '+(e.message||e));}
  };
  if(window.ryAdminPendingInit&&typeof window.ryAdminDashboardInit==='function'){window.ryAdminPendingInit=false;window.ryAdminDashboardInit();}
+})();
+</script>
+
+<script id="ry-user-support-ticketing">
+(()=> {
+ const $=id=>document.getElementById(id);
+ const status=$('rySupportStatus');
+ const load=async()=>{
+  const target=$('ryMySupportTickets');if(!target)return;
+  try{
+   const {data,error}=await supabaseClient.rpc('ry_my_support_tickets');if(error)throw error;
+   if(!data?.length){target.innerHTML='<p class="lang-muted">هنوز درخواستی ثبت نکرده‌ای.</p>';return;}
+   const t=document.createElement('table');t.className='ry-admin-table';
+   const head=document.createElement('tr');['موضوع','وضعیت','اولویت','آخرین پیام'].forEach(x=>{const th=document.createElement('th');th.textContent=x;head.appendChild(th);});
+   const thead=document.createElement('thead');thead.appendChild(head);t.appendChild(thead);
+   const body=document.createElement('tbody');data.forEach(x=>{const tr=document.createElement('tr');[x.subject,({open:'باز',in_progress:'در حال بررسی',waiting_user:'منتظر پاسخ تو',resolved:'حل‌شده',closed:'بسته'})[x.status]||x.status,x.priority,x.last_message||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});body.appendChild(tr);});t.appendChild(body);target.replaceChildren(t);
+  }catch(e){target.textContent='بارگذاری درخواست‌ها انجام نشد: '+(e.message||e);}
+ };
+ $('rySupportSubmit')?.addEventListener('click',async()=>{
+  const subject=$('rySupportSubject').value.trim(),message=$('rySupportMessage').value.trim();
+  if(subject.length<3||message.length<1){if(status)status.textContent='موضوع و شرح درخواست را کامل کن.';return;}
+  const b=$('rySupportSubmit');b.disabled=true;
+  try{const {error}=await supabaseClient.rpc('ry_create_support_ticket',{p_subject:subject,p_message:message});if(error)throw error;$('rySupportSubject').value='';$('rySupportMessage').value='';if(status)status.textContent='درخواست ثبت شد. پاسخ تیم پشتیبانی در همین بخش نمایش داده می‌شود.';await load();}
+  catch(e){if(status)status.textContent='ثبت درخواست انجام نشد: '+(e.message||e);}
+  finally{b.disabled=false;}
+ });
+ if($('ryMySupportTickets'))load();
+ window.ryRefreshMySupportTickets=load;
 })();
 </script>
 </body>
