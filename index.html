@@ -1374,7 +1374,7 @@ const nameInput=document.getElementById('name');
 nameInput.value=localStorage.getItem('ryName')||'';
 const profilePhone=document.getElementById('profilePhone'),profileGender=document.getElementById('profileGender'),profileBirthDate=document.getElementById('profileBirthDate');
 profilePhone.value=localStorage.getItem('ryProfilePhone')||'';profileGender.value=localStorage.getItem('ryProfileGender')||'';profileBirthDate.value=gregorianIsoToJalali(localStorage.getItem('ryProfileBirthDate')||'');
-function fa(n){return new Intl.NumberFormat('fa-IR').format(n)}
+function fa(n){const value=Number(n);return new Intl.NumberFormat('fa-IR').format(Number.isFinite(value)?value:0)}
 function jalaliToGregorian(jy,jm,jd){
  jy=Number(jy);jm=Number(jm);jd=Number(jd);
  if(!Number.isInteger(jy)||!Number.isInteger(jm)||!Number.isInteger(jd)||jm<1||jm>12||jd<1||jd>(jm<=6?31:jm<=11?30:30))return null;
@@ -1510,9 +1510,9 @@ function queueSave(){
  syncTimer=setTimeout(()=>saveMyScore().catch(e=>{document.getElementById('syncStatus').textContent=window.rafighyarT('syncError',{error:e.message})}),900);
 }
 function update(silent=false){
- const t=window.rafighyarT,n=getScore(),completed=boxes.filter(b=>b.checked).length,lv=levelFor(n),levelName=t(lv.nameKey);scoreEl.textContent=fa(n);
+ const t=window.rafighyarT,rawScore=getScore(),n=Number.isFinite(Number(rawScore))?Math.max(0,Number(rawScore)):0,completed=boxes.filter(b=>b.checked).length,lv=levelFor(n),levelName=t(lv.nameKey);scoreEl.textContent=fa(n);
  document.getElementById('level').textContent=t('levelLabel',{level:levelName});document.getElementById('levelName').textContent=levelName;
- const safeN=Number.isFinite(Number(n))?Math.max(0,Number(n)):0;const pct=safeN>=1000?100:Math.max(0,Math.min(100,(safeN-lv.base)/(lv.next-lv.base)*100));document.getElementById('progressBar').style.width=pct+'%';
+ const safeN=n;const pct=safeN>=1000?100:Math.max(0,Math.min(100,(safeN-lv.base)/(lv.next-lv.base)*100));document.getElementById('progressBar').style.width=pct+'%';
  document.getElementById('progressText').textContent=safeN>=1000?t('topLevel'):t('toNext',{points:fa(Math.max(0,lv.next-safeN))});
  document.getElementById('avatar').textContent=avatar;const navAvatar=document.getElementById('profileNavAvatar');if(navAvatar)navAvatar.textContent=avatar;const nm=nameInput.value.trim();document.getElementById('welcome').textContent=nm?t('hello',{name:nm}):t('helloFriend');
  document.getElementById('taskCount').textContent=t('taskCount',{done:fa(completed)});document.getElementById('quizStatus').textContent=quizDone?t('done'):t('waiting');
