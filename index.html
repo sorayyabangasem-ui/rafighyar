@@ -445,7 +445,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
   <section class="ry-admin-panel" data-admin-panel="content" hidden>
    <h3>مدیریت سوالات روزانه</h3>
    <div id="ryAdminQuestionResults" class="ry-admin-table-wrap"><p class="lang-muted">سوالات بارگذاری نشده‌اند.</p></div>
-   <div class="ry-admin-form">
+   <div class="ry-admin-form" data-admin-requires="content_write">
     <h4>افزودن یا ویرایش سوال</h4>
     <label for="ryAdminQuestionKey">کلید یکتا</label><input id="ryAdminQuestionKey" type="text" maxlength="100" placeholder="مثلاً history_001" dir="ltr">
     <label for="ryAdminQuestionTopic">موضوع</label><input id="ryAdminQuestionTopic" type="text" maxlength="100" placeholder="تاریخ، علم، جغرافیا...">
@@ -487,7 +487,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
   <section class="ry-admin-panel" data-admin-panel="announcements" hidden>
    <h3>اعلان‌ها و پیام‌های داخل برنامه</h3>
    <p class="note">در این مرحله پیام در پایگاه داده ثبت می‌شود؛ ارسال Push، پیامک و ایمیل هنوز به سرویس ارسال متصل نیست.</p>
-   <div class="ry-admin-form">
+   <div class="ry-admin-form" data-admin-requires="announcements_write">
     <label for="ryAdminAnnouncementTitle">عنوان</label><input id="ryAdminAnnouncementTitle" type="text" maxlength="120">
     <label for="ryAdminAnnouncementBody">متن پیام</label><textarea id="ryAdminAnnouncementBody" rows="4" maxlength="4000"></textarea>
     <label for="ryAdminAnnouncementStatus">وضعیت</label><select id="ryAdminAnnouncementStatus" class="preference-select"><option value="draft">پیش‌نویس</option><option value="published">منتشرشده در پنل</option><option value="scheduled">زمان‌بندی‌شده</option></select>
@@ -3701,7 +3701,7 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
  }
  window.ryAdminDashboardInit=async()=>{
   const panel=$('ryOwnerAdminPanel');if(!panel||panel.hidden)return;
-  document.querySelectorAll('[data-admin-tab][data-admin-requires]').forEach(b=>b.hidden=!has(b.dataset.adminRequires));
+  document.querySelectorAll('[data-admin-requires]').forEach(el=>el.hidden=!has(el.dataset.adminRequires));
   document.querySelectorAll('[data-admin-owner-only]').forEach(el=>el.hidden=!owner());
   document.querySelectorAll('[data-admin-panel]').forEach(p=>{const b=document.querySelector('[data-admin-tab="'+p.dataset.adminPanel+'"]');p.hidden=!b||b.hidden;});
   const first=document.querySelector('[data-admin-tab]:not([hidden])');if(first)setTab(first.dataset.adminTab);
