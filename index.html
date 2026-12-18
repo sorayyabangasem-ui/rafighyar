@@ -1415,7 +1415,7 @@ async function initOwnerAdminPanel(){
   window.ryAdminPermissions=Array.isArray(permissions)?permissions:[];
   window.ryAdminIsOwner=isOwner===true;
   panel.hidden=false;
-  if(adminNav)adminNav.hidden=false;
+  if(adminSettingsRow)adminSettingsRow.hidden=false;
   if(status)status.textContent=window.ryAdminIsOwner?'هویت مدیر کل شناسایی شد.': 'هویت همکار مدیریتی شناسایی شد.';
   const mfaReady=await ryAdminMfaGate();
   if(!mfaReady){if(status)status.textContent='برای ادامه، تأیید دومرحله‌ای را کامل کن.';return;}
@@ -1424,7 +1424,7 @@ async function initOwnerAdminPanel(){
   else window.ryAdminPendingInit=true;
  }catch(error){
   panel.hidden=true;
-  if(adminNav)adminNav.hidden=true;
+  if(adminSettingsRow)adminSettingsRow.hidden=true;
   console.warn('Rafighyar admin access check:',error);
  }
 }
