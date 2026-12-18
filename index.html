@@ -658,8 +658,8 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
   }catch(e){}
   return 'home';
  };
- // Always open the app on Home; the back button appears only after the user navigates to another page.
- renderPage('home');
+ // Restore the last selected tab after refresh instead of forcing Home.
+ renderPage(readSavedPage());
  // Persist the chosen tab at the moment of the tap, not after navigation handlers.
  document.addEventListener('click',event=>{
   const button=event.target instanceof Element?event.target.closest('[data-ry-go]'):null;
@@ -1597,8 +1597,14 @@ async function start(){
   await refreshWalletAndStore().catch(e=>{document.getElementById('coinStatus').textContent=window.rafighyarT('coinLoadError',{error:e.message});});
   await claimCoinReward('daily_login');
   document.getElementById('syncStatus').textContent='اتصال برقرار شد؛ در حال بازیابی امتیاز قبلی...';
-  const {data:stored,error:readError}=await withTimeout(supabaseClient.from('players').select('score').eq('user_id',user.id).maybeSingle(),'خواندن امتیاز قبلی');
-  if(!readError && stored) serverBestScore=Math.max(0,Number(stored.score)||0);
+  const {data:stored,error:readError}=await withTimeout(supabaseClient.from('players').select('score,avatar').eq('user_id',user.id).maybeSingle(),'خواندن پروفایل قبلی');
+  if(!readError && stored){
+   serverBestScore=Math.max(0,Number(stored.score)||0);
+   if(typeof stored.avatar==='string'&&stored.avatar.trim()){
+    avatar=stored.avatar;
+    try{localStorage.setItem('ryAvatar',avatar);}catch(e){}
+   }
+  }
   // نمایش فوری اطلاعات محلی؛ سپس سه مسیر ذخیره امتیاز، دوستان و جدول جداگانه اجرا می‌شوند.
   renderLeaderboard([{user_id:user.id,username:(nameInput.value.trim()||'رفیق'),score:getScore(),avatar}]);
   document.getElementById('friendsBoard').innerHTML='<div class="friend-entry"><span>😎 '+safeText(nameInput.value.trim()||'رفیق')+' <span class="you-tag">حساب من</span></span><strong>'+fa(getScore())+' ⭐</strong></div>';
