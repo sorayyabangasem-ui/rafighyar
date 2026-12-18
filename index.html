@@ -1605,6 +1605,7 @@ async function start(){
     try{localStorage.setItem('ryAvatar',avatar);}catch(e){}
    }
   }
+  update(true);
   // نمایش فوری اطلاعات محلی؛ سپس سه مسیر ذخیره امتیاز، دوستان و جدول جداگانه اجرا می‌شوند.
   renderLeaderboard([{user_id:user.id,username:(nameInput.value.trim()||'رفیق'),score:getScore(),avatar}]);
   document.getElementById('friendsBoard').innerHTML='<div class="friend-entry"><span>😎 '+safeText(nameInput.value.trim()||'رفیق')+' <span class="you-tag">حساب من</span></span><strong>'+fa(getScore())+' ⭐</strong></div>';
