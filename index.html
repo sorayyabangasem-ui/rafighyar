@@ -655,9 +655,9 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
 
 
 <section class="card" id="ryOnlineClassesPage" data-ry-page="online-classes">
- <div class="ry-school-hero"><span>🇮🇷 مدرسه آنلاین رفیق‌یار</span><h2>کتاب‌های رسمی دبستان ایران</h2><p>مبنای این بخش، نسخه و برنامه درسی رسمی همان سال تحصیلی است. تا زمان تطبیق و تأیید هر پایه، محتوای تألیفی به‌عنوان کتاب مدرسه نمایش داده نمی‌شود.</p></div>
+ <div class="ry-school-hero"><span>🇮🇷 مدرسه آنلاین رفیق‌یار</span><h2>کتابخانه کتاب‌های رسمی آموزش‌وپرورش ایران</h2><p>مبنای این بخش، نسخه و برنامه درسی رسمی همان سال تحصیلی است. تا زمان تطبیق و تأیید هر پایه، محتوای تألیفی به‌عنوان کتاب مدرسه نمایش داده نمی‌شود.</p></div>
  <div class="ry-grade-grid" role="group" aria-label="انتخاب پایه تحصیلی">
-  <button type="button" class="ry-grade-button active" data-ry-grade="1">پایه اول</button><button type="button" class="ry-grade-button" data-ry-grade="2">پایه دوم</button><button type="button" class="ry-grade-button" data-ry-grade="3">پایه سوم</button><button type="button" class="ry-grade-button" data-ry-grade="4">پایه چهارم</button><button type="button" class="ry-grade-button" data-ry-grade="5">پایه پنجم</button><button type="button" class="ry-grade-button" data-ry-grade="6">پایه ششم</button>
+  <button type="button" class="ry-grade-button active" data-ry-grade="1">پایه اول</button><button type="button" class="ry-grade-button" data-ry-grade="2">پایه دوم</button><button type="button" class="ry-grade-button" data-ry-grade="3">پایه سوم</button><button type="button" class="ry-grade-button" data-ry-grade="4">پایه چهارم</button><button type="button" class="ry-grade-button" data-ry-grade="5">پایه پنجم</button><button type="button" class="ry-grade-button" data-ry-grade="6">پایه ششم</button><button type="button" class="ry-grade-button" data-ry-grade="7">پایه هفتم</button><button type="button" class="ry-grade-button" data-ry-grade="8">پایه هشتم</button><button type="button" class="ry-grade-button" data-ry-grade="9">پایه نهم</button><button type="button" class="ry-grade-button" data-ry-grade="10">پایه دهم</button><button type="button" class="ry-grade-button" data-ry-grade="11">پایه یازدهم</button><button type="button" class="ry-grade-button" data-ry-grade="12">پایه دوازدهم</button>
  </div>
  <div id="ryGradeModal" class="ry-grade-modal" aria-hidden="true">
   <div class="ry-grade-modal-backdrop" data-ry-close-grade></div>
@@ -694,6 +694,24 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
 #ryOnlineClassesPage .ry-class-features>div{display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:11px;border-radius:12px;background:#f1f6ff}
 #ryOnlineClassesPage .ry-class-features b{font-size:12px}#ryOnlineClassesPage .ry-class-features small{grid-column:1;line-height:1.7}#ryOnlineClassesPage .ry-class-features span{grid-column:2;grid-row:1/3;align-self:center;color:#8a6a24;font-size:10px;white-space:nowrap}
 </style>
+<style id="ry-offline-reader-style">
+#ryOnlineClassesPage .ry-reader-panel{padding:14px;border:1px solid #e3e7f4;border-radius:15px;background:#fff;display:grid;gap:9px}
+#ryOnlineClassesPage .ry-reader-panel>p,#ryOnlineClassesPage .ry-reader-panel>small{font-size:11px;line-height:1.9;color:#68708c;margin:0}
+#ryOnlineClassesPage .ry-reader-panel input[type=url],#ryOnlineClassesPage .ry-reader-panel input[type=file]{width:100%;padding:11px;border:1px solid #dfe3f0;border-radius:10px;background:#fafbff;color:#202544;font:inherit;font-size:12px}
+#ryOnlineClassesPage .ry-reader-panel button{padding:10px;border:0;border-radius:10px;background:#5146c8;color:white;font:inherit;font-size:12px}
+#ryOnlineClassesPage .ry-reader-label{font-size:12px;font-weight:bold}
+#ryOnlineClassesPage .ry-reader-divider{height:1px;background:#edf0f6;margin:5px 0}
+#ryOnlineClassesPage .ry-offline-books{display:grid;gap:8px;padding:9px;background:#f6f7fc;border-radius:10px}
+#ryOnlineClassesPage .ry-offline-item{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px}
+#ryOnlineClassesPage .ry-offline-item span{flex:1;min-width:130px}
+#ryOnlineClassesPage .ry-offline-item small{color:#78809a}
+#ryOnlineClassesPage .ry-offline-item button{padding:7px 9px}
+#ryOnlineClassesPage .ry-reader-status{font-size:11px;color:#176d55;line-height:1.8;margin:0}
+#ryOnlineClassesPage .ry-pdf-reader{margin-top:12px;border:1px solid #dfe3f0;border-radius:12px;overflow:hidden}
+#ryOnlineClassesPage .ry-reader-toolbar{display:flex;align-items:center;justify-content:space-between;padding:8px;background:#f1f2fa;font-size:11px}
+#ryOnlineClassesPage .ry-pdf-reader iframe{width:100%;height:65vh;border:0;background:#eef0f5}
+#ryOnlineClassesPage .ry-grade-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+</style>
 <style id="ry-grade1-content-style">
 #ryOnlineClassesPage .ry-g1-progress{padding:12px;border-radius:13px;background:#f2f3ff;margin-bottom:10px;display:grid;grid-template-columns:1fr auto;gap:8px;font-size:12px}
 #ryOnlineClassesPage .ry-g1-progress>div{grid-column:1/-1;height:8px;background:#e1e4f4;border-radius:20px;overflow:hidden}
@@ -729,13 +747,15 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
 
 <script id="ry-online-grade-selector">
 (()=>{const root=document.getElementById('ryOnlineClassesPage');if(!root||root.dataset.gradeWired==='1')return;root.dataset.gradeWired='1';
-const names=['اول','دوم','سوم','چهارم','پنجم','ششم'];const title=root.querySelector('#ryGradeTitle'),sub=root.querySelector('#ryGradeSubtitle'),list=root.querySelector('#ryGradeBookList');
+const names=['اول','دوم','سوم','چهارم','پنجم','ششم','هفتم','هشتم','نهم','دهم','یازدهم','دوازدهم'];const title=root.querySelector('#ryGradeTitle'),sub=root.querySelector('#ryGradeSubtitle'),list=root.querySelector('#ryGradeBookList');
 const modal=root.querySelector('#ryGradeModal');
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function show(n){
- title.textContent='کتاب‌های رسمی پایه '+names[n-1];
- sub.textContent='فهرست کتاب‌ها و درس‌های مصوب آموزش‌وپرورش · سال تحصیلی ۱۴۰۵–۱۴۰۶';
- list.innerHTML='<div class="ry-school-note"><b>اصل محتوایی رفیق‌یار</b><p>در این بخش فقط کتاب‌هایی نمایش داده می‌شوند که عنوان، پایه، سال چاپ و ترتیب درس‌های آن‌ها با نسخه رسمی آموزش‌وپرورش تطبیق و تأیید شده باشد.</p><p>فهرست این پایه هنوز در رفیق‌یار به‌طور کامل راستی‌آزمایی نشده است؛ بنابراین فعلاً هیچ کتاب یا درس تأییدنشده‌ای نمایش داده نمی‌شود.</p></div><a class="ry-official-books-link" href="https://chap.sch.ir/" target="_blank" rel="noopener">ورود به پایگاه رسمی کتاب‌های درسی آموزش‌وپرورش</a>';
+ title.textContent='کتابخانه پایه '+names[n-1];
+ sub.textContent='کتاب رسمی را از منبع آموزش‌وپرورش بگیر؛ سپس برای مطالعه آفلاین در همین دستگاه ذخیره کن.';
+ list.dataset.grade=String(n);
+ list.innerHTML='<div class="ry-reader-panel"><b>📚 مطالعه کتاب رسمی</b><p>فهرست کتاب‌های این پایه هنوز از نظر عنوان و نسخه سال تحصیلی تأیید نهایی نشده است. برای جلوگیری از نمایش کتاب اشتباه، فعلاً فهرست ساختگی نداریم.</p><a class="ry-official-books-link" href="https://chap.sch.ir/" target="_blank" rel="noopener">باز کردن پایگاه رسمی کتاب‌های درسی ↗</a><div class="ry-reader-divider"></div><label class="ry-reader-label" for="ryOnlinePdfUrl">مطالعه آنلاین با نشانی مستقیم PDF</label><input id="ryOnlinePdfUrl" type="url" inputmode="url" placeholder="https://.../book.pdf"><button type="button" data-reader-online>باز کردن PDF آنلاین</button><small>اگر نشانی مستقیم PDF باشد، در پنجره مطالعه باز می‌شود؛ بعضی سایت‌ها نمایش داخل برنامه را محدود می‌کنند.</small><div class="ry-reader-divider"></div><label class="ry-reader-label" for="ryPdfUpload">دانلود کتاب برای مطالعه آفلاین</label><input id="ryPdfUpload" type="file" accept="application/pdf,.pdf"><small>فایل PDF رسمی را که مجاز به دریافت آن هستی انتخاب کن. فایل روی همین دستگاه ذخیره می‌شود.</small><div id="ryOfflineBooks" class="ry-offline-books"><span>در حال خواندن کتاب‌های ذخیره‌شده…</span></div><p id="ryReaderStatus" class="ry-reader-status" aria-live="polite"></p></div><div class="ry-school-note">ذخیره آفلاین فقط روی همین مرورگر و دستگاه است. با پاک کردن داده‌های مرورگر ممکن است فایل‌های ذخیره‌شده حذف شوند. بارگذاری مجدد کتاب‌ها در سرور رفیق‌یار منوط به مجوز بازنشر است.</div>';
+ renderOfflineBooks();
  modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
 }
 function completedSet(){try{return new Set(JSON.parse(localStorage.getItem('ryGrade1Completed')||'[]'));}catch(e){return new Set();}}
@@ -749,7 +769,17 @@ function renderLesson(bookIndex,lessonIndex){
  list.innerHTML='<button type="button" class="ry-g1-back" data-g1-book-back="'+bookIndex+'">← بازگشت به درس‌های کتاب</button><article class="ry-g1-lesson-content"><span class="ry-g1-kicker">'+esc(book.name)+' · درس '+(lessonIndex+1)+'</span><h3>'+esc(l[0])+'</h3><p>'+esc(l[1])+'</p><div class="ry-g1-practice"><b>🎯 تمرین پیشنهادی</b><p>'+esc(l[2])+'</p></div><section class="ry-g1-quiz"><b>🧠 سؤال این درس</b><p>'+esc(l[3])+'</p><div class="ry-g1-options">'+l[4].map((opt,i)=>'<button type="button" data-g1-answer="'+i+'" '+(completedSet().has(bookIndex+':'+lessonIndex)?'disabled':'')+'>'+esc(opt)+'</button>').join('')+'</div><div class="ry-g1-feedback" id="ryG1Feedback" aria-live="polite"></div></section><button type="button" class="ry-g1-complete" data-g1-complete="'+bookIndex+':'+lessonIndex+'">علامت زدن به‌عنوان درس‌خوانده</button></article>';
  if(completedSet().has(bookIndex+':'+lessonIndex)){const fb=list.querySelector('#ryG1Feedback');fb.textContent='این درس قبلاً تکمیل شده است. برای مرور دوباره، کتاب را باز کن.';}
 }
+const DB_NAME='rafighyar-offline-books',DB_STORE='pdfs';
+function openBookDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(DB_STORE,{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function getOfflineBooks(){const db=await openBookDB();return new Promise((resolve,reject)=>{const req=db.transaction(DB_STORE,'readonly').objectStore(DB_STORE).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});}
+async function renderOfflineBooks(){const box=list.querySelector('#ryOfflineBooks');if(!box)return;try{const books=(await getOfflineBooks()).filter(x=>x.grade===Number(list.dataset.grade));box.innerHTML=books.length?books.map(x=>'<div class="ry-offline-item"><span>📕 '+esc(x.name)+' <small>('+Math.max(1,Math.round(x.size/1048576))+' مگابایت)</small></span><button type="button" data-reader-open="'+esc(x.id)+'">مطالعه</button><button type="button" data-reader-delete="'+esc(x.id)+'">حذف</button></div>').join(''):'<small>هنوز کتابی برای این پایه روی دستگاه ذخیره نشده است.</small>';}catch(e){box.textContent='ذخیره‌سازی آفلاین در این مرورگر در دسترس نیست.';}}
+async function saveOfflinePdf(file){if(!file||file.type!=='application/pdf'){throw new Error('لطفاً یک فایل PDF انتخاب کن.');}const db=await openBookDB();const item={id:'g'+list.dataset.grade+'-'+Date.now()+'-'+Math.random().toString(36).slice(2),grade:Number(list.dataset.grade),name:file.name,size:file.size,blob:file,savedAt:Date.now()};await new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put(item);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+function showReader(url,name){let old=list.querySelector('#ryPdfReader');if(old)old.remove();const wrap=document.createElement('div');wrap.id='ryPdfReader';wrap.className='ry-pdf-reader';wrap.innerHTML='<div class="ry-reader-toolbar"><b></b><button type="button" data-reader-close>بستن مطالعه</button></div><iframe title="نمایش کتاب PDF" referrerpolicy="no-referrer"></iframe>';wrap.querySelector('b').textContent=name||'کتاب درسی';wrap.querySelector('iframe').src=url;list.appendChild(wrap);}
 list.addEventListener('click',e=>{
+ const online=e.target.closest('[data-reader-online]');if(online){const field=list.querySelector('#ryOnlinePdfUrl');try{const u=new URL(field.value);if(u.protocol!=='https:'&&u.protocol!=='http:')throw new Error();showReader(u.href,'کتاب آنلاین');}catch(e){const st=list.querySelector('#ryReaderStatus');if(st)st.textContent='نشانی معتبر PDF را وارد کن (با https:// یا http://).';}return;}
+ const open=e.target.closest('[data-reader-open]');if(open){getOfflineBooks().then(items=>{const item=items.find(x=>x.id===open.dataset.readerOpen);if(item){const url=URL.createObjectURL(item.blob);showReader(url,item.name);}}).catch(()=>{});return;}
+ const del=e.target.closest('[data-reader-delete]');if(del){openBookDB().then(db=>new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).delete(del.dataset.readerDelete);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);})).then(renderOfflineBooks).catch(()=>{});return;}
+ if(e.target.closest('[data-reader-close]')){const frame=list.querySelector('#ryPdfReader iframe');if(frame&&frame.src.startsWith('blob:'))URL.revokeObjectURL(frame.src);list.querySelector('#ryPdfReader')?.remove();return;}
  const bookBtn=e.target.closest('[data-g1-book]');if(bookBtn){renderBook(Number(bookBtn.dataset.g1Book));return;}
  const lessonBtn=e.target.closest('[data-g1-lesson]');if(lessonBtn){const back=list.querySelector('[data-g1-back]');const bookIndex=Number(list.querySelector('.ry-g1-subject')?.dataset.g1Book||list.dataset.bookIndex||0);renderLesson(bookIndex,Number(lessonBtn.dataset.g1Lesson));return;}
  const backBook=e.target.closest('[data-g1-book-back]');if(backBook){renderBook(Number(backBook.dataset.g1Book));return;}
@@ -757,6 +787,7 @@ list.addEventListener('click',e=>{
  const answer=e.target.closest('[data-g1-answer]');if(answer){const bookIndex=Number(list.dataset.activeBook||0);const lessonIndex=Number(list.dataset.activeLesson||0);const l=window.RY_GRADE1_CONTENT[bookIndex].lessons[lessonIndex];const chosen=Number(answer.dataset.g1Answer);list.querySelectorAll('[data-g1-answer]').forEach(x=>{x.disabled=true;x.classList.toggle('correct',Number(x.dataset.g1Answer)===l[6]);x.classList.toggle('wrong',Number(x.dataset.g1Answer)===chosen&&chosen!==l[6]);});list.querySelector('#ryG1Feedback').textContent=(chosen===l[6]?'آفرین! پاسخ درست است. ':'این بار پاسخ درست نبود. پاسخ صحیح: '+l[4][l[6]]+'؛ ')+l[7];return;}
  const complete=e.target.closest('[data-g1-complete]');if(complete){const set=completedSet();set.add(complete.dataset.g1Complete);try{localStorage.setItem('ryGrade1Completed',JSON.stringify([...set]));}catch(e){}const [bi,li]=complete.dataset.g1Complete.split(':').map(Number);renderLesson(bi,li);return;}
 });
+list.addEventListener('change',async e=>{if(e.target.id==='ryPdfUpload'){const st=list.querySelector('#ryReaderStatus');try{const file=e.target.files&&e.target.files[0];if(!file)return;await saveOfflinePdf(file);if(st)st.textContent='کتاب با موفقیت روی این دستگاه ذخیره شد و بدون اینترنت قابل مطالعه است.';e.target.value='';await renderOfflineBooks();}catch(err){if(st)st.textContent=err.message||'ذخیره کتاب انجام نشد.';}}});
 const oldRenderLesson=renderLesson;
 renderLesson=function(bi,li){list.dataset.activeBook=String(bi);list.dataset.activeLesson=String(li);oldRenderLesson(bi,li);};
 function closeModal(){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';}
