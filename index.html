@@ -222,6 +222,10 @@ body.ry-dark .ry-library-book,body.ry-dark .ry-library-stats div,body.ry-dark .r
 .ry-book-bot-head{display:flex;align-items:center;gap:10px}.ry-book-bot-avatar{width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#fff;font-size:29px;box-shadow:0 3px 12px #5146c81c}.ry-book-bot-head>div:nth-child(2){display:flex;flex:1;flex-direction:column;gap:4px}.ry-book-bot-head b{font-size:15px;color:#4035a9}.ry-book-bot-head small,.ry-bot-limit{font-size:10px;line-height:1.8;color:#68708c}.ry-book-bot-tag{font-size:9px;color:#fff;background:#5146c8;padding:5px 7px;border-radius:20px;white-space:nowrap}.ry-book-bot-intro{font-size:12px;line-height:1.9;color:#505978;margin:12px 0}.ry-book-bot label{display:block;font-size:11px;font-weight:bold;margin:8px 0 5px}.ry-book-bot select,.ry-bot-form input{width:100%;min-width:0;padding:11px;border:1px solid #dedff3;border-radius:11px;background:white;font:inherit;font-size:12px}.ry-book-bot-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:11px 0}.ry-book-bot-actions button{font-size:11px;padding:9px 6px;min-height:40px;background:white;color:#4439ad;border:1px solid #e0ddfb;box-shadow:none}.ry-bot-chat{display:flex;flex-direction:column;gap:8px;max-height:250px;overflow:auto;padding:10px;border-radius:13px;background:#ffffffa8;border:1px solid #e8e7f7}.ry-bot-message{max-width:94%;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.9;padding:10px 12px;border-radius:13px;background:#eeedff;color:#303654;align-self:flex-start}.ry-bot-message.user{background:#e5f7f3;align-self:flex-end}.ry-bot-form{display:flex;gap:7px;margin:9px 0}.ry-bot-form input{flex:1}.ry-bot-form button{min-width:65px;padding:9px 12px}.ry-bot-limit{display:block}.ry-bot-quiz{margin:10px 0;padding:12px;border-radius:13px;background:#fff;border:1px solid #e1e4f4;font-size:12px;line-height:1.9}.ry-bot-quiz p{line-height:1.9}.ry-bot-answer{display:block;width:100%;margin:6px 0;text-align:start;background:#f4f5ff;color:#303654;box-shadow:none;font-size:11px}
 @media(max-width:360px){.ry-book-bot{padding:12px}.ry-book-bot-actions{gap:5px}.ry-book-bot-actions button{font-size:10px}}
 
+
+/* First-launch welcome screen */
+.ry-welcome-screen{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:calc(28px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));background:radial-gradient(circle at 15% 18%,#6c58ef55 0,transparent 32%),radial-gradient(circle at 88% 78%,#19c6b655 0,transparent 34%),linear-gradient(145deg,#11152e 0%,#24245b 48%,#164e70 100%);color:#fff;text-align:center}
+.ry-welcome-screen[hidden]{display:none!important}.ry-welcome-glow{position:absolute;width:280px;height:280px;border:1px solid #ffffff1c;border-radius:50%;pointer-events:none}.ry-welcome-glow:before,.ry-welcome-glow:after{content:"";position:absolute;inset:22px;border:1px solid #ffffff13;border-radius:50%}.ry-welcome-glow:after{inset:48px}.ry-welcome-glow.one{top:-150px;right:-100px}.ry-welcome-glow.two{bottom:-170px;left:-110px;width:340px;height:340px}.ry-welcome-content{position:relative;z-index:1;width:min(100%,440px);display:flex;flex-direction:column;align-items:center}.ry-welcome-logo{width:112px;height:112px;display:grid;place-items:center;margin-bottom:25px;border:1px solid #ffffff45;border-radius:34px;background:linear-gradient(145deg,#ffffff2b,#ffffff0b);box-shadow:0 18px 55px #070b2855,inset 0 1px #ffffff55;transform:rotate(-5deg)}.ry-welcome-logo span{font-size:65px;line-height:1;filter:drop-shadow(0 5px 12px #0a0e3b88);transform:rotate(5deg)}.ry-welcome-kicker{font-size:11px;letter-spacing:3px;color:#c9d5ff;font-weight:700;margin-bottom:9px}.ry-welcome-title{font-size:35px;font-weight:900;letter-spacing:-1px;margin:0 0 12px;color:#fff}.ry-welcome-slogan{font-size:15px;line-height:2;color:#e1e8ff;max-width:330px;margin:0 0 34px}.ry-welcome-points{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-bottom:35px}.ry-welcome-points span{padding:8px 12px;border:1px solid #ffffff25;border-radius:30px;background:#ffffff12;color:#eef3ff;font-size:11px}.ry-welcome-start{width:min(100%,310px);min-height:56px;border-radius:18px;background:linear-gradient(100deg,#8270ff,#438fe9 62%,#24bda9);box-shadow:0 12px 30px #111b5b77;color:#fff;font-size:16px;font-weight:800}.ry-welcome-start:active{transform:scale(.98)}.ry-welcome-foot{font-size:10px;color:#c2cce8;margin-top:17px;opacity:.85}@media(max-height:650px){.ry-welcome-logo{width:84px;height:84px;border-radius:27px;margin-bottom:15px}.ry-welcome-logo span{font-size:50px}.ry-welcome-slogan{margin-bottom:20px}.ry-welcome-points{margin-bottom:20px}}
 </style>
 
 <style id="ry-education-language-style">
@@ -289,6 +293,21 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
 </style>
 </head>
 <body>
+<div id="ryWelcomeScreen" class="ry-welcome-screen" role="dialog" aria-modal="true" aria-labelledby="ryWelcomeTitle">
+ <div class="ry-welcome-glow one" aria-hidden="true"></div><div class="ry-welcome-glow two" aria-hidden="true"></div>
+ <div class="ry-welcome-content">
+  <div class="ry-welcome-logo" aria-hidden="true"><span>✦</span></div>
+  <div class="ry-welcome-kicker">WELCOME TO RAFIGHYAR</div>
+  <h1 id="ryWelcomeTitle" class="ry-welcome-title">رفیق‌یار</h1>
+  <p class="ry-welcome-slogan">هر روز یک قدم بهتر؛<br>برنامه‌ریزی، یادگیری و سرگرمی</p>
+  <div class="ry-welcome-points" aria-label="امکانات رفیق‌یار"><span>📚 یادگیری</span><span>🎯 هدف‌گذاری</span><span>🌟 پیشرفت</span></div>
+  <button type="button" id="ryWelcomeStart" class="ry-welcome-start">شروع کنیم <span aria-hidden="true">←</span></button>
+  <div class="ry-welcome-foot">یک قدم کوچک، یک پیشرفت بزرگ</div>
+ </div>
+</div>
+<script>
+(()=>{const screen=document.getElementById('ryWelcomeScreen'),button=document.getElementById('ryWelcomeStart');if(!screen||!button)return;const key='ryWelcomeSeenV1';try{if(localStorage.getItem(key)==='1')screen.hidden=true;}catch(e){}window.ryHideWelcomeScreen=()=>{screen.hidden=true;try{localStorage.setItem(key,'1');}catch(e){}};button.addEventListener('click',()=>window.ryHideWelcomeScreen());})();
+</script>
 <header class="ry-header"><div class="ry-brand"><h1 class="ry-brand-title"><span class="ry-logo-mark" aria-hidden="true"><span>✦</span><i></i></span><span>رفیق‌یار</span></h1><p>هر روز یک قدم بهتر؛ برنامه‌ریزی، یادگیری و سرگرمی</p></div><button type="button" id="ryBackButton" class="ry-back-button" aria-label="بازگشت به صفحه قبل" title="بازگشت به صفحه قبل" hidden><span aria-hidden="true">←</span></button><div class="ry-overflow-wrap"></div></header>
 <main class="ry-main">
 <section class="card" data-ry-page="profile">
@@ -1560,6 +1579,8 @@ async function start(){
   if(sessionError) throw sessionError;
   if(sessionData.session && sessionData.session.user){
    user=sessionData.session.user;
+   // کاربران دارای نشست قبلی از صفحه خوش‌آمدگویی عبور می‌کنند.
+   window.ryHideWelcomeScreen?.();
   }else{
    const {data,error}=await withTimeout(supabaseClient.auth.signInAnonymously(),'ورود به حساب');
    if(error) throw error;
