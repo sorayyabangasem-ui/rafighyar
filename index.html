@@ -262,6 +262,18 @@ body.ry-dark #rySettingsMenu [data-ry-settings-target]{color:var(--ink)!importan
 #ryEducationRows .ry-settings-row small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
 #ryEducationRows .ry-settings-row i{font-style:normal;color:var(--muted);font-size:22px}
 #ryEducationRows .ry-settings-icon{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border-radius:14px;color:#fff;background:linear-gradient(135deg,var(--purple),var(--blue));font-size:23px}
+.ry-profile-summary{margin:18px 0 4px;padding:16px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--purple) 8%,var(--card)),color-mix(in srgb,var(--blue) 7%,var(--card)));color:var(--ink)}
+.ry-profile-summary-heading{display:flex;align-items:center;gap:12px}
+.ry-profile-summary-heading>span{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;font-size:22px}
+.ry-profile-summary-heading b,.ry-profile-summary-heading small{display:block}
+.ry-profile-summary-heading small{margin-top:4px;color:var(--muted);font-size:12px;line-height:1.7}
+.ry-profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.ry-profile-action{padding:11px 8px;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);font-weight:700;font-size:13px}
+#achievementsCard .badges{margin-top:14px}
+#achievementsCard .badge-item{border-radius:16px;min-height:108px}
+.profile-top{align-items:center;gap:12px;padding:14px;border-radius:20px;background:var(--soft,rgba(120,120,160,.07));border:1px solid var(--line)}
+.profile-info{min-width:0;flex:1}
+.profile-info #welcome{overflow-wrap:anywhere}
 </style>
 
 <style id="ry-education-language-style">
@@ -351,18 +363,13 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
  <div class="profile-top"><div class="avatar" id="avatar">😎</div><div class="profile-info"><div class="ry-profile-name-row"><b id="welcome">سلام رفیق!</b><button type="button" id="ryEditProfileButton" class="ry-edit-profile-button" aria-label="ویرایش پروفایل" title="ویرایش پروفایل">✏️</button></div><div><span class="mini-label" id="level">سطح: تازه‌کار</span></div></div><div class="profile-wallet" aria-label="کیف پول کاربر"><div class="profile-wallet-balance"><span>🪙</span><strong id="profileCoinBalance">۰</strong></div><button type="button" class="profile-wallet-buy" id="profileBuyCoins" aria-label="خرید سکه" title="خرید سکه" data-i18n-title="profileCoinBuy">＋</button></div></div>
  <div id="ryProfileEditor" class="ry-profile-editor" hidden><label for="name">نام نمایشی</label><input id="name" type="text" maxlength="40" placeholder="اسم خودت را بنویس"><label for="profilePhone">شماره تلفن</label><input id="profilePhone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="مثلاً ۰۹۱۲۱۲۳۴۵۶۷"><label for="profileGender">جنسیت</label><select id="profileGender"><option value="">انتخاب نشده</option><option value="male">مرد</option><option value="female">زن</option><option value="prefer_not">ترجیح می‌دهم نگویم</option></select><label for="profileBirthDate">تاریخ تولد</label><div class="ry-jalali-date-wrap"><input id="profileBirthDate" type="text" inputmode="numeric" maxlength="10" autocomplete="bday" placeholder="۱۳۶۷/۰۲/۰۱" aria-describedby="birthDateHint"><button type="button" id="openJalaliCalendar" class="ry-calendar-open" aria-label="باز کردن تقویم شمسی" aria-expanded="false">📅 انتخاب از تقویم</button></div><div id="jalaliCalendar" class="ry-jalali-calendar" hidden><div class="ry-jalali-cal-head"><button type="button" id="jalaliPrevMonth" aria-label="ماه قبل">‹</button><strong id="jalaliMonthTitle"></strong><button type="button" id="jalaliNextMonth" aria-label="ماه بعد">›</button></div><div class="ry-jalali-weekdays"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span></div><div id="jalaliCalendarDays" class="ry-jalali-days"></div></div><small id="birthDateHint" class="note">تاریخ را با تقویم انتخاب کن یا ۸ رقم وارد کن؛ اسلش خودکار اضافه می‌شود.</small><p class="note">این اطلاعات خصوصی هستند و در پروفایل عمومی یا جدول رتبه‌بندی نمایش داده نمی‌شوند.</p><p class="note">انتخاب آواتار</p><div class="avatars" aria-label="انتخاب شکلک"><button type="button" data-avatar="😎">😎</button><button type="button" data-avatar="🚀">🚀</button><button type="button" data-avatar="🦊">🦊</button><button type="button" data-avatar="🐼">🐼</button><button type="button" data-avatar="⭐">⭐</button></div><button type="button" id="saveProfileDetails" style="width:100%;margin-top:12px">ذخیره اطلاعات</button><div id="profileDetailsStatus" class="note" role="status" aria-live="polite"></div></div>
 
- <div class="ry-profile-tools" aria-label="دسترسی‌های پروفایل">
-  <h3 data-ry-profile-title>امکانات و دسترسی‌ها</h3>
-  <button type="button" class="ry-profile-link" data-ry-go="education"><span>📚</span><span><b>یادگیری و دوره‌ها</b><small>ادامه آموزش انگلیسی و ترکی</small></span><i>‹</i></button>
-  <button type="button" class="ry-profile-link" data-ry-go="library"><span>📖</span><span><b>کتابخانه رفیق‌یار</b><small>مطالعه و شنیدن داستان‌ها و کتاب‌ها</small></span><i>‹</i></button>
-  <button type="button" class="ry-profile-link" data-ry-go="education"><span>🧭</span><span><b>انتخاب سطح و آزمون تعیین سطح</b><small>تنظیم مسیر یادگیری</small></span><i>‹</i></button>
-  <button type="button" class="ry-profile-link" data-ry-go="education"><span>🤖</span><span><b>استاد راهنمای هوشمند</b><small>راهنمایی آموزشی در درس‌ها</small></span><i>‹</i></button>
-  <button type="button" class="ry-profile-link" data-ry-go="home" data-ry-target="dailyWordCard"><span>📖</span><span><b>واژه‌نامه روزانه</b><small>واژه و مثال آموزشی امروز</small></span><i>‹</i></button>
-  <button type="button" class="ry-profile-link" data-ry-go="dictionary"><span>📖</span><span><b>دیکشنری هوشمند</b><small>جست‌وجو، تلفظ و کلمات ذخیره‌شده</small></span><i>‹</i></button>
-  <button type="button" class="ry-profile-link" data-ry-go="friends"><span>🌐</span><span><b>فهرست آنلاین و رتبه‌بندی</b><small>دوستان و جدول امتیازها</small></span><i>‹</i></button>
-  <button type="button" class="ry-profile-link" data-ry-go="help"><span>💬</span><span><b>پشتیبانی، قوانین و درباره رفیق‌یار</b><small>راهنما و اصول استفاده</small></span><i>‹</i></button>
-  <button type="button" class="ry-profile-link" data-ry-go="settings"><span>🌙</span><span><b>تنظیمات ظاهری برنامه</b><small>شخصی‌سازی تجربه کاربری</small></span><i>‹</i></button>
- </div>
+ <div class="ry-profile-summary">
+  <div class="ry-profile-summary-heading"><span>✨</span><div><b>مسیر رشد تو در رفیق‌یار</b><small>یاد بگیر، تمرین کن و هر روز پیشرفتت را ببین.</small></div></div>
+  <div class="ry-profile-actions">
+   <button type="button" class="ry-profile-action" id="ryProfileEditShortcut">✏️ ویرایش پروفایل</button>
+   <button type="button" class="ry-profile-action" data-ry-go="settings">⚙️ تنظیمات حساب</button>
+  </div>
+ </div>>
 </section>
 <section class="card" id="languageSettingsCard" data-ry-page="settings">
  <h2>⚙️ تنظیمات</h2><p class="note">حساب، امنیت و ظاهر رفیق‌یار را مدیریت کن.</p>
@@ -785,6 +792,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
    go(targetPage);
   }));
  }
+ document.getElementById('ryProfileEditShortcut')?.addEventListener('click',()=>document.getElementById('ryEditProfileButton')?.click());
  const editProfileButton=document.getElementById('ryEditProfileButton'),profileEditor=document.getElementById('ryProfileEditor');
  editProfileButton?.addEventListener('click',()=>{profileEditor.hidden=!profileEditor.hidden;editProfileButton.setAttribute('aria-expanded',String(!profileEditor.hidden));if(!profileEditor.hidden)document.getElementById('name')?.focus();});
  const prefsKey='ryPersonalizationV1';
