@@ -435,6 +435,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
    <h3>صندوق پشتیبانی</h3>
    <div class="ry-admin-actions"><button type="button" id="ryAdminLoadTickets">بارگذاری درخواست‌ها</button></div>
    <div id="ryAdminSupportResults" class="ry-admin-table-wrap"><p class="lang-muted">درخواست‌ها بارگذاری نشده‌اند.</p></div>
+   <div id="ryAdminSupportThread" class="ry-admin-form" hidden><h4>گفت‌وگوی درخواست</h4><div id="ryAdminSupportMessages"></div></div>
   </section>
   <section class="ry-admin-panel" data-admin-panel="finance" hidden>
    <h3>کیف پول و تراکنش‌ها</h3>
@@ -3670,7 +3671,7 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
    const priority=document.createElement('select');['low','normal','high'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=({low:'کم',normal:'عادی',high:'زیاد'})[v];if(t.priority===v)o.selected=true;priority.appendChild(o);});
    const reply=document.createElement('input');reply.type='text';reply.placeholder='پاسخ (اختیاری)';reply.maxLength=4000;
    statusSelect.dataset.ticketStatus=t.id;priority.dataset.ticketPriority=t.id;reply.dataset.ticketReply=t.id;
-   const save=btn('ذخیره',{'data-admin-save-ticket':t.id});wrap.append(statusSelect,priority,reply,save);
+   const view=btn('گفت‌وگو',{'data-admin-view-ticket':t.id});const save=btn('ذخیره',{'data-admin-save-ticket':t.id});wrap.append(view,statusSelect,priority,reply,save);
    return [t.id.slice(0,8),t.username||t.email||t.user_id,t.subject,t.status,t.priority,t.last_message||'—',wrap];
   }));
  }
@@ -3740,6 +3741,16 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
    $('ryAdminLoadTransactions')?.addEventListener('click',()=>loadTransactions().catch(e=>status(e.message)));
    $('ryAdminLoadTickets')?.addEventListener('click',()=>loadSupportTickets().catch(e=>status(e.message)));
    $('ryAdminSupportResults')?.addEventListener('click',async e=>{
+    const view=e.target.closest('[data-admin-view-ticket]');
+    if(view){
+     try{
+      const messages=await rpc('ry_support_ticket_messages',{p_ticket_id:view.dataset.adminViewTicket});
+      const box=$('ryAdminSupportMessages');box.replaceChildren();
+      messages.forEach(m=>{const item=document.createElement('div');item.className='ry-help-block';const who=document.createElement('b');who.textContent=m.author_id===user.id?'پاسخ مدیر':'پیام کاربر';const body=document.createElement('p');body.textContent=m.message;const when=document.createElement('small');when.textContent=new Date(m.created_at).toLocaleString('fa-IR');item.append(who,body,when);box.appendChild(item);});
+      $('ryAdminSupportThread').hidden=false;
+     }catch(err){status('گفت‌وگو بارگذاری نشد: '+err.message);}
+     return;
+    }
     const b=e.target.closest('[data-admin-save-ticket]');if(!b)return;
     const id=b.dataset.adminSaveTicket,st=document.querySelector('[data-ticket-status="'+id+'"]'),pr=document.querySelector('[data-ticket-priority="'+id+'"]'),rp=document.querySelector('[data-ticket-reply="'+id+'"]');
     try{await rpc('ry_admin_update_support_ticket',{p_ticket_id:id,p_status:st.value,p_priority:pr.value,p_reply:rp.value.trim()||null});await loadSupportTickets();if(has('reports_read'))await loadAudit();status('درخواست پشتیبانی به‌روزرسانی شد.');}catch(err){status('ذخیره درخواست انجام نشد: '+err.message);}
