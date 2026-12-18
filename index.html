@@ -255,7 +255,14 @@ body.ry-dark #rySettingsMenu [data-ry-settings-target]{color:var(--ink)!importan
 #rySettingsMenu .ry-settings-row i{font-style:normal;color:var(--muted);font-size:22px}
 #rySettingsMenu .ry-settings-icon{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border-radius:14px;color:#fff;background:linear-gradient(135deg,var(--purple),var(--blue));font-size:23px}
 #rySettingsMenu .ry-settings-logout .ry-settings-icon{background:linear-gradient(135deg,#d9485b,#a91f3a)}
-#rySettingsModal .ry-settings-dialog #ryPersonalizationPage,#rySettingsModal .ry-settings-dialog #ryHelpPage,#rySettingsModal .ry-settings-dialog #coinWalletCard{display:block!important;max-height:none!important;overflow:visible!important}</style>
+#rySettingsModal .ry-settings-dialog #ryPersonalizationPage,#rySettingsModal .ry-settings-dialog #ryHelpPage,#rySettingsModal .ry-settings-dialog #coinWalletCard{display:block!important;max-height:none!important;overflow:visible!important}#ryEducationRows{display:flex;flex-direction:column;background:var(--card,#fff);color:var(--ink);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 8px 24px #26345b0c}
+#ryEducationRows .ry-settings-row{display:flex;align-items:center;gap:14px;width:100%;padding:15px 14px;background:transparent;color:var(--ink);text-align:right;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}
+#ryEducationRows .ry-settings-row:last-child{border-bottom:0}
+#ryEducationRows .ry-settings-row>span:nth-child(2){flex:1;min-width:0}
+#ryEducationRows .ry-settings-row small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+#ryEducationRows .ry-settings-row i{font-style:normal;color:var(--muted);font-size:22px}
+#ryEducationRows .ry-settings-icon{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border-radius:14px;color:#fff;background:linear-gradient(135deg,var(--purple),var(--blue));font-size:23px}
+</style>
 
 <style id="ry-education-language-style">
 .ry-education-language-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
@@ -483,7 +490,17 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
 <section class="card" id="dailyWordCard" data-ry-page="home"><h2>📘 واژه انگلیسی امروز</h2><div class="word"><b>Improve</b><p>یعنی «بهتر کردن / پیشرفت کردن».</p><small>مثال: I want to improve. یعنی می‌خواهم پیشرفت کنم.</small></div></section>
 
 
-<section class="card" id="ryEducationLanguageChooser" data-ry-page="education">
+<section class="card" id="ryEducationMenu" data-ry-page="education">
+ <h2>📚 آموزش رفیق‌یار</h2>
+ <p class="note">بخش موردنظرت را انتخاب کن تا در یک پنجره جدا باز شود.</p>
+ <div id="ryEducationRows" class="ry-settings-menu">
+  <button type="button" data-ry-education-target="ryEducationLanguageChooser" class="ry-settings-row"><span class="ry-settings-icon">🌍</span><span><b>انتخاب زبان آموزشی</b><small>انتخاب زبان موردنظر برای یادگیری</small></span><i>‹</i></button>
+  <button type="button" data-ry-education-target="languageAcademy" class="ry-settings-row"><span class="ry-settings-icon">🇬🇧</span><span><b>آکادمی زبان انگلیسی</b><small>درس‌ها، تعیین سطح، مکالمه و تمرین</small></span><i>‹</i></button>
+  <button type="button" data-ry-education-target="turkishAcademy" class="ry-settings-row"><span class="ry-settings-icon">🇹🇷</span><span><b>آکادمی زبان ترکی استانبولی</b><small>درس‌ها، تعیین سطح، مکالمه و تمرین</small></span><i>‹</i></button>
+ </div>
+</section>
+
+<section class="card" id="ryEducationLanguageChooser" hidden data-ry-page="education">
  <h2>📚 انتخاب زبان آموزشی</h2>
  <p class="note">زبان موردنظرت را انتخاب کن تا وارد آکادمی مستقل همان زبان شوی.</p>
  <div class="ry-education-language-choices" aria-label="انتخاب زبان آموزشی">
@@ -492,7 +509,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
  </div>
 </section>
 
-<section class="card" id="languageAcademy" data-ry-page="education">
+<section class="card" id="languageAcademy" hidden data-ry-page="education">
  <h2>📚 آکادمی زبان انگلیسی</h2>
  <p class="lang-muted">با درس‌های مرحله‌ای شروع کن؛ تعیین سطح برای افراد باتجربه اختیاری است.</p>
  <div id="languageGate" class="lang-panel">در حال بررسی وضعیت زبان تو...</div>
@@ -523,7 +540,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
  <div id="languageStatus">آماده شروع یادگیری انگلیسی هستی؟</div>
 </section>
 
-<section class="card" id="turkishAcademy" data-ry-page="education">
+<section class="card" id="turkishAcademy" hidden data-ry-page="education">
  <h2>🇹🇷 آکادمی زبان ترکی استانبولی</h2>
  <p class="lang-muted">ترکی استانبولی را با درس‌های مرحله‌ای یاد بگیر؛ تعیین سطح برای افراد باتجربه اختیاری است.</p>
  <div id="turkishGate" class="lang-panel">در حال بررسی وضعیت زبان ترکی...</div>
@@ -1095,7 +1112,7 @@ window.addEventListener('unhandledrejection',event=>{
 const SUPABASE_URL='https://tkflqneseqyvrvogmeki.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_bqdW7xCrAzmirMchaLd_Kg_TwhiPeAv';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
- (()=>{const overlay=document.getElementById('rySettingsModal'),body=document.getElementById('rySettingsModalBody'),title=document.getElementById('rySettingsModalTitle'),close=document.getElementById('rySettingsModalClose');let activeNode=null,placeholder=null,previousFocus=null;const closePanel=()=>{if(activeNode&&placeholder?.parentNode)placeholder.parentNode.insertBefore(activeNode,placeholder);if(activeNode)activeNode.hidden=true;placeholder?.remove();activeNode=null;placeholder=null;overlay.hidden=true;document.body.style.overflow='';previousFocus?.focus?.();};document.getElementById('rySettingsMenu')?.addEventListener('click',event=>{const button=event.target.closest('[data-ry-settings-target]');if(!button)return;const node=document.getElementById(button.dataset.rySettingsTarget);if(!node)return;if(activeNode)closePanel();previousFocus=button;activeNode=node;placeholder=document.createComment('ry-settings-panel-position');node.parentNode.insertBefore(placeholder,node);node.hidden=false;body.appendChild(node);title.textContent=button.querySelector('b')?.textContent||'تنظیمات';overlay.hidden=false;document.body.style.overflow='hidden';close.focus();});close?.addEventListener('click',closePanel);overlay?.addEventListener('click',event=>{if(event.target===overlay)closePanel();});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&overlay&&!overlay.hidden)closePanel();});})();
+ (()=>{const overlay=document.getElementById('rySettingsModal'),body=document.getElementById('rySettingsModalBody'),title=document.getElementById('rySettingsModalTitle'),close=document.getElementById('rySettingsModalClose');let activeNode=null,placeholder=null,previousFocus=null;const closePanel=()=>{if(activeNode&&placeholder?.parentNode)placeholder.parentNode.insertBefore(activeNode,placeholder);if(activeNode)activeNode.hidden=true;placeholder?.remove();activeNode=null;placeholder=null;overlay.hidden=true;document.body.style.overflow='';previousFocus?.focus?.();};document.getElementById('ryEducationRows')?.addEventListener('click',event=>{const button=event.target.closest('[data-ry-education-target]');if(!button)return;const node=document.getElementById(button.dataset.ryEducationTarget);if(!node)return;if(activeNode)closePanel();previousFocus=button;activeNode=node;placeholder=document.createComment('ry-education-panel-position');node.parentNode.insertBefore(placeholder,node);node.hidden=false;body.appendChild(node);title.textContent=button.querySelector('b')?.textContent||'آموزش';overlay.hidden=false;document.body.style.overflow='hidden';close.focus();});document.getElementById('rySettingsMenu')?.addEventListener('click',event=>{const button=event.target.closest('[data-ry-settings-target]');if(!button)return;const node=document.getElementById(button.dataset.rySettingsTarget);if(!node)return;if(activeNode)closePanel();previousFocus=button;activeNode=node;placeholder=document.createComment('ry-settings-panel-position');node.parentNode.insertBefore(placeholder,node);node.hidden=false;body.appendChild(node);title.textContent=button.querySelector('b')?.textContent||'تنظیمات';overlay.hidden=false;document.body.style.overflow='hidden';close.focus();});close?.addEventListener('click',closePanel);overlay?.addEventListener('click',event=>{if(event.target===overlay)closePanel();});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&overlay&&!overlay.hidden)closePanel();});})();
  document.getElementById('rySignOutButton')?.addEventListener('click',async()=>{const status=document.getElementById('rySignOutStatus'),button=document.getElementById('rySignOutButton');if(!window.confirm('از حساب رفیق‌یار خارج می‌شوی. ادامه می‌دهی؟'))return;try{const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;const activeUser=data.session?.user;if(activeUser&&(activeUser.is_anonymous===true||activeUser.app_metadata?.provider==='anonymous')){if(status)status.textContent='برای جلوگیری از ازدست‌رفتن دسترسی به پیشرفت و کیف پول، ابتدا حساب مهمان را از بخش حساب کاربری به گوگل متصل کن؛ سپس خارج شو.';return;}button.disabled=true;if(status)status.textContent='در حال خروج امن از حساب...';const result=await supabaseClient.auth.signOut();if(result.error)throw result.error;window.location.replace(window.location.origin+window.location.pathname+'?signedout=1');}catch(error){if(status)status.textContent='خروج انجام نشد: '+(error?.message||String(error));button.disabled=false;} });
 const boxes=[...document.querySelectorAll('input[type=checkbox]')];
 const scoreEl=document.getElementById('score');
