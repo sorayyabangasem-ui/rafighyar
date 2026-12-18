@@ -279,6 +279,15 @@ body.ry-dark #rySettingsMenu [data-ry-settings-target]{color:var(--ink)!importan
 .ry-profile-menu{margin:16px 0 4px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card,#fff)}
 .ry-profile-menu>button{display:flex;align-items:center;gap:13px;width:100%;min-height:62px;padding:12px 14px;margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);text-align:start;box-shadow:none}
 .ry-profile-menu>button:last-child{border-bottom:0}.ry-profile-menu>button>span:first-child{width:30px;flex:0 0 30px;text-align:center;font-size:22px}.ry-profile-menu>button>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}.ry-profile-menu b{font-size:13px}.ry-profile-menu small{font-size:11px;color:var(--muted);font-weight:400}.ry-profile-menu i{font-style:normal;font-size:22px;color:var(--muted)}.ry-profile-menu .ry-profile-logout b{color:#b83242}body.ry-dark .ry-profile-menu{background:#222940;border-color:#39405a}body.ry-dark .ry-profile-menu>button{color:var(--ink);border-color:#39405a}
+
+/* Admin control center */
+.ry-admin-page{overflow:hidden}.ry-admin-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.ry-admin-heading h2{margin:0}.ry-admin-subtitle{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.8}.ry-admin-refresh{min-height:38px;padding:8px 12px;white-space:nowrap;font-size:12px}
+.ry-admin-shell{margin-top:14px}.ry-admin-tabs{display:flex;gap:7px;overflow-x:auto;padding:5px 0 12px;scrollbar-width:thin}.ry-admin-tabs button{flex:0 0 auto;min-height:38px;padding:8px 12px;border:1px solid #e4e7f3;background:#f7f8ff;color:var(--ink);box-shadow:none;font-size:12px}.ry-admin-tabs button.active{background:#eeedff;border-color:#aaa2f2;color:var(--purple)}
+.ry-admin-panel{border:1px solid #e8eaf5;border-radius:16px;background:#fff;padding:14px;margin:8px 0 14px}.ry-admin-panel h3{font-size:16px;margin:0 0 13px}.ry-admin-panel h4{font-size:14px;margin:18px 0 10px}.ry-admin-revenue{display:flex;flex-direction:column;gap:5px;padding:13px;margin:12px 0;border-radius:13px;background:#f3f8f6;color:#16745f}.ry-admin-revenue small{color:#55766d}
+.ry-admin-search,.ry-admin-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:10px 0}.ry-admin-search input{flex:1;min-width:150px}.ry-admin-search button,.ry-admin-actions button{min-height:42px;padding:9px 12px;font-size:12px}.ry-admin-panel input:not([type=checkbox]),.ry-admin-panel textarea,.ry-admin-panel select{width:100%;min-height:43px;padding:10px;border:1px solid #dfe3f1;border-radius:11px;background:#fff;color:var(--ink);font:inherit;margin:6px 0 12px}.ry-admin-panel textarea{resize:vertical;line-height:1.8}.ry-admin-panel label{display:block;font-size:12px;font-weight:700;margin-top:7px}.ry-admin-panel .secondary{background:#eef0fa;color:#414967;box-shadow:none}
+.ry-admin-table-wrap{width:100%;overflow-x:auto;margin:12px 0}.ry-admin-table{width:100%;border-collapse:collapse;min-width:560px;font-size:12px}.ry-admin-table th,.ry-admin-table td{padding:10px 8px;border-bottom:1px solid #edf0f7;text-align:start;vertical-align:middle}.ry-admin-table th{background:#f7f8fc;color:#555d78;white-space:nowrap}.ry-admin-table td{max-width:220px;overflow-wrap:anywhere}.ry-admin-table button,.ry-admin-table select{min-height:34px;padding:6px 9px;font-size:11px;white-space:nowrap}.ry-admin-table .danger{background:#fff0f0;color:#b42318;box-shadow:none}.ry-admin-table .safe{background:#eaf8f0;color:#147a45;box-shadow:none}
+.ry-admin-selected-user,.ry-admin-owner-tools,.ry-admin-form{padding:13px;margin:14px 0;border:1px solid #e7e9f4;border-radius:13px;background:#fafbff}.ry-admin-selected-user b{font-size:12px}.ry-admin-option-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ry-admin-inline-check{display:flex!important;align-items:center;gap:8px;margin:12px 0!important}.ry-admin-inline-check input{width:19px;height:19px;accent-color:var(--purple)}.ry-admin-owner-tools{border-color:#ddd9ff;background:#f8f7ff}
+@media(max-width:390px){.ry-admin-heading{align-items:flex-start}.ry-admin-heading h2{font-size:16px}.ry-admin-refresh{padding:7px 9px;font-size:11px}.ry-admin-panel{padding:11px}.ry-admin-option-grid{grid-template-columns:1fr}}
 </style>
 
 <style id="ry-education-language-style">
@@ -1276,62 +1285,32 @@ googleLinkButton?.addEventListener('click',async()=>{
  }
 });
 async function initOwnerAdminPanel(){
- const panel=document.getElementById('ryOwnerAdminPanel'),status=document.getElementById('ryAdminStatus'),adminNav=document.getElementById('ryAdminNavButton');
+ const panel=document.getElementById('ryOwnerAdminPanel');
+ const status=document.getElementById('ryAdminStatus');
+ const adminNav=document.getElementById('ryAdminNavButton');
  if(!panel||!user)return;
-  if(adminNav)adminNav.hidden=true;
+ if(adminNav)adminNav.hidden=true;
  try{
+  const {data:canAccess,error:accessError}=await supabaseClient.rpc('ry_admin_can_access');
+  if(accessError)throw accessError;
+  if(canAccess!==true){panel.hidden=true;return;}
+  const {data:permissions,error:permissionsError}=await supabaseClient.rpc('ry_admin_my_permissions');
+  if(permissionsError)throw permissionsError;
   const {data:isOwner,error:ownerError}=await supabaseClient.rpc('ry_admin_is_owner');
   if(ownerError)throw ownerError;
-  if(isOwner!==true){panel.hidden=true;return;}
+  window.ryAdminPermissions=Array.isArray(permissions)?permissions:[];
+  window.ryAdminIsOwner=isOwner===true;
   panel.hidden=false;
-  document.getElementById('ryAdminTargetUser').value=user.id;
-  const {data:summary,error}=await supabaseClient.rpc('ry_admin_summary');
-  if(error)throw error;
-  document.getElementById('ryAdminUsers').textContent=fa(Number(summary.users_total||0));
-  document.getElementById('ryAdminGoogle').textContent=fa(Number(summary.users_google||0));
-  document.getElementById('ryAdminCoins').textContent=fa(Number(summary.coins_total||0));
-  document.getElementById('ryAdminAvatars').textContent=fa(Number(summary.avatars_total||0));
-  document.getElementById('ryAdminStats').hidden=false;
-  status.textContent='دسترسی مدیر کل تأیید شد. این پنل فقط برای مالک اصلی پروژه فعال است. ✓';
- }catch(error){panel.hidden=true;if(adminNav)adminNav.hidden=true;console.warn('Rafighyar owner admin check:',error);}
-}
-// Admin actions use delegated events so clicks remain wired after page rendering.
-document.addEventListener('click',async(event)=>{
- const coinButton=event.target.closest('#ryAdminApplyCoins');
- const avatarButton=event.target.closest('#ryAdminUnlockAvatars');
- if(!coinButton&&!avatarButton)return;
- const button=coinButton||avatarButton;
- const status=document.getElementById('ryAdminStatus');
- const target=document.getElementById('ryAdminTargetUser')?.value.trim();
- if(!status)return;
- if(!target){status.textContent='شناسه کاربر خالی است؛ صفحه را تازه‌سازی کن.';return;}
- button.disabled=true;
- status.textContent=coinButton?'در حال ثبت تغییر موجودی در پایگاه داده...':'در حال بازکردن آواتورها در پایگاه داده...';
- try{
-  if(coinButton){
-   const amount=Number(document.getElementById('ryAdminCoinAmount')?.value);
-   const reason=document.getElementById('ryAdminCoinReason')?.value.trim()||'شارژ حساب مدیر';
-   if(!Number.isInteger(amount)||amount===0||Math.abs(amount)>1000000)throw new Error('مقدار سکه باید عدد صحیح بین ۱ تا ۱٬۰۰۰٬۰۰۰ باشد.');
-   const {data,error}=await supabaseClient.rpc('ry_admin_adjust_coins',{p_user_id:target,p_amount:amount,p_reason:reason});
-   if(error)throw error;
-   status.textContent='ثبت شد؛ موجودی جدید: '+fa(Number(data||0))+' سکه. در حال تازه‌سازی کیف پول...';
-  }else{
-   const {data,error}=await supabaseClient.rpc('ry_admin_unlock_all_avatars',{p_user_id:target});
-   if(error)throw error;
-   status.textContent='عملیات پایگاه داده انجام شد؛ '+fa(Number(data||0))+' آواتور جدید باز شد. در حال تازه‌سازی فروشگاه...';
-  }
-  await refreshWalletAndStore();
-  const {data:summary,error:summaryError}=await supabaseClient.rpc('ry_admin_summary');
-  if(summaryError)throw summaryError;
-  document.getElementById('ryAdminCoins').textContent=fa(Number(summary.coins_total||0));
-  document.getElementById('ryAdminAvatars').textContent=fa(Number(summary.avatars_total||0));
-  status.textContent=coinButton?'✓ سکه‌ها با موفقیت ثبت شدند و کیف پول تازه‌سازی شد.':'✓ آواتورها باز شدند و فروشگاه تازه‌سازی شد.';
+  if(adminNav)adminNav.hidden=false;
+  if(status)status.textContent=window.ryAdminIsOwner?'دسترسی مدیر کل تأیید شد.': 'دسترسی همکار با نقش محدود تأیید شد.';
+  if(typeof window.ryAdminDashboardInit==='function') await window.ryAdminDashboardInit();
+  else window.ryAdminPendingInit=true;
  }catch(error){
-  console.error('Rafighyar admin action failed:',error);
-  status.textContent='عملیات انجام نشد: '+(error?.message||String(error));
+  panel.hidden=true;
+  if(adminNav)adminNav.hidden=true;
+  console.warn('Rafighyar admin access check:',error);
  }
- finally{button.disabled=false;}
-});
+}
 const nameInput=document.getElementById('name');
 nameInput.value=localStorage.getItem('ryName')||'';
 const profilePhone=document.getElementById('profilePhone'),profileGender=document.getElementById('profileGender'),profileBirthDate=document.getElementById('profileBirthDate');
@@ -3601,6 +3580,187 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
  });
  window.ryOpenDictionary=openWord;
  window.ryDictionaryStats={english:words.en.length,turkish:words.tr.length};
+})();
+</script>
+
+<script id="ry-admin-control-center">
+(()=> {
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const permissions=()=>window.ryAdminPermissions||[];
+ const has=p=>permissions().includes(p);
+ const owner=()=>window.ryAdminIsOwner===true;
+ const fmt=n=>Number(n||0).toLocaleString('fa-IR');
+ const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const status=(message)=>{const el=$('ryAdminStatus');if(el)el.textContent=message;};
+ const rpc=async(name,args={})=>{const {data,error}=await supabaseClient.rpc(name,args);if(error)throw error;return data;};
+ const table=(target,headers,rows)=>{
+  const el=$(target);if(!el)return;
+  if(!rows||!rows.length){el.innerHTML='<p class="lang-muted">موردی برای نمایش وجود ندارد.</p>';return;}
+  const t=document.createElement('table');t.className='ry-admin-table';
+  const thead=document.createElement('thead'),hr=document.createElement('tr');
+  headers.forEach(h=>{const th=document.createElement('th');th.textContent=h;hr.appendChild(th);});thead.appendChild(hr);t.appendChild(thead);
+  const tbody=document.createElement('tbody');
+  rows.forEach(row=>{const tr=document.createElement('tr');row.forEach(cell=>{const td=document.createElement('td');if(cell instanceof Node)td.appendChild(cell);else td.textContent=String(cell??'—');tr.appendChild(td);});tbody.appendChild(tr);});
+  t.appendChild(tbody);el.replaceChildren(t);
+ };
+ const btn=(label,attrs={})=>{const b=document.createElement('button');b.type='button';b.textContent=label;Object.entries(attrs).forEach(([k,v])=>b.setAttribute(k,v));return b;};
+ const csv=(filename,rows)=>{
+  if(!rows?.length){status('داده‌ای برای خروجی وجود ندارد.');return;}
+  const keys=Object.keys(rows[0]);const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const content='\uFEFF'+[keys.map(quote).join(','),...rows.map(r=>keys.map(k=>quote(r[k])).join(','))].join('\r\n');
+  const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ };
+ let users=[],transactions=[];
+ async function loadDashboard(){
+  const d=await rpc('ry_admin_dashboard');
+  $('ryAdminUsers').textContent=fmt(d.users_total);$('ryAdminActiveUsers').textContent=fmt(d.users_active_30d);
+  $('ryAdminNewUsers').textContent=fmt(d.users_new_7d);$('ryAdminGoogle').textContent=fmt(d.users_google);
+  $('ryAdminCoins').textContent=fmt(d.coins_total);$('ryAdminTransactions').textContent=fmt(d.transactions_total);
+  $('ryAdminCompetitions').textContent=fmt(d.competitions_total);$('ryAdminQuestions').textContent=fmt(d.knowledge_questions_total);
+  $('ryAdminRevenue').textContent=fmt(d.real_revenue);$('ryAdminRevenueNote').textContent=d.revenue_note||'';
+ }
+ async function loadUsers(){
+  const search=$('ryAdminUserSearch')?.value.trim()||'';
+  users=await rpc('ry_admin_list_users',{p_search:search||null,p_limit:50,p_offset:0});
+  const rows=users.map(u=>{
+   const pick=btn('انتخاب',{ 'data-admin-pick-user':u.user_id});
+   const ban=btn(u.banned_until?'رفع مسدودی':'مسدودسازی',{'data-admin-ban-user':u.user_id,'data-admin-ban-value':u.banned_until?'false':'true','class':u.banned_until?'safe':'danger'});
+   const state=u.banned_until?'مسدود':'فعال';
+   return [u.username||'بدون نام',u.email||'حساب مهمان',u.provider||'—',state,fmt(u.coin_balance),pick,has('users_manage')?ban:'—'];
+  });
+  table('ryAdminUserResults',['نام','ایمیل / حساب','ورود با','وضعیت','سکه','انتخاب','اقدام'],rows);
+ }
+ async function loadTransactions(){
+  transactions=await rpc('ry_admin_list_transactions',{p_limit:100,p_offset:0});
+  table('ryAdminTransactionResults',['شناسه','کاربر','مقدار','نوع','دلیل','تاریخ'],transactions.map(t=>[t.transaction_id,t.username||t.user_id,fmt(t.amount),t.transaction_type,t.reason||'—',new Date(t.created_at).toLocaleString('fa-IR')]));
+ }
+ async function loadQuestions(){
+  const qs=await rpc('ry_admin_list_daily_questions');
+  table('ryAdminQuestionResults',['کلید','موضوع','متن سوال','وضعیت','ویرایش'],qs.map(q=>{
+   const edit=btn('ویرایش',{'data-admin-edit-question':q.question_key});
+   return [q.question_key,q.topic,q.prompt,q.is_active?'فعال':'غیرفعال',edit];
+  }));
+  window.ryAdminQuestions=qs;
+ }
+ async function loadCompetitions(){
+  const cs=await rpc('ry_admin_list_competitions');
+  table('ryAdminCompetitionResults',['عنوان','هزینه ورود','جایزه','ظرفیت','وضعیت','تغییر وضعیت'],cs.map(x=>{
+   const wrap=document.createElement('div');const sel=document.createElement('select');
+   ['draft','open','running','finished','cancelled'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=({draft:'پیش‌نویس',open:'ثبت‌نام باز',running:'در حال اجرا',finished:'پایان‌یافته',cancelled:'لغوشده'})[v];if(x.status===v)o.selected=true;sel.appendChild(o);});
+   sel.dataset.adminCompetitionSelect=x.id;const save=btn('ثبت',{'data-admin-save-competition':x.id});wrap.append(sel,save);
+   return [x.title,fmt(x.entry_fee),fmt(x.prize_pool),fmt(x.max_players),x.status,wrap];
+  }));
+ }
+ async function loadAnnouncements(){
+  const items=await rpc('ry_admin_list_announcements');
+  table('ryAdminAnnouncementResults',['عنوان','وضعیت','زمان‌بندی','ثبت‌شده'],items.map(x=>[x.title,x.status,x.scheduled_at?new Date(x.scheduled_at).toLocaleString('fa-IR'):'—',new Date(x.created_at).toLocaleString('fa-IR')]));
+ }
+ async function loadRoles(){
+  const items=await rpc('ry_admin_list_roles');
+  table('ryAdminRoleResults',['ایمیل','نقش','وضعیت','شناسه'],items.map(x=>[x.email||'—',x.role,x.is_active?'فعال':'غیرفعال',x.user_id]));
+ }
+ async function loadAudit(){
+  const items=await rpc('ry_admin_list_audit_logs',{p_limit:100});
+  table('ryAdminAuditResults',['زمان','عملیات','نوع هدف','شناسه هدف','جزئیات'],items.map(x=>[new Date(x.created_at).toLocaleString('fa-IR'),x.action,x.target_type,x.target_id||'—',JSON.stringify(x.details||{})]));
+ }
+ async function loadSettings(){
+  const items=await rpc('ry_admin_list_system_settings');const m={};items.forEach(x=>m[x.setting_key]=x.setting_value);
+  $('ryAdminMaintenance').checked=m.maintenance_mode===true;
+  $('ryAdminMaintenanceMessage').value=String(m.maintenance_message??'');
+  $('ryAdminMinVersion').value=String(m.minimum_app_version??'');
+  $('ryAdminLatestVersion').value=String(m.latest_app_version??'');
+ }
+ function setTab(tab){
+  const target=document.querySelector('[data-admin-panel="'+tab+'"]');if(!target)return;
+  document.querySelectorAll('[data-admin-panel]').forEach(p=>p.hidden=p!==target);
+  document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.toggle('active',b.dataset.adminTab===tab));
+ }
+ async function refreshAll(){
+  status('در حال تازه‌سازی اطلاعات پنل...');
+  try{if(has('reports_read'))await loadDashboard();status('اطلاعات پنل مدیریت به‌روز شد.');}
+  catch(e){status('بارگذاری داشبورد انجام نشد: '+(e.message||e));}
+ }
+ window.ryAdminDashboardInit=async()=>{
+  const panel=$('ryOwnerAdminPanel');if(!panel||panel.hidden)return;
+  document.querySelectorAll('[data-admin-tab][data-admin-requires]').forEach(b=>b.hidden=!has(b.dataset.adminRequires));
+  document.querySelectorAll('[data-admin-owner-only]').forEach(el=>el.hidden=!owner());
+  document.querySelectorAll('[data-admin-panel]').forEach(p=>{const b=document.querySelector('[data-admin-tab="'+p.dataset.adminPanel+'"]');p.hidden=!b||b.hidden;});
+  const first=document.querySelector('[data-admin-tab]:not([hidden])');if(first)setTab(first.dataset.adminTab);
+  if(panel.dataset.ryAdminWired!=='1'){
+   panel.dataset.ryAdminWired='1';
+   document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.adminTab)));
+   $('ryAdminRefresh')?.addEventListener('click',refreshAll);
+   $('ryAdminSearchUsers')?.addEventListener('click',()=>loadUsers().catch(e=>status('خطا در جستجوی کاربران: '+e.message)));
+   $('ryAdminUserSearch')?.addEventListener('keydown',e=>{if(e.key==='Enter')loadUsers().catch(x=>status(x.message));});
+   $('ryAdminExportUsers')?.addEventListener('click',()=>csv('rafighyar-users.csv',users));
+   $('ryAdminLoadTransactions')?.addEventListener('click',()=>loadTransactions().catch(e=>status(e.message)));
+   $('ryAdminExportTransactions')?.addEventListener('click',()=>csv('rafighyar-coin-transactions.csv',transactions));
+   $('ryAdminLoadAudit')?.addEventListener('click',()=>loadAudit().catch(e=>status(e.message)));
+   $('ryAdminUserResults')?.addEventListener('click',async e=>{
+    const pick=e.target.closest('[data-admin-pick-user]'),ban=e.target.closest('[data-admin-ban-user]');
+    if(pick){$('ryAdminTargetUser').value=pick.dataset.adminPickUser;status('کاربر برای عملیات کیف پول انتخاب شد.');}
+    if(ban){if(!confirm(ban.dataset.adminBanValue==='true'?'این حساب مسدود شود؟':'مسدودی این حساب برداشته شود؟'))return;ban.disabled=true;try{await rpc('ry_admin_set_user_ban',{p_user_id:ban.dataset.adminBanUser,p_banned:ban.dataset.adminBanValue==='true',p_reason:'اقدام از پنل مدیریت'});await loadUsers();status('وضعیت حساب کاربر به‌روزرسانی شد.');}catch(err){status('عملیات انجام نشد: '+err.message);}finally{ban.disabled=false;}}
+   });
+   $('ryAdminApplyCoins')?.addEventListener('click',async()=>{
+    const target=$('ryAdminTargetUser').value.trim(),amount=Number($('ryAdminCoinAmount').value),reason=$('ryAdminCoinReason').value.trim();
+    if(!target||!Number.isInteger(amount)||amount===0){status('شناسه کاربر و مقدار صحیح سکه را وارد کن.');return;}
+    const b=$('ryAdminApplyCoins');b.disabled=true;try{const balance=await rpc('ry_admin_adjust_coins',{p_user_id:target,p_amount:amount,p_reason:reason||'اصلاح موجودی توسط مدیر'});await loadDashboard();await loadTransactions();status('موجودی جدید کاربر: '+fmt(balance)+' سکه.');}catch(e){status('تغییر سکه انجام نشد: '+e.message);}finally{b.disabled=false;}
+   });
+   $('ryAdminUnlockAvatars')?.addEventListener('click',async()=>{
+    const target=$('ryAdminTargetUser').value.trim();if(!target){status('ابتدا یک کاربر را انتخاب کن.');return;}
+    const b=$('ryAdminUnlockAvatars');b.disabled=true;try{const n=await rpc('ry_admin_unlock_all_avatars',{p_user_id:target});if(typeof refreshWalletAndStore==='function')await refreshWalletAndStore();status(fmt(n)+' آواتور باز شد.');}catch(e){status('عملیات انجام نشد: '+e.message);}finally{b.disabled=false;}
+   });
+   $('ryAdminSaveQuestion')?.addEventListener('click',async()=>{
+    const options=[0,1,2,3].map(i=>$('ryAdminOption'+i).value.trim());
+    const args={p_question_key:$('ryAdminQuestionKey').value.trim(),p_topic:$('ryAdminQuestionTopic').value.trim(),p_prompt:$('ryAdminQuestionPrompt').value.trim(),p_options:options,p_correct_index:Number($('ryAdminCorrectOption').value),p_explanation:$('ryAdminQuestionExplanation').value.trim(),p_is_active:$('ryAdminQuestionActive').checked};
+    if(options.some(x=>!x)){status('هر چهار گزینه را کامل کن.');return;}
+    try{await rpc('ry_admin_save_daily_question',args);await loadQuestions();status('سوال با موفقیت ذخیره شد.');}catch(e){status('ذخیره سوال انجام نشد: '+e.message);}
+   });
+   $('ryAdminQuestionResults')?.addEventListener('click',e=>{
+    const b=e.target.closest('[data-admin-edit-question]');if(!b)return;
+    const q=(window.ryAdminQuestions||[]).find(x=>x.question_key===b.dataset.adminEditQuestion);if(!q)return;
+    $('ryAdminQuestionKey').value=q.question_key;$('ryAdminQuestionTopic').value=q.topic;$('ryAdminQuestionPrompt').value=q.prompt;
+    (q.options||[]).forEach((v,i)=>{if($('ryAdminOption'+i))$('ryAdminOption'+i).value=v;});
+    $('ryAdminCorrectOption').value=String(q.correct_index);$('ryAdminQuestionExplanation').value=q.explanation||'';$('ryAdminQuestionActive').checked=q.is_active;
+    $('ryAdminQuestionKey').focus();status('سوال برای ویرایش در فرم قرار گرفت.');
+   });
+   $('ryAdminCompetitionResults')?.addEventListener('click',async e=>{
+    const b=e.target.closest('[data-admin-save-competition]');if(!b)return;
+    const sel=document.querySelector('[data-admin-competition-select="'+b.dataset.adminSaveCompetition+'"]');
+    try{await rpc('ry_admin_set_competition_status',{p_competition_id:b.dataset.adminSaveCompetition,p_status:sel.value});await loadCompetitions();status('وضعیت مسابقه ذخیره شد.');}catch(err){status('ذخیره وضعیت مسابقه انجام نشد: '+err.message);}
+   });
+   $('ryAdminSaveAnnouncement')?.addEventListener('click',async()=>{
+    const state=$('ryAdminAnnouncementStatus').value,raw=$('ryAdminAnnouncementDate').value;
+    try{await rpc('ry_admin_save_announcement',{p_title:$('ryAdminAnnouncementTitle').value.trim(),p_body:$('ryAdminAnnouncementBody').value.trim(),p_status:state,p_scheduled_at:state==='scheduled'&&raw?new Date(raw).toISOString():null});$('ryAdminAnnouncementTitle').value='';$('ryAdminAnnouncementBody').value='';await loadAnnouncements();status('اعلان در پایگاه داده ذخیره شد؛ ارسال پوش/پیامک/ایمیل هنوز متصل نیست.');}catch(e){status('ذخیره اعلان انجام نشد: '+e.message);}
+   });
+   $('ryAdminSaveSettings')?.addEventListener('click',async()=>{
+    try{
+     await rpc('ry_admin_set_system_setting',{p_key:'maintenance_mode',p_value:$('ryAdminMaintenance').checked});
+     await rpc('ry_admin_set_system_setting',{p_key:'maintenance_message',p_value:$('ryAdminMaintenanceMessage').value});
+     await rpc('ry_admin_set_system_setting',{p_key:'minimum_app_version',p_value:$('ryAdminMinVersion').value});
+     await rpc('ry_admin_set_system_setting',{p_key:'latest_app_version',p_value:$('ryAdminLatestVersion').value});
+     status('تنظیمات در پایگاه داده ذخیره شد؛ اعمال سراسری حالت تعمیرات/نسخه در گام اتصال انجام می‌شود.');
+    }catch(e){status('ذخیره تنظیمات انجام نشد: '+e.message);}
+   });
+   $('ryAdminSaveRole')?.addEventListener('click',async()=>{
+    const id=$('ryAdminRoleUser').value.trim();if(!id){status('شناسه کاربر همکار را وارد کن.');return;}
+    try{await rpc('ry_admin_set_role',{p_user_id:id,p_role:$('ryAdminRoleName').value,p_active:$('ryAdminRoleActive').checked});await loadRoles();status('نقش همکار ثبت شد.');}catch(e){status('ثبت نقش انجام نشد: '+e.message);}
+   });
+  }
+  try{
+   if(has('reports_read'))await loadDashboard();
+   if(has('users_read'))await loadUsers();
+   if(has('finance_read'))await loadTransactions();
+   if(has('content_read'))await loadQuestions();
+   if(has('competitions_read'))await loadCompetitions();
+   if(has('announcements_read'))await loadAnnouncements();
+   if(has('system_manage'))await loadSettings();
+   if(owner())await loadRoles();
+  }catch(e){status('بخشی از اطلاعات بارگذاری نشد: '+(e.message||e));}
+ };
+ if(window.ryAdminPendingInit&&typeof window.ryAdminDashboardInit==='function'){window.ryAdminPendingInit=false;window.ryAdminDashboardInit();}
 })();
 </script>
 </body>
