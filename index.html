@@ -317,6 +317,27 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
   <p id="ryGoogleLinkStatus" class="note" role="status" aria-live="polite">در حال بررسی وضعیت حساب...</p>
   <button type="button" id="ryLinkGoogleButton" style="width:100%" hidden>اتصال جیمیل به حساب فعلی</button>
  </div>
+ <section id="ryOwnerAdminPanel" class="lang-panel" style="margin:16px 0;padding:14px;border:1px solid #d8d4ff;border-radius:16px" hidden>
+  <h3 style="margin:0 0 8px">👑 پنل مدیریت کل رفیق‌یار</h3>
+  <p id="ryAdminStatus" class="note" role="status" aria-live="polite">در حال بررسی دسترسی مدیر...</p>
+  <div id="ryAdminStats" class="stats" hidden>
+   <div class="stat"><strong id="ryAdminUsers">—</strong><span>کل حساب‌ها</span></div>
+   <div class="stat"><strong id="ryAdminGoogle">—</strong><span>حساب‌های متصل به گوگل</span></div>
+   <div class="stat"><strong id="ryAdminCoins">—</strong><span>مجموع سکه کاربران</span></div>
+   <div class="stat"><strong id="ryAdminAvatars">—</strong><span>آواتارهای فعال فروشگاه</span></div>
+  </div>
+  <h4 style="margin:16px 0 8px">🪙 مدیریت سکه کاربر</h4>
+  <label for="ryAdminTargetUser">شناسه کاربر (User ID)</label>
+  <input id="ryAdminTargetUser" type="text" placeholder="شناسه UUID کاربر" dir="ltr" autocomplete="off">
+  <label for="ryAdminCoinAmount">مقدار سکه (مثبت برای افزودن، منفی برای کسر)</label>
+  <input id="ryAdminCoinAmount" type="number" step="1" min="-1000000" max="1000000" placeholder="مثلاً 500">
+  <label for="ryAdminCoinReason">دلیل تغییر</label>
+  <input id="ryAdminCoinReason" type="text" maxlength="180" placeholder="هدیه مدیر کل">
+  <button type="button" id="ryAdminApplyCoins" style="width:100%">ثبت تغییر موجودی</button>
+  <h4 style="margin:18px 0 8px">🎨 بازکردن تمام آواتورها</h4>
+  <button type="button" id="ryAdminUnlockAvatars" style="width:100%">بازکردن همه آواتورها برای این کاربر</button>
+  <p class="note">تمام عملیات با مجوز مدیر در پایگاه داده بررسی و ثبت می‌شوند. پرداخت واقعی از این پنل فعال نمی‌شود.</p>
+ </section>
  <p class="note">کشور محل زندگی، زبان محیط برنامه و زبان یادگیری مستقل از هم انتخاب می‌شوند.</p>
  <label for="countryPreference">کشور</label>
  <select id="countryPreference" class="preference-select"><option value="">در حال بارگذاری کشورها...</option></select>
@@ -1072,6 +1093,51 @@ googleLinkButton?.addEventListener('click',async()=>{
   googleLinkButton.disabled=false;
  }
 });
+async function initOwnerAdminPanel(){
+ const panel=document.getElementById('ryOwnerAdminPanel'),status=document.getElementById('ryAdminStatus');
+ if(!panel||!user)return;
+ try{
+  const {data:isOwner,error:ownerError}=await supabaseClient.rpc('ry_admin_is_owner');
+  if(ownerError)throw ownerError;
+  if(isOwner!==true){panel.hidden=true;return;}
+  panel.hidden=false;
+  document.getElementById('ryAdminTargetUser').value=user.id;
+  const {data:summary,error}=await supabaseClient.rpc('ry_admin_summary');
+  if(error)throw error;
+  document.getElementById('ryAdminUsers').textContent=fa(Number(summary.users_total||0));
+  document.getElementById('ryAdminGoogle').textContent=fa(Number(summary.users_google||0));
+  document.getElementById('ryAdminCoins').textContent=fa(Number(summary.coins_total||0));
+  document.getElementById('ryAdminAvatars').textContent=fa(Number(summary.avatars_total||0));
+  document.getElementById('ryAdminStats').hidden=false;
+  status.textContent='دسترسی مدیر کل تأیید شد. این پنل فقط برای مالک اصلی پروژه فعال است. ✓';
+ }catch(error){panel.hidden=true;console.warn('Rafighyar owner admin check:',error);}
+}
+document.getElementById('ryAdminApplyCoins')?.addEventListener('click',async()=>{
+ const button=document.getElementById('ryAdminApplyCoins'),status=document.getElementById('ryAdminStatus');
+ const target=document.getElementById('ryAdminTargetUser').value.trim(),amount=Number(document.getElementById('ryAdminCoinAmount').value);
+ const reason=document.getElementById('ryAdminCoinReason').value.trim()||'تغییر توسط مدیر کل';
+ if(!target||!Number.isInteger(amount)||amount===0||Math.abs(amount)>1000000){status.textContent='شناسه کاربر و مقدار صحیح بین ۱ تا ۱٬۰۰۰٬۰۰۰ را وارد کن.';return;}
+ button.disabled=true;status.textContent='در حال ثبت تغییر موجودی...';
+ try{
+  const {data,error}=await supabaseClient.rpc('ry_admin_adjust_coins',{p_user_id:target,p_amount:amount,p_reason:reason});
+  if(error)throw error;
+  status.textContent='موجودی جدید کاربر: '+fa(Number(data||0))+' سکه. ثبت شد. ✓';
+  await initOwnerAdminPanel();
+ }catch(error){status.textContent='تغییر سکه انجام نشد: '+(error.message||error);}
+ finally{button.disabled=false;}
+});
+document.getElementById('ryAdminUnlockAvatars')?.addEventListener('click',async()=>{
+ const button=document.getElementById('ryAdminUnlockAvatars'),status=document.getElementById('ryAdminStatus');
+ const target=document.getElementById('ryAdminTargetUser').value.trim();
+ if(!target){status.textContent='ابتدا شناسه کاربر را وارد کن.';return;}
+ button.disabled=true;status.textContent='در حال بازکردن آواتورها...';
+ try{
+  const {data,error}=await supabaseClient.rpc('ry_admin_unlock_all_avatars',{p_user_id:target});
+  if(error)throw error;
+  status.textContent='آواتورهای فعال فروشگاه باز شدند. تعداد موارد جدید: '+fa(Number(data||0))+' ✓';
+ }catch(error){status.textContent='بازکردن آواتورها انجام نشد: '+(error.message||error);}
+ finally{button.disabled=false;}
+});
 const nameInput=document.getElementById('name');
 nameInput.value=localStorage.getItem('ryName')||'';
 const profilePhone=document.getElementById('profilePhone'),profileGender=document.getElementById('profileGender'),profileBirthDate=document.getElementById('profileBirthDate');
@@ -1510,6 +1576,7 @@ async function start(){
   }else{
    updateGoogleLinkUi();
   }
+  await initOwnerAdminPanel();
   const profileMeta=user.user_metadata||{};
   if(!localStorage.getItem('ryProfilePhone')&&profileMeta.ry_profile_phone){localStorage.setItem('ryProfilePhone',profileMeta.ry_profile_phone);profilePhone.value=profileMeta.ry_profile_phone;}
   if(!localStorage.getItem('ryProfileGender')&&profileMeta.ry_profile_gender){localStorage.setItem('ryProfileGender',profileMeta.ry_profile_gender);profileGender.value=profileMeta.ry_profile_gender;}
