@@ -413,15 +413,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
  <div id="ryAdminAccessNotice" class="card" role="status" aria-live="polite" hidden><h3>🔐 بررسی دسترسی مدیریت</h3><p id="ryAdminAccessNoticeText">در حال بررسی حساب فعلی...</p><p class="note">این پیام به معنی حذف‌شدن پنل نیست؛ دسترسی مدیریتی فقط برای حساب اصلی ثبت‌شده فعال می‌شود.</p></div>
  <section id="ryOwnerAdminPanel" class="ry-admin-shell" hidden>
   <p id="ryAdminStatus" class="note" role="status" aria-live="polite">در حال بررسی دسترسی مدیر...</p>
-  <section id="ryAdminMfaBox" class="card" hidden style="border:1px solid #ddd9ff;background:#f8f7ff">
-   <h3>🔐 تأیید دومرحله‌ای مدیریت</h3>
-   <p id="ryAdminMfaMessage">برای محافظت از پنل مدیریت، ورود با کد برنامه رمزساز لازم است.</p>
-   <div id="ryAdminMfaSetup" hidden></div>
-   <label for="ryAdminMfaCode">کد شش‌رقمی برنامه رمزساز</label>
-   <input id="ryAdminMfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="۱۲۳۴۵۶" style="width:100%;padding:12px;border:1px solid #dfe2f2;border-radius:12px;font:inherit;margin:10px 0">
-   <button type="button" id="ryAdminMfaVerify">تأیید کد و ورود به مدیریت</button>
-   <p id="ryAdminMfaFeedback" class="note" role="status" aria-live="polite"></p>
-  </section>
+
   <div class="ry-admin-tabs" role="tablist" aria-label="بخش‌های مدیریت">
    <button type="button" data-admin-tab="overview" data-admin-requires="reports_read">📊 داشبورد</button>
    <button type="button" data-admin-tab="users" data-admin-requires="users_read">👥 کاربران</button>
@@ -1341,80 +1333,6 @@ googleLinkButton?.addEventListener('click',async()=>{
   googleLinkButton.disabled=false;
  }
 });
-async function ryAdminMfaGate(){
- const box=document.getElementById('ryAdminMfaBox');
- const tabs=document.querySelector('#ryOwnerAdminPanel .ry-admin-tabs');
- const message=document.getElementById('ryAdminMfaMessage');
- const setup=document.getElementById('ryAdminMfaSetup');
- const codeInput=document.getElementById('ryAdminMfaCode');
- const verifyButton=document.getElementById('ryAdminMfaVerify');
- const feedback=document.getElementById('ryAdminMfaFeedback');
- if(!box)return true;
- const setFeedback=(v)=>{if(feedback)feedback.textContent=v||'';};
- const {data:aal,error:aalError}=await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
- if(aalError)throw aalError;
- if(aal?.currentLevel==='aal2'){
-  box.hidden=true;if(tabs)tabs.hidden=false;return true;
- }
- box.hidden=false;if(tabs)tabs.hidden=true;
- if(message)message.textContent='برای ورود به بخش مدیریت، یک کد یک‌بارمصرف از برنامه رمزساز لازم است. این الزام فقط برای مدیران است و ورود عادی و مهمان کاربران را تغییر نمی‌دهد.';
- const {data:factorData,error:factorError}=await supabaseClient.auth.mfa.listFactors();
- if(factorError)throw factorError;
- let verified=(factorData?.totp||[]).find(f=>f.status==='verified');
- let pending=(factorData?.totp||[]).find(f=>f.status!=='verified');
- let factorId=verified?.id||null;
- let challengeId=null;
- let enrollData=null;
- if(!verified){
-  if(pending){
-   const {error:removeError}=await supabaseClient.auth.mfa.unenroll({factorId:pending.id});
-   if(removeError)throw removeError;
-  }
-  if(setup){
-   setup.hidden=false;
-   setup.innerHTML='<p>برای مدیر حساب، برنامه‌ای مانند Google Authenticator یا Microsoft Authenticator را آماده کن.</p><button type="button" id="ryAdminMfaEnroll">ساخت کد امنیتی و نمایش QR</button><div id="ryAdminMfaQr" style="margin:12px 0;overflow-wrap:anywhere"></div>';
-  }
-  codeInput.hidden=true;verifyButton.hidden=true;
-  document.getElementById('ryAdminMfaEnroll')?.addEventListener('click',async()=>{
-   setFeedback('در حال ساخت کد امنیتی...');
-   const {data,error}=await supabaseClient.auth.mfa.enroll({factorType:'totp',friendlyName:'RafiqYar Admin'});
-   if(error){setFeedback(error.message);return;}
-   enrollData=data;factorId=data.id;
-   const qr=document.getElementById('ryAdminMfaQr');
-   if(qr){
-    qr.replaceChildren();
-    const img=document.createElement('img');img.alt='QR code for authenticator';img.src=data.totp.qr_code;img.style.maxWidth='220px';img.style.background='#fff';img.style.padding='8px';img.style.borderRadius='12px';qr.appendChild(img);
-    const secret=document.createElement('p');secret.textContent='کلید دستی: '+data.totp.secret;qr.appendChild(secret);
-    const uri=document.createElement('small');uri.textContent='این کلید را محرمانه نگه دار و در اختیار هیچ‌کس نگذار.';qr.appendChild(uri);
-   }
-   codeInput.hidden=false;verifyButton.hidden=false;codeInput.focus();
-   setFeedback('QR را در برنامه رمزساز اسکن کن، سپس کد شش‌رقمی را وارد کن.');
-  });
- }else{
-  if(setup)setup.hidden=true;
-  codeInput.hidden=false;verifyButton.hidden=false;
-  if(message)message.textContent='کد برنامه رمزساز را وارد کن تا دسترسی مدیریتی این نشست تأیید شود.';
- }
- verifyButton.onclick=async()=>{
-  const code=(codeInput.value||'').replace(/\D/g,'');
-  if(!factorId||code.length!==6){setFeedback('کد شش‌رقمی معتبر را وارد کن.');return;}
-  verifyButton.disabled=true;setFeedback('در حال بررسی کد...');
-  try{
-   const {data:challenge,error:challengeError}=await supabaseClient.auth.mfa.challenge({factorId});
-   if(challengeError)throw challengeError;
-   challengeId=challenge.id;
-   const {error:verifyError}=await supabaseClient.auth.mfa.verify({factorId,challengeId,code});
-   if(verifyError)throw verifyError;
-   const {data:newAal,error:newAalError}=await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
-   if(newAalError)throw newAalError;
-   if(newAal?.currentLevel!=='aal2')throw new Error('تأیید دومرحله‌ای کامل نشد؛ دوباره تلاش کن.');
-   setFeedback('تأیید شد. پنل مدیریت در حال باز شدن است...');
-   await initOwnerAdminPanel();
-  }catch(error){setFeedback(error.message||'کد تأیید نشد.');}
-  finally{verifyButton.disabled=false;}
- };
- return false;
-}
 async function initOwnerAdminPanel(){
  const panel=document.getElementById('ryOwnerAdminPanel');
  const status=document.getElementById('ryAdminStatus');
@@ -1442,9 +1360,7 @@ async function initOwnerAdminPanel(){
   panel.hidden=false;
   if(notice)notice.hidden=true;
   if(status)status.textContent=window.ryAdminIsOwner?'هویت مدیر کل شناسایی شد.': 'هویت همکار مدیریتی شناسایی شد.';
-  const mfaReady=await ryAdminMfaGate();
-  if(!mfaReady){if(status)status.textContent='برای ادامه، تأیید دومرحله‌ای را کامل کن.';return;}
-  if(status)status.textContent=window.ryAdminIsOwner?'دسترسی امن مدیر کل تأیید شد.': 'دسترسی امن همکار مدیریتی تأیید شد.';
+  if(status)status.textContent=window.ryAdminIsOwner?'دسترسی مدیر کل تأیید شد.': 'دسترسی همکار مدیریتی تأیید شد.';
   if(typeof window.ryAdminDashboardInit==='function') await window.ryAdminDashboardInit();
   else window.ryAdminPendingInit=true;
  }catch(error){
