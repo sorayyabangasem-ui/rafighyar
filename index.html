@@ -558,7 +558,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
     </div>
    </div>
    <div class="ry-appearance-preview" id="ryAdminAppearancePreview"><div class="ry-appearance-preview-head">رفیق‌یار ✨ <span>پیش‌نمایش</span></div><div class="ry-appearance-preview-card"><b>هر روز یک قدم بهتر</b><small>یادگیری، برنامه‌ریزی و سرگرمی</small><span>نمونه دکمه</span></div></div>
-   <div class="ry-appearance-actions"><button type="button" id="ryAdminPreviewAppearance" class="secondary">پیش‌نمایش</button><button type="button" id="ryAdminSaveAppearance">ذخیره روی این دستگاه</button><button type="button" id="ryAdminResetAppearance" class="secondary">بازگشت به تم فعلی</button></div>
+   <div class="ry-appearance-actions"><button type="button" id="ryAdminPreviewAppearance" class="secondary">پیش‌نمایش</button><button type="button" id="ryAdminSaveAppearance">ذخیره روی این دستگاه</button><button type="button" id="ryAdminResetAppearance" class="secondary">بازگشت به تم پیش‌فرض</button></div>
    <p id="ryAdminAppearanceStatus" class="lang-muted" role="status" aria-live="polite">تم فعلی برنامه نمایش داده می‌شود.</p>
   </section>
   <section class="ry-admin-panel" data-admin-panel="roles" data-admin-owner-only hidden>
@@ -3536,6 +3536,34 @@ hr,.divider{border-color:rgba(213,180,106,.18)!important}
 .ry-language-welcome p,.ry-academy-tools small{color:#c1bbaf!important}
 .ry-language-lock{background:#392d19!important;color:#f1d79d!important}
 
+
+/* RY_APPEARANCE_THEME_CONSISTENCY_V2 */
+html[data-ry-theme="royal"]{--ry-accent:#d5b46a;--ry-accent2:#a98b50;--ry-bg:#090d18;--ry-surface:#121a2a;--ry-surface2:#19243a;--ry-fg:#f2eee4;--ry-sub:#c1bbaf;--ry-edge:rgba(213,180,106,.25)}
+html[data-ry-theme="diamond"]{--ry-accent:#c5ccd8;--ry-accent2:#8995a8;--ry-bg:#090b10;--ry-surface:#151922;--ry-surface2:#202633;--ry-fg:#f4f6fa;--ry-sub:#b8c0ce;--ry-edge:rgba(197,204,216,.25)}
+html[data-ry-theme="ocean"]{--ry-accent:#55c7d7;--ry-accent2:#328baf;--ry-bg:#071722;--ry-surface:#102a3b;--ry-surface2:#18394d;--ry-fg:#e8f7fb;--ry-sub:#b5d3dc;--ry-edge:rgba(85,199,215,.28)}
+html[data-ry-theme="galaxy"]{--ry-accent:#c3a0ff;--ry-accent2:#8b65d6;--ry-bg:#100b20;--ry-surface:#211638;--ry-surface2:#2d1e49;--ry-fg:#f4edff;--ry-sub:#cbbbe4;--ry-edge:rgba(195,160,255,.27)}
+html[data-ry-theme="ivory"]{--ry-accent:#a98745;--ry-accent2:#c2a66d;--ry-bg:#f4f0e7;--ry-surface:#fffdf8;--ry-surface2:#eee8dc;--ry-fg:#29251d;--ry-sub:#665e50;--ry-edge:rgba(169,135,69,.30)}
+html[data-ry-theme="emerald"]{--ry-accent:#d5bd78;--ry-accent2:#65a98b;--ry-bg:#071b17;--ry-surface:#12342b;--ry-surface2:#1a4438;--ry-fg:#edf8f1;--ry-sub:#b8d2c5;--ry-edge:rgba(101,169,139,.30)}
+html[data-ry-theme] body{color:var(--ry-fg)!important;background-color:var(--ry-bg)!important}
+html[data-ry-theme] header{background:linear-gradient(120deg,var(--ry-surface),var(--ry-surface2),var(--ry-accent2))!important;color:var(--ry-fg)!important;border-color:var(--ry-edge)!important}
+html[data-ry-theme] header h1,html[data-ry-theme] header h2{color:var(--ry-accent)!important}
+html[data-ry-theme] .card,html[data-ry-theme] .ry-card,html[data-ry-theme] .panel,html[data-ry-theme] .ry-panel,html[data-ry-theme] .ry-admin-panel,html[data-ry-theme] [class*="ry-card"],html[data-ry-theme] [class*="ry-panel"],html[data-ry-theme] [class*="ry-modal"],html[data-ry-theme] [class*="ry-sheet"]{background:linear-gradient(145deg,var(--ry-surface2),var(--ry-surface))!important;color:var(--ry-fg)!important;border-color:var(--ry-edge)!important}
+html[data-ry-theme] h1,html[data-ry-theme] h2,html[data-ry-theme] h3,html[data-ry-theme] h4,html[data-ry-theme] b,html[data-ry-theme] strong,html[data-ry-theme] label{color:var(--ry-fg)!important}
+html[data-ry-theme] p,html[data-ry-theme] small,html[data-ry-theme] .note,html[data-ry-theme] .muted,html[data-ry-theme] .lang-muted{color:var(--ry-sub)!important}
+html[data-ry-theme] input,html[data-ry-theme] select,html[data-ry-theme] textarea{background:var(--ry-bg)!important;color:var(--ry-fg)!important;border-color:var(--ry-edge)!important}
+html[data-ry-theme] button,html[data-ry-theme] .button{background:linear-gradient(125deg,var(--ry-accent),var(--ry-accent2))!important;color:#17130c!important;border-color:var(--ry-edge)!important}
+html[data-ry-theme] .secondary,html[data-ry-theme] .avatars button,html[data-ry-theme] .ry-academy-tools button,html[data-ry-theme] .ry-welcome-secondary,html[data-ry-theme] .ry-language-back{background:linear-gradient(145deg,var(--ry-surface2),var(--ry-surface))!important;color:var(--ry-fg)!important;border-color:var(--ry-edge)!important}
+html[data-ry-theme] nav,html[data-ry-theme] .bottom-nav,html[data-ry-theme] .ry-bottom-nav,html[data-ry-theme] [class*="bottom-nav"]{background:var(--ry-surface)!important;color:var(--ry-fg)!important;border-color:var(--ry-edge)!important}
+html[data-ry-theme] .ry-language-welcome{background:linear-gradient(145deg,var(--ry-surface2),var(--ry-surface))!important;border-color:var(--ry-edge)!important}
+html[data-ry-theme="ivory"] body{background:linear-gradient(145deg,#f4f0e7,#e9e1d2)!important;color:#29251d!important}
+html[data-ry-theme="ivory"] header{color:#fffaf0!important}
+html[data-ry-theme="ivory"] .card,html[data-ry-theme="ivory"] .ry-card,html[data-ry-theme="ivory"] .panel,html[data-ry-theme="ivory"] .ry-panel,html[data-ry-theme="ivory"] .ry-admin-panel,html[data-ry-theme="ivory"] [class*="ry-card"],html[data-ry-theme="ivory"] [class*="ry-panel"],html[data-ry-theme="ivory"] [class*="ry-modal"],html[data-ry-theme="ivory"] [class*="ry-sheet"]{background:linear-gradient(145deg,#fffdf8,#eee8dc)!important;color:#29251d!important;border-color:rgba(169,135,69,.35)!important}
+html[data-ry-theme="ivory"] h1,html[data-ry-theme="ivory"] h2,html[data-ry-theme="ivory"] h3,html[data-ry-theme="ivory"] h4,html[data-ry-theme="ivory"] b,html[data-ry-theme="ivory"] strong,html[data-ry-theme="ivory"] label,html[data-ry-theme="ivory"] p,html[data-ry-theme="ivory"] small,html[data-ry-theme="ivory"] .note,html[data-ry-theme="ivory"] .lang-muted{color:#393326!important}
+html[data-ry-theme="ivory"] input,html[data-ry-theme="ivory"] select,html[data-ry-theme="ivory"] textarea{background:#fff!important;color:#29251d!important;border-color:#c9b98f!important}
+html[data-ry-bg="glow"] body{background:radial-gradient(ellipse at 12% 5%,color-mix(in srgb,var(--ry-accent2) 22%,transparent),transparent 36%),radial-gradient(ellipse at 90% 18%,color-mix(in srgb,var(--ry-accent) 14%,transparent),transparent 34%),linear-gradient(145deg,var(--ry-bg),var(--ry-surface),var(--ry-bg))!important}
+html[data-ry-bg="plain"] body{background:var(--ry-bg)!important}
+html[data-ry-bg="aurora"] body{background:radial-gradient(ellipse at 10% 5%,color-mix(in srgb,var(--ry-accent) 24%,transparent),transparent 38%),radial-gradient(ellipse at 90% 18%,rgba(72,126,190,.20),transparent 35%),var(--ry-bg)!important}
+html[data-ry-bg="midnight"] body{background:linear-gradient(180deg,#05070c,var(--ry-bg) 60%,#05070c)!important}
 </style>
 <script>
 /* RY_LANGUAGE_ACADEMY_FLOW_V3: welcome -> dashboard -> lesson */
