@@ -302,6 +302,19 @@ body.ry-dark .ry-admin-panel:not([hidden]){background:linear-gradient(160deg,#25
 .ry-admin-table-wrap{width:100%;overflow-x:auto;margin:12px 0}.ry-admin-table{width:100%;border-collapse:collapse;min-width:560px;font-size:12px}.ry-admin-table th,.ry-admin-table td{padding:10px 8px;border-bottom:1px solid #edf0f7;text-align:start;vertical-align:middle}.ry-admin-table th{background:#f7f8fc;color:#555d78;white-space:nowrap}.ry-admin-table td{max-width:220px;overflow-wrap:anywhere}.ry-admin-table button,.ry-admin-table select{min-height:34px;padding:6px 9px;font-size:11px;white-space:nowrap}.ry-admin-table .danger{background:#fff0f0;color:#b42318;box-shadow:none}.ry-admin-table .safe{background:#eaf8f0;color:#147a45;box-shadow:none}
 .ry-admin-selected-user,.ry-admin-owner-tools,.ry-admin-form{padding:13px;margin:14px 0;border:1px solid #e7e9f4;border-radius:13px;background:#fafbff}.ry-admin-selected-user b{font-size:12px}.ry-admin-option-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ry-admin-inline-check{display:flex!important;align-items:center;gap:8px;margin:12px 0!important}.ry-admin-inline-check input{width:19px;height:19px;accent-color:var(--purple)}.ry-admin-owner-tools{border-color:#ddd9ff;background:#f8f7ff}
 @media(max-width:390px){.ry-admin-heading{align-items:flex-start}.ry-admin-heading h2{font-size:16px}.ry-admin-refresh{padding:7px 9px;font-size:11px}.ry-admin-panel{padding:11px}.ry-admin-option-grid{grid-template-columns:1fr}}
+
+/* RY_ADMIN_APPEARANCE_MANAGER_V1 */
+.ry-appearance-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ry-appearance-control label{display:block;font-size:13px;font-weight:700;margin:8px 0}.ry-appearance-preview{--ap-bg:#090d18;--ap-card:#182238;--ap-accent:#d5b46a;--ap-text:#f5eddd;margin:14px 0;padding:15px;border:1px solid var(--ap-accent);border-radius:18px;background:var(--ap-bg);color:var(--ap-text);min-height:155px}.ry-appearance-preview-head{display:flex;justify-content:space-between;gap:8px;font-weight:800;color:var(--ap-accent)}.ry-appearance-preview-head span{font-size:11px;font-weight:400}.ry-appearance-preview-card{display:flex;flex-direction:column;gap:8px;margin-top:15px;padding:14px;border-radius:13px;background:var(--ap-card);border:1px solid color-mix(in srgb,var(--ap-accent) 45%,transparent)}.ry-appearance-preview-card small{color:var(--ap-text)}.ry-appearance-preview-card span{align-self:flex-start;padding:8px 14px;border-radius:10px;background:var(--ap-accent);color:#17130c;font-size:12px;font-weight:700}.ry-appearance-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ry-appearance-actions button:last-child{grid-column:1/-1}.ry-appearance-actions .secondary{background:#263248!important;color:#f3ead8!important}@media(max-width:420px){.ry-appearance-grid{grid-template-columns:1fr}.ry-appearance-actions{grid-template-columns:1fr}}
+html[data-ry-theme="diamond"]{--ry-gold:#c5ccd8;--ry-gold-soft:#8793a5;--ry-night:#090b10;--ry-panel:#171b24}
+html[data-ry-theme="ocean"]{--ry-gold:#55c7d7;--ry-gold-soft:#328baf;--ry-night:#071722;--ry-panel:#102a3b}
+html[data-ry-theme="galaxy"]{--ry-gold:#c3a0ff;--ry-gold-soft:#8b65d6;--ry-night:#100b20;--ry-panel:#211638}
+html[data-ry-theme="ivory"]{--ry-gold:#a98745;--ry-gold-soft:#c2a66d;--ry-night:#f4f0e7;--ry-panel:#fffdf8;color:#29251d}
+html[data-ry-theme="emerald"]{--ry-gold:#d5bd78;--ry-gold-soft:#65a98b;--ry-night:#071b17;--ry-panel:#12342b}
+html[data-ry-bg="plain"] body{background:var(--ry-night)!important}
+html[data-ry-bg="aurora"] body{background:radial-gradient(ellipse at 10% 5%,color-mix(in srgb,var(--ry-gold) 22%,transparent),transparent 38%),radial-gradient(ellipse at 90% 18%,rgba(72,126,190,.22),transparent 35%),var(--ry-night)!important}
+html[data-ry-bg="midnight"] body{background:linear-gradient(180deg,#05070c,#111827 60%,#05070c)!important}
+html[data-ry-theme="diamond"] header,html[data-ry-theme="ocean"] header,html[data-ry-theme="galaxy"] header,html[data-ry-theme="emerald"] header{background:linear-gradient(120deg,var(--ry-night),var(--ry-panel),var(--ry-gold-soft))!important}
+html[data-ry-theme="ivory"] body{color:#29251d!important}html[data-ry-theme="ivory"] .card,html[data-ry-theme="ivory"] .ry-card,html[data-ry-theme="ivory"] .ry-panel,html[data-ry-theme="ivory"] .ry-admin-panel{background:linear-gradient(145deg,#fffdf8,#eee8dc)!important;color:#29251d!important;border-color:#c9b98f!important}html[data-ry-theme="ivory"] h1,html[data-ry-theme="ivory"] h2,html[data-ry-theme="ivory"] h3,html[data-ry-theme="ivory"] p,html[data-ry-theme="ivory"] label,html[data-ry-theme="ivory"] small{color:#393326!important}html[data-ry-theme="ivory"] input,html[data-ry-theme="ivory"] select,html[data-ry-theme="ivory"] textarea{background:#fff!important;color:#29251d!important}
 </style>
 
 <style id="ry-education-language-style">
@@ -423,6 +436,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
    <button type="button" data-admin-tab="competitions" data-admin-requires="competitions_read">🏆 مسابقات</button>
    <button type="button" data-admin-tab="announcements" data-admin-requires="announcements_read">📢 اعلان‌ها</button>
    <button type="button" data-admin-tab="settings" data-admin-requires="system_manage">⚙️ سیستم</button>
+   <button type="button" data-admin-tab="appearance" data-admin-owner-only>🎨 تم و پس‌زمینه</button>
    <button type="button" data-admin-tab="roles" data-admin-owner-only>👤 مدیریت ادمین‌ها</button>
    <button type="button" data-admin-tab="audit" data-admin-requires="reports_read">🧾 سوابق</button>
   </div>
@@ -527,6 +541,25 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
    <label for="ryAdminMinVersion">حداقل نسخه</label><input id="ryAdminMinVersion" type="text" placeholder="1.0.0" dir="ltr">
    <label for="ryAdminLatestVersion">آخرین نسخه</label><input id="ryAdminLatestVersion" type="text" placeholder="1.0.0" dir="ltr">
    <button type="button" id="ryAdminSaveSettings" style="width:100%">ذخیره تنظیمات</button>
+  </section>
+  <section class="ry-admin-panel" data-admin-panel="appearance" data-admin-owner-only hidden>
+   <h3>🎨 مدیریت تم و پس‌زمینه</h3>
+   <p class="note">این بخش مخصوص مدیر اصلی است. می‌توانی ظاهر را انتخاب و پیش‌نمایش کنی. در این نسخه انتخاب‌ها روی همین مرورگر ذخیره می‌شوند؛ انتشار سراسری برای همه کاربران در مرحله اتصال تنظیمات مشترک انجام می‌شود.</p>
+   <div class="ry-appearance-grid">
+    <div class="ry-appearance-control"><label for="ryAdminThemeChoice">تم رنگی برنامه</label>
+     <select id="ryAdminThemeChoice" class="preference-select">
+      <option value="royal">سلطنتی طلایی</option><option value="diamond">مشکی الماسی</option><option value="ocean">آبی اقیانوسی</option><option value="galaxy">بنفش کهکشانی</option><option value="ivory">سفید و طلایی</option><option value="emerald">سبز زمردی</option>
+     </select>
+    </div>
+    <div class="ry-appearance-control"><label for="ryAdminBackgroundChoice">سبک پس‌زمینه</label>
+     <select id="ryAdminBackgroundChoice" class="preference-select">
+      <option value="glow">گرادیان نورانی</option><option value="plain">ساده و یکدست</option><option value="aurora">هاله‌های رنگی</option><option value="midnight">شب عمیق</option>
+     </select>
+    </div>
+   </div>
+   <div class="ry-appearance-preview" id="ryAdminAppearancePreview"><div class="ry-appearance-preview-head">رفیق‌یار ✨ <span>پیش‌نمایش</span></div><div class="ry-appearance-preview-card"><b>هر روز یک قدم بهتر</b><small>یادگیری، برنامه‌ریزی و سرگرمی</small><span>نمونه دکمه</span></div></div>
+   <div class="ry-appearance-actions"><button type="button" id="ryAdminPreviewAppearance" class="secondary">پیش‌نمایش</button><button type="button" id="ryAdminSaveAppearance">ذخیره روی این دستگاه</button><button type="button" id="ryAdminResetAppearance" class="secondary">بازگشت به تم فعلی</button></div>
+   <p id="ryAdminAppearanceStatus" class="lang-muted" role="status" aria-live="polite">تم فعلی برنامه نمایش داده می‌شود.</p>
   </section>
   <section class="ry-admin-panel" data-admin-panel="roles" data-admin-owner-only hidden>
    <h3>مدیریت ادمین‌ها و همکاران</h3>
@@ -3972,6 +4005,10 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
  document.addEventListener('click',e=>{if(e.target.closest('[data-ry-settings-target="ryHelpPage"]')||e.target.closest('[data-ry-go="help"]'))load();});
  window.ryRefreshMySupportTickets=load;
 })();
+</script>
+
+<script id="ry-admin-appearance-manager">
+(()=>{const root=document.documentElement,$=id=>document.getElementById(id);const themes={royal:{bg:'#090d18',card:'#182238',accent:'#d5b46a',text:'#f5eddd'},diamond:{bg:'#090b10',card:'#171b24',accent:'#c5ccd8',text:'#f4f6fa'},ocean:{bg:'#071722',card:'#102a3b',accent:'#55c7d7',text:'#e8f7fb'},galaxy:{bg:'#100b20',card:'#211638',accent:'#c3a0ff',text:'#f4edff'},ivory:{bg:'#f4f0e7',card:'#fffdf8',accent:'#a98745',text:'#29251d'},emerald:{bg:'#071b17',card:'#12342b',accent:'#d5bd78',text:'#edf8f1'}};const read=()=>({theme:localStorage.getItem('ryAdminAppearanceTheme')||'royal',bg:localStorage.getItem('ryAdminAppearanceBg')||'glow'});function apply(v){root.dataset.ryTheme=v.theme;root.dataset.ryBg=v.bg;const p=$('ryAdminAppearancePreview'),c=themes[v.theme]||themes.royal;if(p){p.style.setProperty('--ap-bg',c.bg);p.style.setProperty('--ap-card',c.card);p.style.setProperty('--ap-accent',c.accent);p.style.setProperty('--ap-text',c.text);}}function fill(){const v=read();if($('ryAdminThemeChoice'))$('ryAdminThemeChoice').value=v.theme;if($('ryAdminBackgroundChoice'))$('ryAdminBackgroundChoice').value=v.bg;apply(v);}function current(){return{theme:$('ryAdminThemeChoice')?.value||'royal',bg:$('ryAdminBackgroundChoice')?.value||'glow'};}document.addEventListener('DOMContentLoaded',fill);fill();$('ryAdminPreviewAppearance')?.addEventListener('click',()=>{apply(current());$('ryAdminAppearanceStatus').textContent='پیش‌نمایش اعمال شد؛ هنوز ذخیره نشده است.';});$('ryAdminSaveAppearance')?.addEventListener('click',()=>{const v=current();localStorage.setItem('ryAdminAppearanceTheme',v.theme);localStorage.setItem('ryAdminAppearanceBg',v.bg);apply(v);$('ryAdminAppearanceStatus').textContent='انتخاب ظاهر روی همین دستگاه ذخیره شد. انتشار برای همه کاربران هنوز متصل نشده است.';});$('ryAdminResetAppearance')?.addEventListener('click',()=>{localStorage.removeItem('ryAdminAppearanceTheme');localStorage.removeItem('ryAdminAppearanceBg');fill();$('ryAdminAppearanceStatus').textContent='تنظیمات محلی پاک شد و تم پایه نمایش داده می‌شود.';});})();
 </script>
 </body>
 </html>
