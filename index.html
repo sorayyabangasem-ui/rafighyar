@@ -743,7 +743,7 @@ function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 function show(n){
  title.textContent='کتاب‌ها و درس‌های پایه '+names[n-1];
  if(n===1 && Array.isArray(window.RY_GRADE1_CONTENT)){
-  sub.textContent='۷ کتاب آموزشی · ۲۸ درس تألیفی · تمرین و آزمون پاسخ‌دار';
+  const lessonTotal=window.RY_GRADE1_CONTENT.reduce((n,b)=>n+b.lessons.length,0);sub.textContent='۷ کتاب آموزشی · '+lessonTotal+' درس تألیفی · تمرین، آزمون و پاسخ تشریحی';
   list.innerHTML='<div class="ry-g1-progress" id="ryG1Progress"></div><div class="ry-g1-subjects">'+window.RY_GRADE1_CONTENT.map((book,i)=>'<button type="button" class="ry-g1-subject" data-g1-book="'+i+'"><span>'+esc(book.icon)+'</span><span><b>'+esc(book.name)+'</b><small>'+esc(book.desc)+'</small><em>'+book.lessons.length+' درس</em></span><strong>‹</strong></button>').join('')+'</div><p class="ry-g1-footnote">محتوای آموزشی و پرسش‌ها تألیفی رفیق‌یارند و برای تمرین مهارت‌های پایه طراحی شده‌اند.</p>';
   updateProgress();
  }else{
