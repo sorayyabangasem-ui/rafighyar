@@ -416,7 +416,6 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
    <button type="button" data-admin-tab="competitions" data-admin-requires="competitions_read">🏆 مسابقات</button>
    <button type="button" data-admin-tab="announcements" data-admin-requires="announcements_read">📢 اعلان‌ها</button>
    <button type="button" data-admin-tab="settings" data-admin-requires="system_manage">⚙️ سیستم</button>
-   <button type="button" data-admin-tab="roles" data-admin-owner-only>🛡️ نقش‌ها</button>
    <button type="button" data-admin-tab="audit" data-admin-requires="reports_read">🧾 سوابق</button>
   </div>
   <section class="ry-admin-panel" data-admin-panel="overview">
@@ -809,7 +808,6 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
  <button type="button" data-ry-go="competitions"><span>🏆</span><small data-ry-label="competitions">مسابقات</small></button>
  <button type="button" data-ry-go="friends"><span>🤝</span><small data-ry-label="friends">دوستان</small></button>
  <button type="button" data-ry-go="settings"><span>⚙️</span><small data-ry-label="settings">تنظیمات</small></button>
- <button type="button" data-ry-go="admin" id="ryAdminNavButton" hidden><span>👑</span><small>مدیریت</small></button>
  <button type="button" data-ry-go="profile"><span id="profileNavAvatar" class="ry-nav-avatar" aria-hidden="true">😎</span><small data-ry-label="profile">پروفایل</small></button>
  </nav>
  <footer>رفیق‌یار؛ هر روز یک قدم بهتر ✨</footer>
@@ -3910,7 +3908,6 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
    if(has('competitions_read'))await loadCompetitions();
    if(has('announcements_read'))await loadAnnouncements();
    if(has('system_manage'))await loadSettings();
-   if(owner())await loadRoles();
   }catch(e){status('بخشی از اطلاعات بارگذاری نشد: '+(e.message||e));}
  };
  if(window.ryAdminPendingInit&&typeof window.ryAdminDashboardInit==='function'){window.ryAdminPendingInit=false;window.ryAdminDashboardInit();}
