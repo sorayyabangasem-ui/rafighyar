@@ -410,7 +410,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
 </section>
 <section class="card ry-admin-page" id="ryAdminPage" data-ry-page="admin">
  <div class="ry-admin-heading"><div><h2>👑 مرکز مدیریت رفیق‌یار</h2><p class="ry-admin-subtitle">کنترل کاربران، آموزش، مسابقات، کیف پول و وضعیت سامانه</p></div><button type="button" id="ryAdminRefresh" class="ry-admin-refresh">↻ بروزرسانی</button></div>
- <div id="ryAdminAccessNotice" class="card" role="status" aria-live="polite" hidden><h3>🔐 بررسی دسترسی مدیریت</h3><p id="ryAdminAccessNoticeText">در حال بررسی حساب فعلی...</p><p class="note">این پیام به معنی حذف‌شدن پنل نیست؛ دسترسی مدیریتی فقط برای حساب اصلی ثبت‌شده فعال می‌شود.</p></div>
+ <div id="ryAdminAccessNotice" class="card" role="status" aria-live="polite" hidden><h3>🔐 بررسی دسترسی مدیریت</h3><p id="ryAdminAccessNoticeText">در حال بررسی حساب فعلی...</p><p class="note">این پیام به معنی حذف‌شدن پنل نیست؛ دسترسی مدیریت برای مدیر اصلی و همکارانی که او مجاز کرده فعال می‌شود.</p></div>
  <section id="ryOwnerAdminPanel" class="ry-admin-shell" hidden>
   <p id="ryAdminStatus" class="note" role="status" aria-live="polite">در حال بررسی دسترسی مدیر...</p>
 
@@ -1350,7 +1350,7 @@ async function initOwnerAdminPanel(){
   if(canAccess!==true){
    panel.hidden=true;
    if(notice)notice.hidden=false;
-   if(noticeText)noticeText.textContent='حسابی که اکنون وارد آن شده‌ای، حساب مدیر اصلی نیست. به همین دلیل پنل امن باز نمی‌شود. از بخش پروفایل، شناسه حساب فعلی را با حساب اصلی‌ات بررسی کن؛ اطلاعات یا حساب‌ها را خودکار جابه‌جا نمی‌کنیم.';
+   if(noticeText)noticeText.textContent='این حساب مدیر اصلی یا همکار مدیریتیِ مجاز نیست؛ به همین دلیل پنل باز نمی‌شود. اگر قرار است همکار مدیریتی باشی، باید مدیر اصلی ابتدا دسترسی همین حساب را فعال کند. اطلاعات یا حساب‌ها خودکار جابه‌جا نمی‌شوند.';
    return;
   }
   const {data:permissions,error:permissionsError}=await supabaseClient.rpc('ry_admin_my_permissions');
