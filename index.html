@@ -3844,7 +3844,8 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
   document.querySelectorAll('[data-admin-requires]').forEach(el=>el.hidden=!has(el.dataset.adminRequires));
   document.querySelectorAll('[data-admin-owner-only]').forEach(el=>el.hidden=!owner());
   document.querySelectorAll('[data-admin-panel]').forEach(p=>{const b=document.querySelector('[data-admin-tab="'+p.dataset.adminPanel+'"]');p.hidden=!b||b.hidden;});
-  const first=document.querySelector('[data-admin-tab]:not([hidden])');if(first)setTab(first.dataset.adminTab);
+  document.querySelectorAll('[data-admin-panel]').forEach(p=>p.hidden=true);
+  document.querySelectorAll('[data-admin-tab]').forEach(b=>b.classList.remove('active'));
   if(panel.dataset.ryAdminWired!=='1'){
    panel.dataset.ryAdminWired='1';
    document.querySelectorAll('[data-admin-tab]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.adminTab)));
