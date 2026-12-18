@@ -1568,6 +1568,7 @@ function renderAvatarCatalog(){
  }).join('');
  const feminineBases=new Set(['👩‍🎤','👩‍🚀','🧝‍♀️','🧙‍♀️']);
  const customHtml=customAvatarCatalog.filter(item=>{
+  if(avatarFilter==='owned')return true;
   if(avatarFilter==='all'||avatarFilter==='fantasy')return true;
   return avatarFilter==='feminine'?feminineBases.has(item.base_emoji):!feminineBases.has(item.base_emoji);
  }).map(item=>'<div class="store-avatar owned"><div class="store-emoji">'+safeText(item.base_emoji)+safeText(item.accessory_emoji)+'</div><b>'+t('customAvatarOwnedName')+'</b><small>'+t('avatarOwned')+'</small><button type="button" data-equip-avatar="custom:'+safeText(item.avatar_code)+'">'+t('avatarEquip')+'</button></div>').join('');
@@ -3916,5 +3917,17 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
  window.ryRefreshMySupportTickets=load;
 })();
 </script>
+
+<style id="ry-avatar-contrast-fix">
+/* Keep readable dark text on light content surfaces, regardless of decorative theme colors. */
+.card{color:#202544}
+.card :is(h2,h3,h4,p,label,small,li,.note,.lang-muted,.lang-panel,.profile-info,.mini-label){color:#202544}
+.card :is(input,select,textarea){color:#202544;background-color:#fff}
+.card button{color:#fff}
+.card .avatars button,.card .ry-dashboard-heading>button{color:#202544}
+.store-avatar{color:#202544}
+.store-avatar :is(b,small){color:#202544}
+.store-avatar button{color:#fff}
+</style>
 </body>
 </html>
