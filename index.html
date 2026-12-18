@@ -1432,7 +1432,7 @@ document.getElementById('jalaliCalendarDays').addEventListener('click',e=>{const
 calendarInput.addEventListener('input',()=>{let digits=calendarInput.value.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').slice(0,8);if(digits.length>4)digits=digits.slice(0,4)+'/'+digits.slice(4);if(digits.length>7)digits=digits.slice(0,7)+'/'+digits.slice(7);calendarInput.value=digits;});
 calendarInput.addEventListener('focus',()=>{if(calendarBox.hidden)showJalaliCalendar();});
 function safeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function getScore(){const localScore=boxes.reduce((s,b)=>s+(b.checked?Number(b.dataset.points):0),0)+(quizDone?20:0);return Math.max(localScore,serverBestScore)}
+function getScore(){const localScore=boxes.reduce((sum,b)=>{if(!b.checked)return sum;const points=Number(b.dataset.points);return sum+(Number.isFinite(points)&&points>0?points:0)},0)+(quizDone?20:0);const saved=Number(serverBestScore);return Math.max(localScore,Number.isFinite(saved)&&saved>0?saved:0)}
 function levelFor(n){if(n>=500)return {nameKey:'profileLevelChampion',base:500,next:1000};if(n>=250)return {nameKey:'profileLevelProfessional',base:250,next:500};if(n>=100)return {nameKey:'profileLevelHardworking',base:100,next:250};return {nameKey:'profileLevelBeginner',base:0,next:100}}
 function renderLeaderboard(entries){
  const t=window.rafighyarT,medals=['🥇','🥈','🥉'],top=entries.slice(0,3);
@@ -1512,8 +1512,8 @@ function queueSave(){
 function update(silent=false){
  const t=window.rafighyarT,n=getScore(),completed=boxes.filter(b=>b.checked).length,lv=levelFor(n),levelName=t(lv.nameKey);scoreEl.textContent=fa(n);
  document.getElementById('level').textContent=t('levelLabel',{level:levelName});document.getElementById('levelName').textContent=levelName;
- const pct=n>=1000?100:Math.max(0,Math.min(100,(n-lv.base)/(lv.next-lv.base)*100));document.getElementById('progressBar').style.width=pct+'%';
- document.getElementById('progressText').textContent=n>=1000?t('topLevel'):t('toNext',{points:fa(lv.next-n)});
+ const safeN=Number.isFinite(Number(n))?Math.max(0,Number(n)):0;const pct=safeN>=1000?100:Math.max(0,Math.min(100,(safeN-lv.base)/(lv.next-lv.base)*100));document.getElementById('progressBar').style.width=pct+'%';
+ document.getElementById('progressText').textContent=safeN>=1000?t('topLevel'):t('toNext',{points:fa(Math.max(0,lv.next-safeN))});
  document.getElementById('avatar').textContent=avatar;const navAvatar=document.getElementById('profileNavAvatar');if(navAvatar)navAvatar.textContent=avatar;const nm=nameInput.value.trim();document.getElementById('welcome').textContent=nm?t('hello',{name:nm}):t('helloFriend');
  document.getElementById('taskCount').textContent=t('taskCount',{done:fa(completed)});document.getElementById('quizStatus').textContent=quizDone?t('done'):t('waiting');
  const earned={'badge-first':completed>=1,'badge-three':completed===3,'badge-quiz':quizDone,'badge-100':n>=100,'badge-250':n>=250,'badge-500':n>=500};
