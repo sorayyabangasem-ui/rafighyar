@@ -3441,6 +3441,68 @@ header.ry-header{min-height:0!important;padding:17px 18px 25px!important;align-i
 .ry-language-back{margin:0 0 14px;background:#eef2ff!important;color:#3445a5!important;box-shadow:none!important;width:auto!important}
 .ry-language-lock{padding:14px;border-radius:14px;background:#fff7e6;color:#704b00;margin:10px 0;line-height:1.8}
 @media(max-width:420px){.ry-language-hub{gap:8px}.ry-language-hub button{padding:11px;min-height:105px}}
+
+/* RY_LUXE_GLOBAL_BACKGROUND_V1 */
+:root{
+ --purple:#b99a57;--blue:#8c7442;--teal:#b99a57;
+ --ink:#f2eee4;--muted:#b8b0a0;--line:rgba(207,177,112,.22);
+ --ry-gold:#d5b46a;--ry-gold-soft:#a98b50;--ry-night:#090d18;--ry-panel:#121a2a;
+}
+html,body{min-height:100%;background:#090d18!important}
+body{
+ color:#f2eee4!important;
+ background:
+  radial-gradient(ellipse at 12% 5%,rgba(111,78,151,.20),transparent 36%),
+  radial-gradient(ellipse at 90% 18%,rgba(173,133,64,.13),transparent 32%),
+  radial-gradient(ellipse at 50% 100%,rgba(35,65,100,.22),transparent 48%),
+  linear-gradient(145deg,#080c16 0%,#101727 52%,#090d18 100%)!important;
+ background-attachment:fixed!important;
+}
+header{
+ background:linear-gradient(118deg,#111827 0%,#20243a 58%,#4b3b27 100%)!important;
+ color:#f7edda!important;border:1px solid rgba(213,180,106,.24);
+ border-top:0;box-shadow:0 14px 38px rgba(0,0,0,.28)
+}
+header h1{color:#f2d99e!important;text-shadow:0 2px 18px rgba(213,180,106,.16)}
+header p{color:#d6d0c3!important}
+main{color:#f2eee4!important}
+.card,.ry-card,.panel,.ry-panel,.ry-admin-panel,
+[class*="ry-card"],[class*="ry-panel"],[class*="ry-modal"],[class*="ry-sheet"]{
+ background:linear-gradient(145deg,rgba(25,34,52,.97),rgba(15,22,36,.98))!important;
+ color:#f1eee7!important;border:1px solid rgba(213,180,106,.18)!important;
+ box-shadow:0 12px 32px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.025)!important
+}
+h1,h2,h3,h4,b,strong,label,.profile-info b{color:#f3ead8}
+p,small,.muted,.ry-muted{color:#c1bbaf}
+input,select,textarea{
+ background:#0c1422!important;color:#f5efe2!important;
+ border:1px solid rgba(213,180,106,.30)!important
+}
+input::placeholder,textarea::placeholder{color:#8e8b84!important}
+button,.button{
+ background:linear-gradient(125deg,#d9bd7c,#9c7b3e)!important;
+ color:#17130c!important;border:1px solid rgba(255,230,174,.35)!important;
+ box-shadow:0 5px 16px rgba(0,0,0,.20)
+}
+button:disabled{opacity:.48}
+a{color:#e2c783}
+.avatars button,.ry-academy-tools button,.ry-welcome-secondary,.ry-language-back{
+ background:linear-gradient(145deg,#1b2639,#111a2b)!important;
+ color:#eee4d0!important;border-color:rgba(213,180,106,.24)!important
+}
+.mini-label,.points,.badge,.chip{
+ background:rgba(190,154,82,.15)!important;color:#e5c982!important;
+ border:1px solid rgba(213,180,106,.20)
+}
+nav,.bottom-nav,.ry-bottom-nav,[class*="bottom-nav"]{
+ background:rgba(10,15,26,.96)!important;color:#e9dfcb!important;
+ border-color:rgba(213,180,106,.20)!important;backdrop-filter:blur(18px)
+}
+hr,.divider{border-color:rgba(213,180,106,.18)!important}
+.ry-language-welcome{background:linear-gradient(145deg,#1b2436,#111827)!important;border-color:rgba(213,180,106,.24)!important;color:#f2eee4!important}
+.ry-language-welcome p,.ry-academy-tools small{color:#c1bbaf!important}
+.ry-language-lock{background:#392d19!important;color:#f1d79d!important}
+
 </style>
 <script>
 /* RY_LANGUAGE_ACADEMY_FLOW_V3: welcome -> dashboard -> lesson */
