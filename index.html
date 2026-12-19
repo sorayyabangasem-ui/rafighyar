@@ -811,7 +811,7 @@ function show(n){
  sub.textContent='کتاب‌های PDF ذخیره‌شده داخل رفیق‌یار';
  list.dataset.grade=String(n);
  list.innerHTML='<div class="ry-reader-panel"><b>📚 کتابخانه PDF پایه '+names[n-1]+'</b><p>کتاب‌هایی که به‌صورت PDF به این کتابخانه اضافه شوند، همین‌جا باز می‌شوند و روی همین دستگاه برای مطالعه بدون اینترنت نگهداری خواهند شد.</p><div class="ry-reader-divider"></div><label class="ry-reader-label" for="ryPdfUpload">افزودن فایل PDF کتاب</label><input id="ryPdfUpload" type="file" accept="application/pdf,.pdf"><small>فایل PDF از حافظه همین دستگاه انتخاب می‌شود؛ پس از ذخیره، برای مطالعه آفلاین در فهرست زیر قرار می‌گیرد.</small><div id="ryOfflineBooks" class="ry-offline-books"><span>در حال خواندن کتاب‌های ذخیره‌شده…</span></div><p id="ryReaderStatus" class="ry-reader-status" aria-live="polite"></p></div>';
- renderOfflineBooks();
+ renderOfflineBooks();renderOfficialBookIndex(n);
  modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
 }
 function completedSet(){try{return new Set(JSON.parse(localStorage.getItem('ryGrade1Completed')||'[]'));}catch(e){return new Set();}}
@@ -829,6 +829,20 @@ const DB_NAME='rafighyar-offline-books',DB_STORE='pdfs';
 function openBookDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(DB_STORE,{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 async function getOfflineBooks(){const db=await openBookDB();return new Promise((resolve,reject)=>{const req=db.transaction(DB_STORE,'readonly').objectStore(DB_STORE).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});}
 async function renderOfflineBooks(){const box=list.querySelector('#ryOfflineBooks');if(!box)return;try{const books=(await getOfflineBooks()).filter(x=>x.grade===Number(list.dataset.grade));box.innerHTML=books.length?books.map(x=>'<div class="ry-offline-item"><span>📕 '+esc(x.name)+' <small>('+Math.max(1,Math.round(x.size/1048576))+' مگابایت)</small></span><button type="button" data-reader-open="'+esc(x.id)+'">مطالعه</button><button type="button" data-reader-delete="'+esc(x.id)+'">حذف</button></div>').join(''):'<small>هنوز کتابی برای این پایه روی دستگاه ذخیره نشده است.</small>';}catch(e){box.textContent='ذخیره‌سازی آفلاین در این مرورگر در دسترس نیست.';}}
+async function renderOfficialBookIndex(grade){
+ if(grade!==1)return;
+ const panel=list.querySelector('.ry-reader-panel');if(!panel)return;
+ const section=document.createElement('section');section.className='ry-official-book-index';
+ const heading=document.createElement('h4');heading.textContent='فهرست اولیه کتاب‌های پایه اول';
+ const note=document.createElement('p');note.textContent='این عنوان‌ها از ساختار فعلی رفیق‌یار ثبت شده‌اند و پیش از انتشار باید با نسخه رسمی ۱۴۰۵–۱۴۰۶ تطبیق داده شوند.';
+ const status=document.createElement('p');status.textContent='در حال دریافت فهرست…';section.append(heading,note,status);panel.appendChild(section);
+ try{
+  const {data,error}=await supabaseClient.from('ry_curriculum_books').select('official_title,status,is_official_verified,sort_order').eq('grade_id',grade).eq('curriculum_year','1405-1406').order('sort_order');
+  if(error)throw error;status.remove();
+  if(!data||!data.length){const empty=document.createElement('p');empty.textContent='هنوز کتابی ثبت نشده است.';section.appendChild(empty);return;}
+  data.forEach(book=>{const card=document.createElement('div');card.className='ry-official-book-card';const title=document.createElement('b');title.textContent=book.official_title;const label=document.createElement('small');label.textContent=book.status==='published'&&book.is_official_verified?'آماده مطالعه':'در انتظار تطبیق و بارگذاری';card.append(title,label);section.appendChild(card);});
+ }catch(err){status.textContent='فهرست کتاب‌ها دریافت نشد: '+(err.message||err);}
+}
 async function saveOfflinePdf(file){if(!file||(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf')){throw new Error('فقط فایل PDF قابل ذخیره است.');}if(file.size<8)throw new Error('فایل انتخاب‌شده خالی یا ناقص است.');if(file.size>100*1024*1024)throw new Error('حجم هر کتاب باید کمتر از ۱۰۰ مگابایت باشد.');const signature=await file.slice(0,5).text();if(signature!=='%PDF-')throw new Error('محتوای فایل PDF معتبر نیست؛ فایل اصلی کتاب را انتخاب کن.');if(navigator.storage&&navigator.storage.estimate){const estimate=await navigator.storage.estimate();const free=(estimate.quota||0)-(estimate.usage||0);if(free&&file.size>free-1024*1024)throw new Error('فضای خالی مرورگر کافی نیست؛ چند فایل را حذف کن و دوباره تلاش کن.');if(navigator.storage.persist){try{await navigator.storage.persist();}catch(e){}}}const db=await openBookDB();const item={id:'g'+list.dataset.grade+'-'+Date.now()+'-'+Math.random().toString(36).slice(2),grade:Number(list.dataset.grade),name:file.name,size:file.size,blob:file,savedAt:Date.now()};await new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put(item);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
 function showReader(url,name){let old=list.querySelector('#ryPdfReader');if(old)old.remove();const wrap=document.createElement('div');wrap.id='ryPdfReader';wrap.className='ry-pdf-reader';wrap.innerHTML='<div class="ry-reader-toolbar"><b></b><button type="button" data-reader-close>بستن مطالعه</button></div><iframe title="نمایش کتاب PDF" referrerpolicy="no-referrer"></iframe>';wrap.querySelector('b').textContent=name||'کتاب درسی';wrap.querySelector('iframe').src=url;list.appendChild(wrap);}
 list.addEventListener('click',async e=>{
