@@ -265,10 +265,10 @@ async function subjectAction(action){
   list.innerHTML='<button type="button" class="ry-g1-back" data-c-subject>← بازگشت به امکانات کتاب</button><h3 class="ry-g1-book-title">📚 فصل‌ها و درس‌های '+esc(s.name)+'</h3><p class="ry-g1-intro">فقط فصل‌ها و درس‌هایی نمایش داده می‌شوند که با نسخه رسمی ۱۴۰۵–۱۴۰۶ تطبیق و تأیید شده باشند.</p><div class="ry-official-book-card" id="ryOfficialChapterList">در حال بررسی فهرست رسمی…</div>';
   try{
    const book=await findOfficialBook(state.grade,s.id),box=list.querySelector('#ryOfficialChapterList');
-   if(!book||book.status!=='published'||!book.is_official_verified){box.textContent='ابتدا باید PDF همین کتاب ثبت و با نسخه رسمی تطبیق داده شود. فعلاً فصل یا درس حدسی نمایش داده نمی‌شود.';return;}
+   if(!book){box.textContent='مشخصات این کتاب هنوز در فهرست رفیق‌یار ثبت نشده است. فصل‌ها و درس‌ها پس از ثبت و تطبیق با نسخه رسمی نمایش داده می‌شوند؛ بارگذاری PDF شرط نمایش فهرست نیست.';return;}
    const {data:chapters,error}=await supabaseClient.from('ry_curriculum_chapters').select('id,chapter_no,title,sort_order').eq('book_id',book.id).eq('status','published').eq('is_official_verified',true).order('sort_order');
    if(error)throw error;
-   if(!chapters||!chapters.length){box.textContent='کتاب تأیید شده، اما فهرست فصل‌های تأییدشده هنوز ثبت نشده است.';return;}
+   if(!chapters||!chapters.length){box.textContent='فهرست فصل‌ها و درس‌های این کتاب هنوز در رفیق‌یار ثبت و تأیید نشده است. PDF کتاب جداگانه بارگذاری می‌شود و برای نمایش فهرست فصل‌ها شرط نیست.';return;}
    const {data:lessons,error:lessonError}=await supabaseClient.from('ry_curriculum_lessons').select('chapter_id,lesson_no,title,sort_order').in('chapter_id',chapters.map(x=>x.id)).eq('status','published').eq('is_official_verified',true).order('sort_order');
    if(lessonError)throw lessonError;
    box.replaceChildren();
