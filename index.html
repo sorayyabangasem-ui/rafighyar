@@ -818,10 +818,12 @@ const names=['اول','دوم','سوم','چهارم','پنجم','ششم','هفت
 const modal=root.querySelector('#ryGradeModal');
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function show(n){
- if(n>=2&&n<=7&&window.RY_GRADE_CURRICULUM){
-  title.textContent='آموزش آنلاین پایه '+names[n-1];
-  sub.textContent='درس‌های تعاملی رفیق‌یار';
+ if(n>=1&&n<=7&&window.RY_GRADE_CURRICULUM){
+  if(n===1&&window.RY_GRADE1_CONTENT)window.RY_GRADE_CURRICULUM.registerGradeOne(window.RY_GRADE1_CONTENT);
+  title.textContent='کتابخانه درسی پایه '+names[n-1];
+  sub.textContent='کتاب‌ها، فصل‌ها و امکانات آموزشی این پایه';
   window.RY_GRADE_CURRICULUM.open(n);
+  modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
   return;
  }
  title.textContent='کتابخانه پایه '+names[n-1];
