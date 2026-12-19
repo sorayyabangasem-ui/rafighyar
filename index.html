@@ -672,24 +672,25 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
 
 
 <section class="card" id="ryOnlineClassesPage" data-ry-page="online-classes">
- <div class="ry-school-hero"><span>🇮🇷 مدرسه آنلاین رفیق‌یار</span><h2>کتابخانه کتاب‌های رسمی آموزش‌وپرورش ایران</h2><p>مبنای این بخش، نسخه و برنامه درسی رسمی همان سال تحصیلی است. تا زمان تطبیق و تأیید هر پایه، محتوای تألیفی به‌عنوان کتاب مدرسه نمایش داده نمی‌شود.</p></div>
+ <div class="ry-school-hero ry-school-hero-compact"><div><span>📚 کتابخانه درسی رفیق‌یار</span><h2>پایه‌ات را انتخاب کن</h2><p>کتاب‌های همان پایه نمایش داده می‌شوند.</p></div></div>
+ <div class="ry-school-picker">
+  <label for="rySchoolGrade">پایه تحصیلی</label>
+  <select id="rySchoolGrade" class="preference-select"><option value="">انتخاب پایه</option><option value="1">پایه اول</option><option value="2">پایه دوم</option><option value="3">پایه سوم</option><option value="4">پایه چهارم</option><option value="5">پایه پنجم</option><option value="6">پایه ششم</option><option value="7">پایه هفتم</option></select>
+  <p id="rySchoolPickerHint" aria-live="polite">بعد از انتخاب پایه، کتاب‌های آن پایه باز می‌شوند.</p>
+ </div>
  <section class="ry-tutor-card" id="ryTutorCard" aria-label="یارآموز هوشمند">
-  <div class="ry-tutor-head"><span class="ry-tutor-icon">🤖</span><div><b>یارآموز هوشمند رفیق‌یار</b><small>هر سؤالی داری بپرس؛ از درس تا دانستنی‌های عمومی</small></div></div>
-  <p class="ry-tutor-note">پایه‌ات را انتخاب کن تا پاسخ‌ها متناسب با سن و سطح درسی‌ات باشند. ربات تلاش می‌کند به‌جای دادن جواب آماده، موضوع را به تو یاد بدهد.</p>
-  <div class="ry-tutor-controls"><label>پایه تحصیلی <select id="ryTutorGrade"><option value="1">اول</option><option value="2">دوم</option><option value="3">سوم</option><option value="4">چهارم</option><option value="5">پنجم</option><option value="6">ششم</option><option value="7">هفتم</option></select></label><label>موضوع <select id="ryTutorSubject"><option>ریاضی</option><option>علوم</option><option>فارسی</option><option>نگارش</option><option>مطالعات اجتماعی</option><option>زبان انگلیسی</option><option>دانستنی‌ها</option></select></label></div>
+  <div class="ry-tutor-head"><span class="ry-tutor-icon">🤖</span><div><b>یارآموز هوشمند رفیق‌یار</b><small>هر سؤالی داری بپرس؛ قدم‌به‌قدم یاد می‌گیریم.</small></div></div>
+  <div class="ry-tutor-controls"><label class="ry-tutor-grade-hidden" aria-hidden="true">پایه <select id="ryTutorGrade"><option value="1">اول</option><option value="2">دوم</option><option value="3">سوم</option><option value="4">چهارم</option><option value="5">پنجم</option><option value="6">ششم</option><option value="7">هفتم</option></select></label><label>موضوع <select id="ryTutorSubject"><option>ریاضی</option><option>علوم</option><option>فارسی</option><option>نگارش</option><option>مطالعات اجتماعی</option><option>زبان انگلیسی</option><option>دانستنی‌ها</option></select></label></div>
   <div class="ry-tutor-chat" id="ryTutorChat" aria-live="polite"><div class="ry-tutor-message bot">سلام! من یارآموزم 🌱 هر سؤالی داری بنویس. با هم قدم‌به‌قدم یاد می‌گیریم.</div></div>
   <form class="ry-tutor-form" id="ryTutorForm"><input id="ryTutorQuestion" maxlength="1200" autocomplete="off" placeholder="سؤالت را اینجا بنویس…" aria-label="سؤال برای یارآموز" required><button type="submit">ارسال</button></form>
   <small class="ry-tutor-foot">پاسخ‌ها با هوش مصنوعی آنلاین تولید می‌شوند؛ ممکن است اشتباه باشند. اطلاعات شخصی خودت را در گفتگو ننویس.</small>
  </section>
- <div class="ry-grade-grid" role="group" aria-label="انتخاب پایه تحصیلی">
-  <button type="button" class="ry-grade-button active" data-ry-grade="1">پایه اول</button><button type="button" class="ry-grade-button" data-ry-grade="2">پایه دوم</button><button type="button" class="ry-grade-button" data-ry-grade="3">پایه سوم</button><button type="button" class="ry-grade-button" data-ry-grade="4">پایه چهارم</button><button type="button" class="ry-grade-button" data-ry-grade="5">پایه پنجم</button><button type="button" class="ry-grade-button" data-ry-grade="6">پایه ششم</button><button type="button" class="ry-grade-button" data-ry-grade="7">پایه هفتم</button><button type="button" class="ry-grade-button" data-ry-grade="8">پایه هشتم</button><button type="button" class="ry-grade-button" data-ry-grade="9">پایه نهم</button><button type="button" class="ry-grade-button" data-ry-grade="10">پایه دهم</button><button type="button" class="ry-grade-button" data-ry-grade="11">پایه یازدهم</button><button type="button" class="ry-grade-button" data-ry-grade="12">پایه دوازدهم</button>
- </div>
  <div id="ryGradeModal" class="ry-grade-modal" aria-hidden="true">
   <div class="ry-grade-modal-backdrop" data-ry-close-grade></div>
   <div class="ry-grade-modal-panel" role="dialog" aria-modal="true" aria-labelledby="ryGradeTitle">
    <div class="ry-grade-modal-top"><div class="ry-grade-heading"><span>📚</span><div><b id="ryGradeTitle">کتاب‌های پایه اول</b><small id="ryGradeSubtitle">کتاب‌ها و درس‌های این پایه</small></div></div><button type="button" class="ry-grade-modal-close" data-ry-close-grade aria-label="بستن پنجره">✕</button></div>
    <div id="ryGradeBookList" class="ry-book-list"></div>
-   <p class="ry-school-note">📌 فهرست کتاب‌ها باید با نسخه‌ای که مدرسه دانش‌آموز تحویل داده تطبیق داشته باشد. فایل کامل کتاب‌ها فقط در صورت فراهم بودن مجوز بازنشر، داخل رفیق‌یار میزبانی می‌شود. <a href="https://chap.oerp.ir/" target="_blank" rel="noopener">پایگاه رسمی کتاب‌های درسی</a></p>
+   
   </div>
  </div>
  <div class="ry-class-features"><div><b>🎥 کلاس زنده</b><small>اتاق ویدئویی، صدا و تصویر</small><span>سامانه متصل</span></div><div><b>▶️ ویدئوهای تدریس</b><small>پخش داخل رفیق‌یار</small><span>پنل معلم</span></div><div><b>📝 تکلیف و ارزیابی</b><small>ارسال پاسخ، فایل و نمره</small><span>پنل کلاس</span></div></div>
@@ -697,6 +698,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
 </section>
 <style id="ry-online-classroom-style">
 #ryOnlineClassesPage .ry-school-hero{padding:17px;border-radius:17px;background:linear-gradient(135deg,#263b77,#5146c8 65%,#168e9a);color:#fff;margin-bottom:14px}
+#ryOnlineClassesPage .ry-school-hero-compact{padding:13px 16px;margin-bottom:10px;display:flex;align-items:center;min-height:0}#ryOnlineClassesPage .ry-school-hero-compact h2{font-size:17px;margin:4px 0}#ryOnlineClassesPage .ry-school-hero-compact p{font-size:11px;margin:0}#ryOnlineClassesPage .ry-school-picker{padding:14px;border:1px solid #e5e7f2;border-radius:16px;background:#fff;margin:10px 0 15px}#ryOnlineClassesPage .ry-school-picker label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}#ryOnlineClassesPage .ry-school-picker .preference-select{margin:0}#rySchoolPickerHint{font-size:11px;color:var(--muted);margin:7px 2px 0}#ryOnlineClassesPage .ry-tutor-grade-hidden{display:none!important}#ryOnlineClassesPage .ry-tutor-card{margin-top:12px}
 #ryOnlineClassesPage .ry-school-hero>span{font-size:11px;opacity:.9}#ryOnlineClassesPage .ry-school-hero h2{margin:8px 0;font-size:19px}#ryOnlineClassesPage .ry-school-hero p{font-size:11px;line-height:1.9;margin:0;opacity:.92}
 #ryOnlineClassesPage .ry-grade-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0}
 #ryOnlineClassesPage .ry-grade-button{background:#f1f0ff;color:#5146c8;border:1px solid #dedbff;box-shadow:none;padding:12px 5px;font-size:13px}
@@ -895,7 +897,8 @@ list.addEventListener('change',async e=>{if(e.target.id==='ryPdfUpload'){const s
 const oldRenderLesson=renderLesson;
 renderLesson=function(bi,li){list.dataset.activeBook=String(bi);list.dataset.activeLesson=String(li);oldRenderLesson(bi,li);};
 function closeModal(){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';}
-root.querySelectorAll('[data-ry-grade]').forEach(btn=>btn.addEventListener('click',()=>{const n=Number(btn.dataset.ryGrade);root.querySelectorAll('[data-ry-grade]').forEach(x=>x.classList.toggle('active',x===btn));show(n);}));
+const schoolGrade=root.querySelector('#rySchoolGrade'),tutorGrade=root.querySelector('#ryTutorGrade'),pickerHint=root.querySelector('#rySchoolPickerHint');
+schoolGrade.addEventListener('change',()=>{const n=Number(schoolGrade.value);if(!n)return;tutorGrade.value=String(n);pickerHint.textContent='کتاب‌های پایه '+names[n-1]+' در حال باز شدن…';show(n);});
 modal.querySelectorAll('[data-ry-close-grade]').forEach(el=>el.addEventListener('click',closeModal));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))closeModal();});
 })();
