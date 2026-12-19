@@ -161,7 +161,35 @@ const root=document.getElementById('ryOnlineClassesPage');
 if(!root)return;
 const list=root.querySelector('#ryGradeBookList'),modal=root.querySelector('#ryGradeModal');
 function progress(g){const done=read(g).size,total=DATA.find(x=>x.grade===g).subjects.reduce((n,s)=>n+s.lessons.length,0);return {done,total,percent:Math.round(done/total*100)};}
-function open(g){state.grade=g;state.subject=null;state.lesson=null;const p=progress(g);list.dataset.grade=String(g);list.innerHTML='<div class="ry-curriculum-home"><div class="ry-curriculum-intro"><span>🎓 آموزش تعاملی تألیفی رفیق‌یار</span><h3>آموزش آنلاین پایه '+['','اول','دوم','سوم','چهارم','پنجم','ششم','هفتم'][g]+'</h3><p>درس کوتاه، تمرین پیشنهادی، آزمون چهارگزینه‌ای و ثبت پیشرفت. این محتوا آموزشی و تألیفی است و جایگزین کتاب رسمی مدرسه نیست.</p><div class="ry-curriculum-progress"><b>پیشرفت تو</b><span>'+p.done+' از '+p.total+' درس · '+p.percent+'٪</span><div><i style="width:'+p.percent+'%"></i></div></div></div><div class="ry-curriculum-subjects">'+DATA.find(x=>x.grade===g).subjects.map(s=>{const d=s.lessons.filter((_,i)=>read(g).has(s.id+':'+i)).length;return '<button type="button" class="ry-curriculum-subject" data-c-subject="'+s.id+'"><span>'+s.icon+'</span><b>'+esc(s.name)+'</b><small>'+d+' از '+s.lessons.length+' درس تکمیل‌شده</small><i>›</i></button>';}).join('')+'</div></div>';modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
+function open(g){state.grade=g;state.subject=null;state.lesson=null;const p=progress(g);list.dataset.grade=String(g);list.innerHTML='<div class="ry-curriculum-home"><div class="ry-curriculum-intro"><span>🎓 آموزش تعاملی تألیفی رفیق‌یار</span><h3>آموزش آنلاین پایه '+['','اول','دوم','سوم','چهارم','پنجم','ششم','هفتم'][g]+'</h3><p>درس کوتاه، تمرین پیشنهادی، آزمون چهارگزینه‌ای و ثبت پیشرفت. این محتوا آموزشی و تألیفی است و جایگزین کتاب رسمی مدرسه نیست.</p><div class="ry-curriculum-progress"><b>پیشرفت تو</b><span>'+p.done+' از '+p.total+' درس · '+p.percent+'٪</span><div><i style="width:'+p.percent+'%"></i></div></div></div><div class="ry-curriculum-subjects">'+DATA.find(x=>x.grade===g).subjects.map(s=>{const d=s.lessons.filter((_,i)=>read(g).has(s.id+':'+i)).length;return '<button type="button" class="ry-curriculum-subject" data-c-subject="'+s.id+'"><span>'+s.icon+'</span><b>'+esc(s.name)+'</b><small>'+d+' از '+s.lessons.length+' درس تکمیل‌شده</small><i>›</i></button>';}).join('')+'</div></div>';modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';loadOfficialBookIndex(g);}
+async function loadOfficialBookIndex(g){
+ const host=list.querySelector('.ry-curriculum-home');if(!host)return;
+ const section=document.createElement('section');section.className='ry-official-book-index';
+ const heading=document.createElement('h4');heading.textContent='فهرست اولیه کتاب‌های این پایه';
+ const note=document.createElement('p');note.textContent='این فهرست برای آماده‌سازی ثبت شده است؛ عنوان و وجود هر کتاب پیش از انتشار با نسخه رسمی ۱۴۰۵–۱۴۰۶ تطبیق داده می‌شود.';
+ const status=document.createElement('p');status.textContent='در حال دریافت فهرست کتاب‌ها…';
+ section.append(heading,note,status);host.appendChild(section);
+ try{
+  const {data,error}=await supabaseClient.from('ry_curriculum_books').select('subject_id,official_title,status,is_official_verified,sort_order').eq('grade_id',g).eq('curriculum_year','1405-1406').order('sort_order');
+  if(error)throw error;
+  status.remove();
+  if(!data||!data.length){const empty=document.createElement('p');empty.textContent='هنوز کتابی برای این پایه ثبت نشده است.';section.appendChild(empty);return;}
+  const grid=document.createElement('div');grid.className='ry-official-book-grid';
+  data.forEach(book=>{
+   const card=document.createElement('div');card.className='ry-official-book-card';
+   const title=document.createElement('b');title.textContent=book.official_title;
+   const stateLabel=document.createElement('small');
+   stateLabel.textContent=book.status==='published'&&book.is_official_verified?'آماده مطالعه':book.status==='file_uploaded'?'فایل دریافت شده؛ در انتظار بررسی':'در انتظار تطبیق و بارگذاری';
+   card.append(title,stateLabel);grid.appendChild(card);
+  });
+  section.appendChild(grid);
+ }catch(err){status.textContent='فهرست کتاب‌ها فعلاً دریافت نشد: '+(err.message||err);}
+}
+function dbSubjectId(id){return id==='en'?'english':id;}
+async function findOfficialBook(grade,subjectId){
+ const {data,error}=await supabaseClient.from('ry_curriculum_books').select('id,official_title,status,is_official_verified').eq('grade_id',grade).eq('subject_id',dbSubjectId(subjectId)).eq('curriculum_year','1405-1406').maybeSingle();
+ if(error)throw error;return data;
+}
 function subject(id){
  state.subject=id;state.lesson=null;
  const s=DATA.find(x=>x.grade===state.grade).subjects.find(x=>x.id===id);
@@ -176,12 +204,26 @@ function subject(id){
  ];
  list.innerHTML='<button type="button" class="ry-g1-back" data-c-home>← بازگشت به انتخاب پایه</button><section class="ry-subject-hub"><div class="ry-subject-head"><span>'+s.icon+'</span><div><h3>'+esc(s.name)+'</h3><p>پایه '+['','اول','دوم','سوم','چهارم','پنجم','ششم','هفتم'][state.grade]+' · '+esc(s.description)+'</p><small>'+done.size+' فعالیت آموزشی تکمیل‌شده</small></div></div><h4>از این بخش چه کاری می‌خواهی انجام بدهی؟</h4><div class="ry-subject-actions">'+actions.map(a=>'<button type="button" class="ry-subject-action" data-c-action="'+a[0]+'"><span>'+a[1]+'</span><b>'+a[2]+'</b><small>'+a[3]+'</small><i>‹</i></button>').join('')+'</div></section>';
 }
-function subjectAction(action){
+async function subjectAction(action){
  const s=DATA.find(x=>x.grade===state.grade).subjects.find(x=>x.id===state.subject);
  if(action==='chapters'){
-  const chapters=(OFFICIAL_CHAPTERS[state.grade]||{})[s.id];
-  list.innerHTML='<button type="button" class="ry-g1-back" data-c-subject>← بازگشت به امکانات کتاب</button><h3 class="ry-g1-book-title">📚 فهرست فصل‌های '+esc(s.name)+'</h3>'+
-   (chapters?'<p class="ry-g1-intro">عنوان‌ها و ترتیب فصل‌ها بر پایه فهرست منتشرشده در منابع آموزشی سازمان پژوهش و شبکه رشد ثبت شده‌اند. تطبیق با چاپ سال تحصیلی جاری پیش از انتشار نهایی لازم است.</p>'+chapters.map((name,i)=>'<section class="ry-chapter"><h4>فصل '+(i+1)+' · '+esc(name)+'</h4><p class="ry-chapter-note">بانک درس، تمرین و آزمون این فصل هنوز با صفحه‌به‌صفحه کتاب رسمی تطبیق داده نشده است؛ محتوای تألیفی فعلی به‌اشتباه به این فصل متصل نمی‌شود.</p></section>').join(''):'<div class="ry-official-book-card"><p>زیرساخت فهرست فصل‌ها برای این پایه و درس آماده است، اما عنوان‌ها و ترتیب رسمی هنوز با نسخه چاپی ۱۴۰۵–۱۴۰۶ تطبیق داده نشده‌اند. تا زمان بررسی دقیق کتاب، فصل حدسی نمایش نمی‌دهیم.</p></div>');
+  list.innerHTML='<button type="button" class="ry-g1-back" data-c-subject>← بازگشت به امکانات کتاب</button><h3 class="ry-g1-book-title">📚 فصل‌ها و درس‌های '+esc(s.name)+'</h3><p class="ry-g1-intro">فقط فصل‌ها و درس‌هایی نمایش داده می‌شوند که با نسخه رسمی ۱۴۰۵–۱۴۰۶ تطبیق و تأیید شده باشند.</p><div class="ry-official-book-card" id="ryOfficialChapterList">در حال بررسی فهرست رسمی…</div>';
+  try{
+   const book=await findOfficialBook(state.grade,s.id),box=list.querySelector('#ryOfficialChapterList');
+   if(!book||book.status!=='published'||!book.is_official_verified){box.textContent='ابتدا باید PDF همین کتاب ثبت و با نسخه رسمی تطبیق داده شود. فعلاً فصل یا درس حدسی نمایش داده نمی‌شود.';return;}
+   const {data:chapters,error}=await supabaseClient.from('ry_curriculum_chapters').select('id,chapter_no,title,sort_order').eq('book_id',book.id).eq('status','published').eq('is_official_verified',true).order('sort_order');
+   if(error)throw error;
+   if(!chapters||!chapters.length){box.textContent='کتاب تأیید شده، اما فهرست فصل‌های تأییدشده هنوز ثبت نشده است.';return;}
+   const {data:lessons,error:lessonError}=await supabaseClient.from('ry_curriculum_lessons').select('chapter_id,lesson_no,title,sort_order').in('chapter_id',chapters.map(x=>x.id)).eq('status','published').eq('is_official_verified',true).order('sort_order');
+   if(lessonError)throw lessonError;
+   box.replaceChildren();
+   chapters.forEach(ch=>{
+    const card=document.createElement('section');card.className='ry-chapter';
+    const h=document.createElement('h4');h.textContent='فصل '+ch.chapter_no+' · '+ch.title;card.appendChild(h);
+    (lessons||[]).filter(l=>l.chapter_id===ch.id).forEach(l=>{const p=document.createElement('p');p.textContent='درس '+l.lesson_no+' · '+l.title;card.appendChild(p);});
+    box.appendChild(card);
+   });
+  }catch(err){const box=list.querySelector('#ryOfficialChapterList');if(box)box.textContent='دریافت فهرست فصل‌ها انجام نشد: '+(err.message||err);}
   return;
  }
  if(action==='samples'||action==='exams'||action==='worksheets'){
@@ -191,9 +233,23 @@ function subjectAction(action){
   return;
  }
  if(action==='book'){
-  list.innerHTML='<button type="button" class="ry-g1-back" data-c-subject>← بازگشت به امکانات کتاب</button><h3 class="ry-g1-book-title">📘 کتاب رسمی '+esc(s.name)+'</h3><div class="ry-official-book-card"><p>کتاب باید نسخه رسمی همان پایه و سال تحصیلی باشد. پس از تهیه فایل مجاز PDF، آن را انتخاب کن تا در همین بخش رفیق‌یار باز شود.</p><label class="ry-book-upload">انتخاب فایل PDF کتاب<input type="file" accept="application/pdf,.pdf" id="rySubjectPdf"></label><div id="rySubjectPdfView" class="ry-subject-pdf-view">هنوز فایلی برای این کتاب انتخاب نشده است.</div><small>فایل انتخابی در این نشست داخل رفیق‌یار نمایش داده می‌شود؛ برای ذخیره دائمی آفلاین باید مرحله ذخیره‌سازی محلی جداگانه تکمیل شود.</small></div>';
-  const input=list.querySelector('#rySubjectPdf');
-  input.addEventListener('change',()=>{const file=input.files&&input.files[0];if(!file)return;const view=list.querySelector('#rySubjectPdfView');if(view){const url=URL.createObjectURL(file);view.innerHTML='<iframe title="کتاب درسی داخل رفیق‌یار" src="'+url+'" style="width:100%;height:65vh;border:0;border-radius:12px"></iframe>';}});return;
+  list.innerHTML='<button type="button" class="ry-g1-back" data-c-subject>← بازگشت به امکانات کتاب</button><h3 class="ry-g1-book-title">📘 کتاب '+esc(s.name)+'</h3><div class="ry-official-book-card" id="ryOfficialBookViewer">در حال بررسی کتاب منتشرشده…</div>';
+  try{
+   const book=await findOfficialBook(state.grade,s.id),box=list.querySelector('#ryOfficialBookViewer');
+   if(!book||book.status!=='published'||!book.is_official_verified){box.textContent='PDF تأییدشده این کتاب هنوز در کتابخانه رفیق‌یار منتشر نشده است. پس از بارگذاری و بررسی، کتاب از همین قسمت باز خواهد شد.';return;}
+   const {data:file,error}=await supabaseClient.from('ry_curriculum_files').select('storage_bucket,storage_path,title,file_size_bytes,page_count').eq('book_id',book.id).eq('file_kind','official_book_pdf').eq('status','published').maybeSingle();
+   if(error)throw error;
+   if(!file||!file.storage_path){box.textContent='مشخصات کتاب تأیید شده، اما فایل PDF منتشرشده برای آن پیدا نشد.';return;}
+   const {data:signed,error:signedError}=await supabaseClient.storage.from(file.storage_bucket).createSignedUrl(file.storage_path,3600);
+   if(signedError)throw signedError;
+   box.replaceChildren();
+   const heading=document.createElement('b');heading.textContent=file.title||book.official_title;
+   const info=document.createElement('p');info.textContent=(file.page_count?file.page_count+' صفحه':'')+(file.file_size_bytes?' · '+(file.file_size_bytes/1048576).toFixed(1)+' مگابایت':'');
+   const frame=document.createElement('iframe');frame.title='مطالعه کتاب درسی در رفیق‌یار';frame.src=signed.signedUrl;frame.style.cssText='width:100%;height:70vh;border:0;border-radius:12px';
+   const link=document.createElement('a');link.href=signed.signedUrl;link.target='_blank';link.rel='noopener';link.textContent='باز کردن یا دریافت PDF';
+   box.append(heading,info,frame,link);
+  }catch(err){const box=list.querySelector('#ryOfficialBookViewer');if(box)box.textContent='باز کردن کتاب انجام نشد: '+(err.message||err);}
+  return;
  }
  if(action==='tutor'){
   const tutor=root.querySelector('[data-ry-tutor],#ryTutorPanel,#ryTutorQuestion');
