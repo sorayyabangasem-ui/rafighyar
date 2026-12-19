@@ -10,7 +10,7 @@ try{
  const panel=document.createElement("section");
  panel.className="ryca-card";
  panel.innerHTML="<h3>🛡️ بررسی درخواست معلم‌ها (مدیر رفیق‌یار)</h3><div id='ryTeacherReviewList' class='ryca-status'>در حال بارگذاری…</div>";
- root.querySelector("#ryClassroomApp").appendChild(panel);
+ root.appendChild(panel);
  const list=panel.querySelector("#ryTeacherReviewList");
  async function load(){
   const {data,error}=await client.rpc("ry_admin_list_teacher_applications");
