@@ -176,15 +176,23 @@ async function loadOfficialBookIndex(g){
   if(!data||!data.length){const empty=document.createElement('p');empty.textContent='هنوز کتابی برای این پایه ثبت نشده است.';section.appendChild(empty);return;}
   const grid=document.createElement('div');grid.className='ry-official-book-grid';
   data.forEach(book=>{
-   const card=document.createElement('div');card.className='ry-official-book-card';
+   const card=document.createElement('button');card.type='button';card.className='ry-official-book-card ry-official-book-select';
    const title=document.createElement('b');title.textContent=book.official_title;
    const stateLabel=document.createElement('small');
    stateLabel.textContent=book.status==='published'&&book.is_official_verified?'آماده مطالعه':book.status==='file_uploaded'?'فایل دریافت شده؛ در انتظار بررسی':'در انتظار تطبیق و بارگذاری';
-   card.append(title,stateLabel);grid.appendChild(card);
+   card.append(title,stateLabel);
+   card.addEventListener('click',()=>{
+    const subjectId=book.subject_id==='english'?'en':book.subject_id;
+    const available=DATA.find(x=>x.grade===g)?.subjects.some(x=>x.id===subjectId);
+    if(!available){status.textContent='این کتاب هنوز به بخش آموزشی مربوط وصل نشده است.';return;}
+    subject(subjectId);
+   });
+   grid.appendChild(card);
   });
   section.appendChild(grid);
  }catch(err){status.textContent='فهرست کتاب‌ها فعلاً دریافت نشد: '+(err.message||err);}
 }
+.ry-official-book-select{display:flex;width:100%;flex-direction:column;gap:6px;text-align:right;font:inherit;color:var(--ink);cursor:pointer}.ry-official-book-select:focus-visible{outline:3px solid #8e85f5;outline-offset:2px}.ry-official-book-select small{font-size:11px;color:var(--muted);font-weight:400}
 function dbSubjectId(id){return id==='en'?'english':id;}
 function openCurriculumOfflineDb(){
  return new Promise((resolve,reject)=>{const req=indexedDB.open('rafighyar-offline-books',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('pdfs'))req.result.createObjectStore('pdfs',{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
