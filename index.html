@@ -468,6 +468,21 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
    </div>
   </section>
   <section class="ry-admin-panel" data-admin-panel="content" hidden>
+   <h3>مدیریت محتوا و کتابخانه درسی</h3>
+   <div class="ry-admin-form" data-admin-requires="content_write">
+    <h4>بارگذاری کتاب PDF پایه‌های ۱ تا ۷</h4>
+    <p class="note">فایل ابتدا در کتابخانه خصوصی بارگذاری می‌شود و تا زمان بررسی و تأیید رسمی برای دانش‌آموزان قابل مشاهده نخواهد بود.</p>
+    <label for="ryCurriculumGrade">پایه تحصیلی</label>
+    <select id="ryCurriculumGrade" class="preference-select">
+     <option value="1">پایه اول</option><option value="2">پایه دوم</option><option value="3">پایه سوم</option><option value="4">پایه چهارم</option><option value="5">پایه پنجم</option><option value="6">پایه ششم</option><option value="7">پایه هفتم</option>
+    </select>
+    <label for="ryCurriculumBook">کتاب</label>
+    <select id="ryCurriculumBook" class="preference-select"><option value="">در حال دریافت فهرست کتاب‌ها…</option></select>
+    <label for="ryCurriculumPdf">فایل PDF کتاب</label>
+    <input id="ryCurriculumPdf" type="file" accept="application/pdf,.pdf">
+    <button type="button" id="ryCurriculumUpload" style="width:100%">بارگذاری امن PDF</button>
+    <p id="ryCurriculumUploadStatus" class="note" role="status" aria-live="polite"></p>
+   </div>
    <h3>مدیریت سوالات روزانه</h3>
    <div id="ryAdminQuestionResults" class="ry-admin-table-wrap"><p class="lang-muted">سوالات بارگذاری نشده‌اند.</p></div>
    <div class="ry-admin-form" data-admin-requires="content_write">
@@ -4213,5 +4228,6 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
 </style></style>
 <script src="./online-classroom.js"></script>
 <script src="./online-classroom-admin.js"></script>
+<script src="./curriculum-admin.js"></script>
 </body>
 </html>
