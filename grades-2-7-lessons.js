@@ -201,7 +201,7 @@ async function loadOfficialBookIndex(g){
   section.appendChild(grid);
  }catch(err){status.textContent='فهرست کتاب‌ها فعلاً دریافت نشد: '+(err.message||err);}
 }
-.ry-official-book-select{display:flex;width:100%;flex-direction:column;gap:6px;text-align:right;font:inherit;color:var(--ink);cursor:pointer}.ry-official-book-select:focus-visible{outline:3px solid #8e85f5;outline-offset:2px}.ry-official-book-select small{font-size:11px;color:var(--muted);font-weight:400}
+
 function dbSubjectId(id){return id==='en'?'english':id;}
 function openCurriculumOfflineDb(){
  return new Promise((resolve,reject)=>{const req=indexedDB.open('rafighyar-offline-books',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('pdfs'))req.result.createObjectStore('pdfs',{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
