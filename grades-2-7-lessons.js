@@ -162,12 +162,12 @@ function registerGradeOne(books){
  const subjects=books.map((book,index)=>S(GRADE1_SUBJECT_IDS[index]||('grade1_extra_'+index),book.name,book.icon,book.desc+' · آموزش تکمیلی تألیفی رفیق‌یار',book.lessons.map(row=>L(row[0],row[1],row[2],row[3],row[4],row[6],row[7]))));
  DATA.unshift(G(1,subjects));
 }
-const state={grade:2,subject:null,lesson:null,answerMode:'with'};
+const state={grade:2,subject:null,lesson:null,answerMode:'with',selectedOfficialBook:null};
 const root=document.getElementById('ryOnlineClassesPage');
 if(!root)return;
 const list=root.querySelector('#ryGradeBookList'),modal=root.querySelector('#ryGradeModal');
 function progress(g){const done=read(g).size,total=DATA.find(x=>x.grade===g).subjects.reduce((n,s)=>n+s.lessons.length,0);return {done,total,percent:Math.round(done/total*100)};}
-function open(g){state.grade=g;state.subject=null;state.lesson=null;const p=progress(g);list.dataset.grade=String(g);list.innerHTML='<div class="ry-curriculum-home"><div class="ry-curriculum-intro"><span>🎓 آموزش تعاملی تألیفی رفیق‌یار</span><h3>آموزش آنلاین پایه '+['','اول','دوم','سوم','چهارم','پنجم','ششم','هفتم'][g]+'</h3><p>درس کوتاه، تمرین پیشنهادی، آزمون چهارگزینه‌ای و ثبت پیشرفت. این محتوا آموزشی و تألیفی است و جایگزین کتاب رسمی مدرسه نیست.</p><div class="ry-curriculum-progress"><b>پیشرفت تو</b><span>'+p.done+' از '+p.total+' درس · '+p.percent+'٪</span><div><i style="width:'+p.percent+'%"></i></div></div></div><div class="ry-curriculum-subjects">'+DATA.find(x=>x.grade===g).subjects.map(s=>{const d=s.lessons.filter((_,i)=>read(g).has(s.id+':'+i)).length;return '<button type="button" class="ry-curriculum-subject" data-c-subject="'+s.id+'"><span>'+s.icon+'</span><b>'+esc(s.name)+'</b><small>'+d+' از '+s.lessons.length+' درس تکمیل‌شده</small><i>›</i></button>';}).join('')+'</div></div>';modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';loadOfficialBookIndex(g);loadGradeOfflineBooks(g);}
+function open(g){state.grade=g;state.subject=null;state.lesson=null;state.selectedOfficialBook=null;const p=progress(g);list.dataset.grade=String(g);list.innerHTML='<div class="ry-curriculum-home"><div class="ry-curriculum-intro"><span>🎓 آموزش تعاملی تألیفی رفیق‌یار</span><h3>آموزش آنلاین پایه '+['','اول','دوم','سوم','چهارم','پنجم','ششم','هفتم'][g]+'</h3><p>درس کوتاه، تمرین پیشنهادی، آزمون چهارگزینه‌ای و ثبت پیشرفت. این محتوا آموزشی و تألیفی است و جایگزین کتاب رسمی مدرسه نیست.</p><div class="ry-curriculum-progress"><b>پیشرفت تو</b><span>'+p.done+' از '+p.total+' درس · '+p.percent+'٪</span><div><i style="width:'+p.percent+'%"></i></div></div></div><div class="ry-curriculum-subjects">'+DATA.find(x=>x.grade===g).subjects.map(s=>{const d=s.lessons.filter((_,i)=>read(g).has(s.id+':'+i)).length;return '<button type="button" class="ry-curriculum-subject" data-c-subject="'+s.id+'"><span>'+s.icon+'</span><b>'+esc(s.name)+'</b><small>'+d+' از '+s.lessons.length+' درس تکمیل‌شده</small><i>›</i></button>';}).join('')+'</div></div>';modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';loadOfficialBookIndex(g);loadGradeOfflineBooks(g);}
 async function loadOfficialBookIndex(g){
  const host=list.querySelector('.ry-curriculum-home');if(!host)return;
  const section=document.createElement('section');section.className='ry-official-book-index';
@@ -189,6 +189,7 @@ async function loadOfficialBookIndex(g){
    card.append(title,stateLabel);
    card.addEventListener('click',()=>{
     const subjectId=book.subject_id==='english'?'en':book.subject_id;
+    state.selectedOfficialBook=book;
     let gradeData=DATA.find(x=>x.grade===g);
     if(!gradeData){status.textContent='ساختار آموزشی این پایه هنوز آماده نیست.';return;}
     const available=gradeData.subjects.some(x=>x.id===subjectId);
@@ -256,7 +257,7 @@ function subject(id){
  ['exams','🎓','آزمون‌های فصل و امتحان','آزمون جمع‌بندی برای سنجش یادگیری'],
  ['tutor','🤖','پرسش از یارآموز','پرسیدن سؤال درباره همین درس']
  ];
- list.innerHTML='<button type="button" class="ry-g1-back" data-c-home>← بازگشت به انتخاب پایه</button><section class="ry-subject-hub"><div class="ry-subject-head"><span>'+s.icon+'</span><div><h3>'+esc(s.name)+'</h3><p>پایه '+['','اول','دوم','سوم','چهارم','پنجم','ششم','هفتم'][state.grade]+' · '+esc(s.description)+'</p><small>'+done.size+' فعالیت آموزشی تکمیل‌شده</small></div></div><h4>از این بخش چه کاری می‌خواهی انجام بدهی؟</h4><div class="ry-subject-actions">'+actions.map(a=>'<button type="button" class="ry-subject-action" data-c-action="'+a[0]+'"><span>'+a[1]+'</span><b>'+a[2]+'</b><small>'+a[3]+'</small><i>‹</i></button>').join('')+'</div></section>';
+ list.innerHTML='<button type="button" class="ry-g1-back" data-c-home>← بازگشت به انتخاب پایه</button><section class="ry-subject-hub"><div class="ry-subject-head"><span>'+s.icon+'</span><div><h3>'+esc(state.selectedOfficialBook?state.selectedOfficialBook.official_title:s.name)+'</h3><p>پایه '+['','اول','دوم','سوم','چهارم','پنجم','ششم','هفتم'][state.grade]+' · '+(state.selectedOfficialBook?'امکانات کتاب انتخاب‌شده':'آموزش تکمیلی و تعاملی رفیق‌یار')+'</p><small>محتوای تألیفی رفیق‌یار از کتاب رسمی جدا نگه داشته می‌شود.</small><small>'+done.size+' فعالیت آموزشی تکمیل‌شده</small></div></div><h4>از این بخش چه کاری می‌خواهی انجام بدهی؟</h4><div class="ry-subject-actions">'+actions.map(a=>'<button type="button" class="ry-subject-action" data-c-action="'+a[0]+'"><span>'+a[1]+'</span><b>'+a[2]+'</b><small>'+a[3]+'</small><i>‹</i></button>').join('')+'</div></section>';
 }
 async function subjectAction(action){
  const s=DATA.find(x=>x.grade===state.grade).subjects.find(x=>x.id===state.subject);
