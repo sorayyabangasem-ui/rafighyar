@@ -837,10 +837,30 @@ async function renderOfficialBookIndex(grade){
  const note=document.createElement('p');note.textContent='این عنوان‌ها از ساختار فعلی رفیق‌یار ثبت شده‌اند و پیش از انتشار باید با نسخه رسمی ۱۴۰۵–۱۴۰۶ تطبیق داده شوند.';
  const status=document.createElement('p');status.textContent='در حال دریافت فهرست…';section.append(heading,note,status);panel.appendChild(section);
  try{
-  const {data,error}=await supabaseClient.from('ry_curriculum_books').select('official_title,status,is_official_verified,sort_order').eq('grade_id',grade).eq('curriculum_year','1405-1406').order('sort_order');
+  const {data,error}=await supabaseClient.from('ry_curriculum_books').select('id,subject_id,official_title,status,is_official_verified,sort_order').eq('grade_id',grade).eq('curriculum_year','1405-1406').order('sort_order');
   if(error)throw error;status.remove();
   if(!data||!data.length){const empty=document.createElement('p');empty.textContent='هنوز کتابی ثبت نشده است.';section.appendChild(empty);return;}
-  data.forEach(book=>{const card=document.createElement('div');card.className='ry-official-book-card';const title=document.createElement('b');title.textContent=book.official_title;const label=document.createElement('small');label.textContent=book.status==='published'&&book.is_official_verified?'آماده مطالعه':'در انتظار تطبیق و بارگذاری';card.append(title,label);section.appendChild(card);});
+  data.forEach(book=>{
+   const card=document.createElement('div');card.className='ry-official-book-card';
+   const title=document.createElement('b');title.textContent=book.official_title;
+   const label=document.createElement('small');label.textContent=book.status==='published'&&book.is_official_verified?'آماده مطالعه':'در انتظار تطبیق و بارگذاری';
+   card.append(title,label);
+   if(book.status==='published'&&book.is_official_verified){
+    const open=document.createElement('button');open.type='button';open.textContent='مطالعه کتاب';
+    const offline=document.createElement('button');offline.type='button';offline.textContent='ذخیره آفلاین';
+    const message=document.createElement('small');
+    async function getFileUrl(){
+     const {data:file,error:fileError}=await supabaseClient.from('ry_curriculum_files').select('storage_bucket,storage_path,title').eq('book_id',book.id).eq('file_kind','official_book_pdf').eq('status','published').maybeSingle();
+     if(fileError)throw fileError;if(!file||!file.storage_path)throw new Error('فایل PDF منتشرشده ثبت نشده است.');
+     const {data:signed,error:signedError}=await supabaseClient.storage.from(file.storage_bucket).createSignedUrl(file.storage_path,3600);
+     if(signedError)throw signedError;return {url:signed.signedUrl,file};
+    }
+    open.addEventListener('click',async()=>{open.disabled=true;try{const result=await getFileUrl();showReader(result.url,result.file.title||book.official_title);}catch(err){message.textContent=err.message||err;}finally{open.disabled=false;}});
+    offline.addEventListener('click',async()=>{offline.disabled=true;message.textContent='در حال دریافت و ذخیره PDF…';try{const result=await getFileUrl();const response=await fetch(result.url);if(!response.ok)throw new Error('دریافت PDF ناموفق بود.');const blob=await response.blob();await saveOfflinePdf(new File([blob],(result.file.title||book.official_title)+'.pdf',{type:'application/pdf'}));message.textContent='کتاب برای مطالعه بدون اینترنت ذخیره شد.';await renderOfflineBooks();}catch(err){message.textContent=err.message||err;}finally{offline.disabled=false;}});
+    card.append(open,offline,message);
+   }
+   section.appendChild(card);
+  });
  }catch(err){status.textContent='فهرست کتاب‌ها دریافت نشد: '+(err.message||err);}
 }
 async function saveOfflinePdf(file){if(!file||(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf')){throw new Error('فقط فایل PDF قابل ذخیره است.');}if(file.size<8)throw new Error('فایل انتخاب‌شده خالی یا ناقص است.');if(file.size>100*1024*1024)throw new Error('حجم هر کتاب باید کمتر از ۱۰۰ مگابایت باشد.');const signature=await file.slice(0,5).text();if(signature!=='%PDF-')throw new Error('محتوای فایل PDF معتبر نیست؛ فایل اصلی کتاب را انتخاب کن.');if(navigator.storage&&navigator.storage.estimate){const estimate=await navigator.storage.estimate();const free=(estimate.quota||0)-(estimate.usage||0);if(free&&file.size>free-1024*1024)throw new Error('فضای خالی مرورگر کافی نیست؛ چند فایل را حذف کن و دوباره تلاش کن.');if(navigator.storage.persist){try{await navigator.storage.persist();}catch(e){}}}const db=await openBookDB();const item={id:'g'+list.dataset.grade+'-'+Date.now()+'-'+Math.random().toString(36).slice(2),grade:Number(list.dataset.grade),name:file.name,size:file.size,blob:file,savedAt:Date.now()};await new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put(item);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
