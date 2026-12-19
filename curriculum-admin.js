@@ -42,7 +42,10 @@ upload.addEventListener('click',async()=>{
   say('بارگذاری انجام شد. فایل در فضای خصوصی قرار دارد؛ هنوز برای دانش‌آموز منتشر نشده و باید نسخه و ترتیب آن بررسی شود.');
   file.value='';await loadBooks();
  }catch(e){
-  if(uploaded){try{await supabaseClient.storage.from('ry-curriculum').remove([path]);}catch(_){}}
+  if(uploaded){
+   try{await supabaseClient.from('ry_curriculum_files').delete().eq('storage_path',path);}catch(_){}
+   try{await supabaseClient.storage.from('ry-curriculum').remove([path]);}catch(_){}
+  }
   say('بارگذاری کامل نشد: '+(e.message||e));
  }finally{upload.disabled=false;grade.disabled=false;book.disabled=false;}
 });
