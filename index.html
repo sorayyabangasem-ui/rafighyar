@@ -656,6 +656,14 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
 
 <section class="card" id="ryOnlineClassesPage" data-ry-page="online-classes">
  <div class="ry-school-hero"><span>🇮🇷 مدرسه آنلاین رفیق‌یار</span><h2>کتابخانه کتاب‌های رسمی آموزش‌وپرورش ایران</h2><p>مبنای این بخش، نسخه و برنامه درسی رسمی همان سال تحصیلی است. تا زمان تطبیق و تأیید هر پایه، محتوای تألیفی به‌عنوان کتاب مدرسه نمایش داده نمی‌شود.</p></div>
+ <section class="ry-tutor-card" id="ryTutorCard" aria-label="یارآموز هوشمند">
+  <div class="ry-tutor-head"><span class="ry-tutor-icon">🤖</span><div><b>یارآموز هوشمند رفیق‌یار</b><small>هر سؤالی داری بپرس؛ از درس تا دانستنی‌های عمومی</small></div></div>
+  <p class="ry-tutor-note">پایه‌ات را انتخاب کن تا پاسخ‌ها متناسب با سن و سطح درسی‌ات باشند. ربات تلاش می‌کند به‌جای دادن جواب آماده، موضوع را به تو یاد بدهد.</p>
+  <div class="ry-tutor-controls"><label>پایه تحصیلی <select id="ryTutorGrade"><option value="1">اول</option><option value="2">دوم</option><option value="3">سوم</option><option value="4">چهارم</option><option value="5">پنجم</option><option value="6">ششم</option><option value="7">هفتم</option></select></label><label>موضوع <select id="ryTutorSubject"><option>عمومی</option><option>ریاضی</option><option>علوم</option><option>فارسی و نگارش</option><option>مطالعات اجتماعی</option><option>زبان انگلیسی</option><option>دانستنی‌ها</option></select></label></div>
+  <div class="ry-tutor-chat" id="ryTutorChat" aria-live="polite"><div class="ry-tutor-message bot">سلام! من یارآموزم 🌱 هر سؤالی داری بنویس. با هم قدم‌به‌قدم یاد می‌گیریم.</div></div>
+  <form class="ry-tutor-form" id="ryTutorForm"><input id="ryTutorQuestion" maxlength="1200" autocomplete="off" placeholder="سؤالت را اینجا بنویس…" aria-label="سؤال برای یارآموز" required><button type="submit">ارسال</button></form>
+  <small class="ry-tutor-foot">پاسخ‌ها با هوش مصنوعی آنلاین تولید می‌شوند؛ ممکن است اشتباه باشند. اطلاعات شخصی خودت را در گفتگو ننویس.</small>
+ </section>
  <div class="ry-grade-grid" role="group" aria-label="انتخاب پایه تحصیلی">
   <button type="button" class="ry-grade-button active" data-ry-grade="1">پایه اول</button><button type="button" class="ry-grade-button" data-ry-grade="2">پایه دوم</button><button type="button" class="ry-grade-button" data-ry-grade="3">پایه سوم</button><button type="button" class="ry-grade-button" data-ry-grade="4">پایه چهارم</button><button type="button" class="ry-grade-button" data-ry-grade="5">پایه پنجم</button><button type="button" class="ry-grade-button" data-ry-grade="6">پایه ششم</button><button type="button" class="ry-grade-button" data-ry-grade="7">پایه هفتم</button><button type="button" class="ry-grade-button" data-ry-grade="8">پایه هشتم</button><button type="button" class="ry-grade-button" data-ry-grade="9">پایه نهم</button><button type="button" class="ry-grade-button" data-ry-grade="10">پایه دهم</button><button type="button" class="ry-grade-button" data-ry-grade="11">پایه یازدهم</button><button type="button" class="ry-grade-button" data-ry-grade="12">پایه دوازدهم</button>
  </div>
@@ -693,6 +701,25 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
 #ryOnlineClassesPage .ry-class-features{display:grid;gap:8px;margin-top:14px}
 #ryOnlineClassesPage .ry-class-features>div{display:grid;grid-template-columns:1fr auto;gap:3px 8px;padding:11px;border-radius:12px;background:#f1f6ff}
 #ryOnlineClassesPage .ry-class-features b{font-size:12px}#ryOnlineClassesPage .ry-class-features small{grid-column:1;line-height:1.7}#ryOnlineClassesPage .ry-class-features span{grid-column:2;grid-row:1/3;align-self:center;color:#8a6a24;font-size:10px;white-space:nowrap}
+
+#ryOnlineClassesPage .ry-tutor-card{background:#fff;border:1px solid #e5e8f5;border-radius:18px;padding:15px;margin:14px 0;color:#202544;box-shadow:0 5px 18px #28305a0b}
+#ryOnlineClassesPage .ry-tutor-head{display:flex;align-items:center;gap:10px}
+#ryOnlineClassesPage .ry-tutor-icon{width:43px;height:43px;display:grid;place-items:center;background:#eeedff;border-radius:14px;font-size:24px}
+#ryOnlineClassesPage .ry-tutor-head b{display:block;font-size:15px}
+#ryOnlineClassesPage .ry-tutor-head small,#ryOnlineClassesPage .ry-tutor-foot{display:block;color:#707792;font-size:10px;line-height:1.8}
+#ryOnlineClassesPage .ry-tutor-note{font-size:11px;line-height:1.9;color:#5d6380;margin:10px 0}
+#ryOnlineClassesPage .ry-tutor-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#ryOnlineClassesPage .ry-tutor-controls label{font-size:11px;color:#5e6480}
+#ryOnlineClassesPage .ry-tutor-controls select{display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #e1e4f0;border-radius:10px;background:#fafaff;color:#252943}
+#ryOnlineClassesPage .ry-tutor-chat{height:220px;overflow:auto;background:#f7f8fd;border-radius:13px;padding:10px;margin:12px 0;display:flex;flex-direction:column;gap:8px}
+#ryOnlineClassesPage .ry-tutor-message{max-width:90%;padding:9px 11px;border-radius:12px;font-size:12px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+#ryOnlineClassesPage .ry-tutor-message.bot{align-self:flex-start;background:#fff;border:1px solid #e8eaf4}
+#ryOnlineClassesPage .ry-tutor-message.user{align-self:flex-end;background:#eeedff;color:#3e369f}
+#ryOnlineClassesPage .ry-tutor-form{display:flex;gap:7px}
+#ryOnlineClassesPage .ry-tutor-form input{min-width:0;flex:1;border:1px solid #dfe2ef;border-radius:11px;padding:11px;font:inherit;font-size:12px}
+#ryOnlineClassesPage .ry-tutor-form button{border:0;border-radius:11px;background:#5146c8;color:#fff;padding:0 16px;font-weight:700}
+#ryOnlineClassesPage .ry-tutor-foot{margin-top:8px}
+@media(max-width:390px){#ryOnlineClassesPage .ry-tutor-controls{grid-template-columns:1fr}}
 </style>
 <style id="ry-offline-reader-style">
 #ryOnlineClassesPage .ry-reader-panel{padding:14px;border:1px solid #e3e7f4;border-radius:15px;background:#fff;display:grid;gap:9px}
@@ -3461,6 +3488,33 @@ update();start().then(async()=>{
  await loadLanguageProfile().catch(e=>{langEl('languageGate').textContent=window.rafighyarT('academyLoadError',{error:e.message});langEl('languageStatus').textContent=window.rafighyarT('academyConnectionError');});
  await loadTurkishProfile().catch(e=>{trEl('turkishGate').textContent=window.rafighyarT('turkishLoadError',{error:e.message});trEl('turkishStatus').textContent=window.rafighyarT('turkishConnectionError');});
 });
+
+(()=> {
+ const card=document.getElementById('ryTutorCard'),form=document.getElementById('ryTutorForm');
+ if(!card||!form||card.dataset.wired==='1')return;card.dataset.wired='1';
+ const chat=card.querySelector('#ryTutorChat'),input=card.querySelector('#ryTutorQuestion'),send=form.querySelector('button');
+ const say=(message,who='bot')=>{const node=document.createElement('div');node.className='ry-tutor-message '+who;node.textContent=String(message);chat.appendChild(node);chat.scrollTop=chat.scrollHeight;};
+ let lastSent=0;
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();const question=input.value.trim();if(!question||send.disabled)return;
+  if(Date.now()-lastSent<2500){say('برای جلوگیری از ارسال پشت‌سرهم، چند لحظه صبر کن.');return;}
+  lastSent=Date.now();const grade=Number(card.querySelector('#ryTutorGrade').value),subject=card.querySelector('#ryTutorSubject').value;
+  say(question,'user');input.value='';send.disabled=true;send.textContent='در حال پاسخ…';
+  try{
+   const {data,error}=await supabaseClient.functions.invoke('rafighyar-library-ai',{body:{mode:'tutor',question,grade,subject}});
+   if(error)throw error;if(!data?.answer)throw new Error(data?.error||'پاسخی دریافت نشد.');
+   say(data.answer);
+  }catch(error){
+   let message=String(error?.message||'ارتباط برقرار نشد.');
+   try{if(error?.context?.json){const detail=await error.context.json();message=String(detail?.error||detail?.message||message);}}catch(_){}
+   if(/AI_KEY_MISSING|کلید OpenRouter/.test(message))message='سرویس هوش مصنوعی هنوز کلید فعال ندارد؛ باید تنظیم امن سرور تکمیل شود.';
+   else if(/429|rate limit|Too Many Requests/i.test(message))message='سهمیه رایگان سرویس فعلاً محدود شده؛ کمی بعد دوباره تلاش کن.';
+   else if(/401|JWT|auth/i.test(message))message='برای استفاده از یارآموز، ابتدا وارد رفیق‌یار شو و دوباره تلاش کن.';
+   else message='فعلاً پاسخ دریافت نشد: '+message.slice(0,180);
+   say(message);console.warn('RafighYar tutor error:',error);
+  }finally{send.disabled=false;send.textContent='ارسال';input.focus();}
+ });
+})();
 </script>
 
 <script>
