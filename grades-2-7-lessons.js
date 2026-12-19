@@ -151,12 +151,7 @@ L('صفت تفضیلی','برای مقایسه دو چیز از صفت تفضی�
 ])
 ])
 ];
-const OFFICIAL_CHAPTERS={
-  2:{math:['عدد و رقم','جمع و تفریق اعداد دو رقمی','اشکال هندسی','عددهای سه رقمی','اندازه‌گیری','جمع و تفریق اعداد سه رقمی','کسر و احتمال','آمار و نمودار']},
-  3:{math:['الگوها','عددهای چهار رقمی','عددهای کسری','ضرب و تقسیم','محیط و مساحت','جمع و تفریق','آمار و احتمال','ضرب عددها']},
-  5:{math:['عددنویسی و الگوها','کسر','نسبت، تناسب و درصد','تقارن و چندضلعی‌ها','عددهای اعشاری','اندازه‌گیری','آمار و احتمال']},
-  6:{math:['عدد و الگوهای عددی','کسر','اعداد اعشاری','تقارن و مختصات','اندازه‌گیری','تناسب و درصد','تقریب']}
-};
+// Official chapter titles are intentionally empty until matched against the exact 1405-1406 textbook edition.\nconst OFFICIAL_CHAPTERS={};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const key=g=>'ryCurriculumG'+g+'CompletedV1';
 const read=g=>{try{return new Set(JSON.parse(localStorage.getItem(key(g))||'[]'));}catch(_){return new Set();}};
@@ -186,7 +181,7 @@ function subjectAction(action){
  if(action==='chapters'){
   const chapters=(OFFICIAL_CHAPTERS[state.grade]||{})[s.id];
   list.innerHTML='<button type="button" class="ry-g1-back" data-c-subject>← بازگشت به امکانات کتاب</button><h3 class="ry-g1-book-title">📚 فهرست فصل‌های '+esc(s.name)+'</h3>'+
-   (chapters?'<p class="ry-g1-intro">عنوان‌ها و ترتیب فصل‌ها بر پایه فهرست منتشرشده در منابع آموزشی سازمان پژوهش و شبکه رشد ثبت شده‌اند. تطبیق با چاپ سال تحصیلی جاری پیش از انتشار نهایی لازم است.</p>'+chapters.map((name,i)=>'<section class="ry-chapter"><h4>فصل '+(i+1)+' · '+esc(name)+'</h4><p class="ry-chapter-note">بانک درس، تمرین و آزمون این فصل هنوز با صفحه‌به‌صفحه کتاب رسمی تطبیق داده نشده است؛ محتوای تألیفی فعلی به‌اشتباه به این فصل متصل نمی‌شود.</p></section>').join(''):'<div class="ry-official-book-card"><p>برای این پایه و درس هنوز فهرست فصل‌های نسخه رسمی کتاب با منبع قابل‌تأیید وارد نشده است. به‌جای ساختن فصل‌های حدسی، این بخش تا دریافت و تطبیق فهرست رسمی خالی می‌ماند.</p></div>');
+   (chapters?'<p class="ry-g1-intro">عنوان‌ها و ترتیب فصل‌ها بر پایه فهرست منتشرشده در منابع آموزشی سازمان پژوهش و شبکه رشد ثبت شده‌اند. تطبیق با چاپ سال تحصیلی جاری پیش از انتشار نهایی لازم است.</p>'+chapters.map((name,i)=>'<section class="ry-chapter"><h4>فصل '+(i+1)+' · '+esc(name)+'</h4><p class="ry-chapter-note">بانک درس، تمرین و آزمون این فصل هنوز با صفحه‌به‌صفحه کتاب رسمی تطبیق داده نشده است؛ محتوای تألیفی فعلی به‌اشتباه به این فصل متصل نمی‌شود.</p></section>').join(''):'<div class="ry-official-book-card"><p>زیرساخت فهرست فصل‌ها برای این پایه و درس آماده است، اما عنوان‌ها و ترتیب رسمی هنوز با نسخه چاپی ۱۴۰۵–۱۴۰۶ تطبیق داده نشده‌اند. تا زمان بررسی دقیق کتاب، فصل حدسی نمایش نمی‌دهیم.</p></div>');
   return;
  }
  if(action==='samples'||action==='exams'||action==='worksheets'){
