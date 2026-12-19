@@ -171,15 +171,15 @@ function open(g){state.grade=g;state.subject=null;state.lesson=null;state.select
 async function loadOfficialBookIndex(g){
  const host=list.querySelector('.ry-curriculum-home');if(!host)return;
  const section=document.createElement('section');section.className='ry-official-book-index';
- const heading=document.createElement('h4');heading.textContent='فهرست اولیه کتاب‌های این پایه';
- const note=document.createElement('p');note.textContent='این فهرست برای آماده‌سازی ثبت شده است؛ عنوان و وجود هر کتاب پیش از انتشار با نسخه رسمی ۱۴۰۵–۱۴۰۶ تطبیق داده می‌شود.';
+ const heading=document.createElement('h4');heading.textContent='کتاب‌های رسمی تأییدشده این پایه';
+ const note=document.createElement('p');note.textContent='فقط کتاب‌هایی نمایش داده می‌شوند که عنوان و نسخه آن‌ها برای سال تحصیلی ۱۴۰۵–۱۴۰۶ تأیید شده باشد.';
  const status=document.createElement('p');status.textContent='در حال دریافت فهرست کتاب‌ها…';
  section.append(heading,note,status);host.appendChild(section);
  try{
-  const {data,error}=await supabaseClient.from('ry_curriculum_books').select('subject_id,official_title,status,is_official_verified,sort_order').eq('grade_id',g).eq('curriculum_year','1405-1406').order('sort_order');
+  const {data,error}=await supabaseClient.from('ry_curriculum_books').select('subject_id,official_title,status,is_official_verified,sort_order').eq('grade_id',g).eq('curriculum_year','1405-1406').eq('status','published').eq('is_official_verified',true).order('sort_order');
   if(error)throw error;
   status.remove();
-  if(!data||!data.length){const empty=document.createElement('p');empty.textContent='هنوز کتابی برای این پایه ثبت نشده است.';section.appendChild(empty);return;}
+  if(!data||!data.length){const empty=document.createElement('p');empty.textContent='هنوز کتاب تأییدشده‌ای برای این پایه در رفیق‌یار منتشر نشده است؛ برای دیدن نسخه‌های رسمی به پایگاه کتاب‌های درسی آموزش‌وپرورش مراجعه کن.';const official=document.createElement('a');official.href='https://chap.sch.ir';official.target='_blank';official.rel='noopener';official.textContent='ورود به پایگاه رسمی کتاب‌های درسی';official.style.cssText='display:inline-block;margin:8px 0;padding:10px 14px;border-radius:10px;background:#5146c8;color:#fff;text-decoration:none';section.append(empty,official);return;}
   const grid=document.createElement('div');grid.className='ry-official-book-grid';
   data.forEach(book=>{
    const card=document.createElement('button');card.type='button';card.className='ry-official-book-card ry-official-book-select';
