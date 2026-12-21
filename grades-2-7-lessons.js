@@ -185,17 +185,15 @@ async function loadOfficialBookIndex(g){
    const card=document.createElement('button');card.type='button';card.className='ry-official-book-card ry-official-book-select';
    const title=document.createElement('b');title.textContent=book.official_title;
    const stateLabel=document.createElement('small');
-   stateLabel.textContent='عنوان رسمی تأیید شده · PDF رفیق‌یار هنوز متصل نشده';
+   stateLabel.textContent='لمس برای ورود به پایگاه رسمی همین کتاب · نام کتاب به‌صورت خودکار کپی می‌شود';
    card.append(title,stateLabel);
    card.addEventListener('click',()=>{
-    const subjectMap={fa_read:'fa',fa_write:'writing',math:'math',world:'world_supplement',quran:'quran',art:'art_supplement',movement:'movement_supplement',english:'en'};
-    const subjectId=subjectMap[book.subject_id]||book.subject_id;
-    state.selectedOfficialBook=book;
-    let gradeData=DATA.find(x=>x.grade===g);
-    if(!gradeData){status.textContent='ساختار آموزشی این پایه هنوز آماده نیست.';return;}
-    const available=gradeData.subjects.some(x=>x.id===subjectId);
-    if(!available){gradeData.subjects.push(S(subjectId,book.official_title||'کتاب درسی','📘','امکانات و محتوای تأییدشده این کتاب',[]));}
-    subject(subjectId);
+    const officialUrl='https://chap.oerp.ir/';
+    try{
+     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(book.official_title||'');
+    }catch(_){}
+    const opened=window.open(officialUrl,'_blank','noopener');
+    if(!opened)window.location.href=officialUrl;
    });
    grid.appendChild(card);
   });
