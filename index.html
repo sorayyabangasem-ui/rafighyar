@@ -4250,5 +4250,67 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
 <script src="./advanced-learning.js"></script>
 <script src="./online-classroom-admin.js"></script>
 <script src="./curriculum-admin.js"></script>
+
+<style id="ry-bottom-nav-redesign-v1">
+/* Main navigation: spacious two-row grid, readable labels and clear active state. */
+.ry-main{padding-bottom:174px!important}
+.ry-bottom-nav{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-rows:minmax(58px,auto)!important;
+  gap:7px!important;
+  padding:10px max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))!important;
+  background:rgba(255,255,255,.97)!important;
+  border-top:1px solid #e5e8f4!important;
+  box-shadow:0 -8px 28px rgba(35,45,90,.12)!important;
+  backdrop-filter:blur(18px)!important;
+}
+.ry-bottom-nav button,
+.ry-bottom-nav #ryAdminNavButton,
+.ry-bottom-nav #ryAdminNavButton[hidden]{
+  display:flex!important;visibility:visible!important;opacity:1!important;
+  position:relative!important;z-index:1!important;pointer-events:auto!important;
+  flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:5px!important;min-width:0!important;width:100%!important;min-height:58px!important;
+  padding:7px 4px!important;margin:0!important;
+  border:1px solid transparent!important;border-radius:15px!important;
+  background:transparent!important;color:#68708c!important;
+  box-shadow:none!important;white-space:normal!important;
+}
+.ry-bottom-nav button>span{
+  display:grid!important;place-items:center!important;
+  min-height:25px!important;font-size:22px!important;line-height:1!important;
+  white-space:normal!important;
+}
+.ry-bottom-nav button>small{
+  display:block!important;width:100%!important;max-width:100%!important;
+  color:inherit!important;font-size:clamp(9px,2.7vw,11px)!important;
+  font-weight:700!important;line-height:1.35!important;
+  text-align:center!important;white-space:normal!important;
+  overflow-wrap:anywhere!important;word-break:normal!important;
+}
+.ry-bottom-nav button.ry-active,
+body.ry-dark .ry-bottom-nav button.ry-active{
+  color:#5146c8!important;background:#efedff!important;
+  border-color:#dcd8ff!important;box-shadow:0 3px 10px #5146c81a!important;
+}
+.ry-bottom-nav button[data-ry-go="profile"]{background:transparent!important;border-color:transparent!important}
+.ry-bottom-nav button[data-ry-go="profile"].ry-active{color:#fff!important;background:#5146c8!important;border-color:#5146c8!important}
+.ry-bottom-nav button .ry-nav-avatar{width:25px!important;height:25px!important;font-size:19px!important}
+@media(min-width:760px){
+ .ry-main{padding-bottom:35px!important}
+ .ry-bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-width:760px!important;
+   position:sticky!important;bottom:12px!important;margin:14px auto 0!important;
+   border:1px solid #e5e8f4!important;border-radius:20px!important}
+}
+@media(max-width:360px){
+ .ry-bottom-nav{gap:4px!important;padding-inline:6px!important}
+ .ry-bottom-nav button{min-height:55px!important;padding:6px 2px!important}
+ .ry-bottom-nav button>small{font-size:9px!important}
+}
+body.ry-dark .ry-bottom-nav{background:rgba(34,41,64,.97)!important;border-color:#39405a!important}
+body.ry-dark .ry-bottom-nav button{color:#c3c9dc!important}
+body.ry-dark .ry-bottom-nav button.ry-active{color:#fff!important;background:#5146c8!important;border-color:#5146c8!important}
+</style>
 </body>
 </html>
