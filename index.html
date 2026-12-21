@@ -376,6 +376,10 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
 #ryOverflowMenu button{display:flex!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;white-space:normal!important;overflow:visible!important;}
 #ryOverflowMenu button span{display:block!important;flex:1 1 auto!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;}
 </style>
+<style id="ry-advanced-learning-hide-legacy">
+#ryOnlineClassesPage>.ry-school-hero,#ryOnlineClassesPage>.ry-school-picker,#ryOnlineClassesPage>#ryGradeModal,#ryOnlineClassesPage>.ry-class-features,#ryOnlineClassesPage>.ry-language-back{display:none!important}
+#ryAdvancedLearningHome[hidden]{display:none!important}
+</style>
 </head>
 <body>
 <div id="ryWelcomeScreen" class="ry-welcome-screen" role="dialog" aria-modal="true" aria-labelledby="ryWelcomeTitle">
@@ -4243,6 +4247,7 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
 @media(max-width:350px){#ryOnlineClassesPage .ry-subject-actions{grid-template-columns:1fr}}
 </style></style>
 <script src="./online-classroom.js"></script>
+<script src="./advanced-learning.js"></script>
 <script src="./online-classroom-admin.js"></script>
 <script src="./curriculum-admin.js"></script>
 </body>
