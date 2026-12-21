@@ -188,7 +188,8 @@ async function loadOfficialBookIndex(g){
    stateLabel.textContent='عنوان رسمی تأیید شده · PDF رفیق‌یار هنوز متصل نشده';
    card.append(title,stateLabel);
    card.addEventListener('click',()=>{
-    const subjectId=book.subject_id==='english'?'en':book.subject_id;
+    const subjectMap={fa_read:'fa',fa_write:'writing',math:'math',world:'world_supplement',quran:'quran',art:'art_supplement',movement:'movement_supplement',english:'en'};
+    const subjectId=subjectMap[book.subject_id]||book.subject_id;
     state.selectedOfficialBook=book;
     let gradeData=DATA.find(x=>x.grade===g);
     if(!gradeData){status.textContent='ساختار آموزشی این پایه هنوز آماده نیست.';return;}
