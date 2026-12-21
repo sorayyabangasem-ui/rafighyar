@@ -172,20 +172,20 @@ async function loadOfficialBookIndex(g){
  const host=list.querySelector('.ry-curriculum-home');if(!host)return;
  const section=document.createElement('section');section.className='ry-official-book-index';
  const heading=document.createElement('h4');heading.textContent='کتاب‌های رسمی تأییدشده این پایه';
- const note=document.createElement('p');note.textContent='فقط کتاب‌هایی نمایش داده می‌شوند که عنوان و نسخه آن‌ها برای سال تحصیلی ۱۴۰۵–۱۴۰۶ تأیید شده باشد.';
+ const note=document.createElement('p');note.textContent='عنوان کتاب‌ها با فهرست رسمی کتاب‌های نونگاشت پایه اول تطبیق داده شده است. نمایش این عنوان به معنی اتصال PDF یا تأیید فصل‌ها و درس‌ها نیست.';
  const status=document.createElement('p');status.textContent='در حال دریافت فهرست کتاب‌ها…';
  section.append(heading,note,status);host.appendChild(section);
  try{
   const {data,error}=await supabaseClient.from('ry_curriculum_books').select('subject_id,official_title,status,is_official_verified,sort_order').eq('grade_id',g).eq('curriculum_year','1405-1406').eq('status','published').eq('is_official_verified',true).order('sort_order');
   if(error)throw error;
   status.remove();
-  if(!data||!data.length){const empty=document.createElement('p');empty.textContent='هنوز کتاب تأییدشده‌ای برای این پایه در رفیق‌یار منتشر نشده است؛ برای دیدن نسخه‌های رسمی به پایگاه کتاب‌های درسی آموزش‌وپرورش مراجعه کن.';const official=document.createElement('a');official.href='https://chap.sch.ir';official.target='_blank';official.rel='noopener';official.textContent='ورود به پایگاه رسمی کتاب‌های درسی';official.style.cssText='display:inline-block;margin:8px 0;padding:10px 14px;border-radius:10px;background:#5146c8;color:#fff;text-decoration:none';section.append(empty,official);return;}
+  if(!data||!data.length){const empty=document.createElement('p');empty.textContent='هنوز کتاب تأییدشده‌ای برای این پایه در رفیق‌یار منتشر نشده است؛ برای دیدن نسخه‌های رسمی به پایگاه کتاب‌های درسی آموزش‌وپرورش مراجعه کن.';const official=document.createElement('a');official.href='https://chap.oerp.ir';official.target='_blank';official.rel='noopener';official.textContent='ورود به پایگاه رسمی کتاب‌های درسی';official.style.cssText='display:inline-block;margin:8px 0;padding:10px 14px;border-radius:10px;background:#5146c8;color:#fff;text-decoration:none';section.append(empty,official);return;}
   const grid=document.createElement('div');grid.className='ry-official-book-grid';
   data.forEach(book=>{
    const card=document.createElement('button');card.type='button';card.className='ry-official-book-card ry-official-book-select';
    const title=document.createElement('b');title.textContent=book.official_title;
    const stateLabel=document.createElement('small');
-   stateLabel.textContent=book.status==='published'&&book.is_official_verified?'آماده مطالعه':book.status==='file_uploaded'?'فایل دریافت شده؛ در انتظار بررسی':'در انتظار تطبیق و بارگذاری';
+   stateLabel.textContent='عنوان رسمی تأیید شده · PDF رفیق‌یار هنوز متصل نشده';
    card.append(title,stateLabel);
    card.addEventListener('click',()=>{
     const subjectId=book.subject_id==='english'?'en':book.subject_id;
@@ -294,7 +294,7 @@ async function subjectAction(action){
    if(!book||book.status!=='published'||!book.is_official_verified){box.textContent='PDF تأییدشده این کتاب هنوز در کتابخانه رفیق‌یار منتشر نشده است. پس از بارگذاری و بررسی، کتاب از همین قسمت باز خواهد شد.';return;}
    const {data:file,error}=await supabaseClient.from('ry_curriculum_files').select('storage_bucket,storage_path,title,file_size_bytes,page_count').eq('book_id',book.id).eq('file_kind','official_book_pdf').eq('status','published').maybeSingle();
    if(error)throw error;
-   if(!file||!file.storage_path){box.textContent='مشخصات کتاب تأیید شده، اما فایل PDF منتشرشده برای آن پیدا نشد.';return;}
+   if(!file||!file.storage_path){box.replaceChildren();const msg=document.createElement('p');msg.textContent='عنوان این کتاب در فهرست رسمی پایه اول تأیید شده است؛ اما PDF آن هنوز در رفیق‌یار بارگذاری و بررسی نشده است.';const official=document.createElement('a');official.href='https://chap.oerp.ir';official.target='_blank';official.rel='noopener';official.textContent='دریافت نسخه رسمی از پایگاه کتاب‌های درسی سازمان پژوهش';official.style.cssText='display:inline-block;margin:8px 0;padding:10px 14px;border-radius:10px;background:#5146c8;color:#fff;text-decoration:none';box.append(msg,official);return;}
    const {data:signed,error:signedError}=await supabaseClient.storage.from(file.storage_bucket).createSignedUrl(file.storage_path,3600);
    if(signedError)throw signedError;
    box.replaceChildren();
