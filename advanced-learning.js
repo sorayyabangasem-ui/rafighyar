@@ -1,5 +1,45 @@
 (()=>{'use strict';
 const root=document.getElementById('ryOnlineClassesPage');if(!root||root.dataset.advancedLearning==='1')return;root.dataset.advancedLearning='1';
+root.insertAdjacentHTML('afterbegin', `
+ <div id="ryAdvancedLearningHome" class="ryal-home">
+  <div class="ryal-hero"><div><span>🤖 دستیار آموزشی رفیق‌یار</span><h2>یادگیری پیشرفته</h2><p>بپرس، تمرین کن، عکس سؤال بفرست و قدم‌به‌قدم یاد بگیر.</p></div></div>
+  <label class="ryal-grade-label">پایه تحصیلی
+   <select id="ryAdvancedGrade"><option value="1">پایه اول</option><option value="2">پایه دوم</option><option value="3">پایه سوم</option><option value="4">پایه چهارم</option><option value="5">پایه پنجم</option><option value="6">پایه ششم</option><option value="7">پایه هفتم</option><option value="8">پایه هشتم</option><option value="9">پایه نهم</option></select>
+  </label>
+  <div class="ryal-grid">
+   <button type="button" data-ryal-open="tutor"><b>💬 از من بپرس</b><small>پرسش و پاسخ درسی</small></button>
+   <button type="button" data-ryal-open="image"><b>📷 حل سؤال با عکس</b><small>عکس سؤال را بفرست</small></button>
+   <button type="button" data-ryal-open="homework"><b>✍️ کمک به تکالیف</b><small>حل مرحله‌به‌مرحله</small></button>
+   <button type="button" data-ryal-open="topic"><b>📚 آموزش موضوعی</b><small>یادگیری یک مبحث</small></button>
+   <button type="button" data-ryal-open="worksheet"><b>📝 ساخت کاربرگ</b><small>تمرین قابل چاپ</small></button>
+   <button type="button" data-ryal-open="quiz"><b>🎯 آزمون هوشمند</b><small>آزمون چهارگزینه‌ای</small></button>
+  </div>
+ </div>
+ <section data-ryal-panel="tutor" hidden class="ryal-panel"><button type="button" data-ryal-home>← بازگشت</button><h3>از من بپرس</h3><div id="ryalTutorMount"></div></section>
+ <section data-ryal-panel="image" hidden class="ryal-panel"><button type="button" data-ryal-home>← بازگشت</button><h3>حل سؤال با عکس</h3><p>یک عکس واضح از سؤال انتخاب کن.</p><textarea id="ryalImageNote" placeholder="اگر توضیحی داری اینجا بنویس…"></textarea><input id="ryalQuestionImage" type="file" accept="image/*"><div id="ryalImagePreview"></div><button type="button" id="ryalImageSend" disabled>بررسی عکس و توضیح سؤال</button><div id="ryalImageResult" aria-live="polite"></div></section>
+ <section data-ryal-panel="homework" hidden class="ryal-panel"><button type="button" data-ryal-home>← بازگشت</button><h3>کمک به تکالیف</h3><select id="ryalHomeworkSubject"><option>ریاضی</option><option>علوم</option><option>فارسی</option><option>مطالعات اجتماعی</option><option>زبان انگلیسی</option></select><textarea id="ryalHomeworkQuestion" placeholder="صورت تکلیف را بنویس…"></textarea><button type="button" id="ryalHomeworkSend">راهنمایی کن</button><div id="ryalHomeworkResult" aria-live="polite"></div></section>
+ <section data-ryal-panel="topic" hidden class="ryal-panel"><button type="button" data-ryal-home>← بازگشت</button><h3>آموزش موضوعی</h3><select id="ryalTopicSubject"><option>ریاضی</option><option>علوم</option><option>فارسی</option><option>مطالعات اجتماعی</option><option>زبان انگلیسی</option></select><textarea id="ryalTopic" placeholder="چه موضوعی را می‌خواهی یاد بگیری؟"></textarea><button type="button" id="ryalTopicSend">شروع آموزش</button><div id="ryalTopicResult" aria-live="polite"></div></section>
+ <section data-ryal-panel="worksheet" hidden class="ryal-panel"><button type="button" data-ryal-home>← بازگشت</button><h3>ساخت کاربرگ</h3><select id="ryalWorksheetSubject"><option>ریاضی</option><option>علوم</option><option>فارسی</option><option>مطالعات اجتماعی</option><option>زبان انگلیسی</option></select><input id="ryalWorksheetTopic" placeholder="موضوع کاربرگ (اختیاری)"><label>تعداد سؤال <select id="ryalWorksheetCount"><option value="5">۵</option><option value="10">۱۰</option><option value="15">۱۵</option></select></label><button type="button" id="ryalWorksheetSend">ساخت کاربرگ</button><div id="ryalWorksheetResult" aria-live="polite"></div></section>
+ <section data-ryal-panel="quiz" hidden class="ryal-panel"><button type="button" data-ryal-home>← بازگشت</button><h3>آزمون هوشمند</h3><select id="ryalQuizSubject"><option>ریاضی</option><option>علوم</option><option>فارسی</option><option>مطالعات اجتماعی</option><option>زبان انگلیسی</option></select><input id="ryalQuizTopic" placeholder="موضوع آزمون (اختیاری)"><label>تعداد سؤال <select id="ryalQuizCount"><option value="5">۵</option><option value="10">۱۰</option><option value="15">۱۵</option></select></label><button type="button" id="ryalQuizSend">شروع آزمون</button><div id="ryalQuizResult" aria-live="polite"></div></section>
+ <style id="ryal-dynamic-style">
+ #ryOnlineClassesPage .ryal-home,#ryOnlineClassesPage .ryal-panel{margin:12px 0;padding:16px;border:1px solid #e4e7f0;border-radius:18px;background:var(--card-bg,#fff);color:var(--text-color,inherit)}
+ #ryOnlineClassesPage .ryal-hero{padding:18px;border-radius:15px;background:linear-gradient(135deg,#e8edff,#f1eaff);color:#222}
+ #ryOnlineClassesPage .ryal-hero h2{margin:8px 0;font-size:22px}#ryOnlineClassesPage .ryal-hero p{margin:0;line-height:1.8}
+ #ryOnlineClassesPage .ryal-grade-label{display:flex;align-items:center;gap:10px;margin:14px 0;font-weight:700}
+ #ryOnlineClassesPage .ryal-grade-label select,#ryOnlineClassesPage .ryal-panel select,#ryOnlineClassesPage .ryal-panel input,#ryOnlineClassesPage .ryal-panel textarea{max-width:100%;padding:11px;border:1px solid #d9deea;border-radius:10px;background:var(--input-bg,#fff);color:inherit}
+ #ryOnlineClassesPage .ryal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #ryOnlineClassesPage .ryal-grid button{padding:15px;text-align:right;border:1px solid #e1e5ef;border-radius:14px;background:var(--card-bg,#fff);color:inherit}
+ #ryOnlineClassesPage .ryal-grid b,#ryOnlineClassesPage .ryal-grid small{display:block}#ryOnlineClassesPage .ryal-grid small{margin-top:6px;opacity:.7}
+ #ryOnlineClassesPage .ryal-panel{display:grid;gap:12px}#ryOnlineClassesPage .ryal-panel textarea{min-height:90px;width:100%;box-sizing:border-box}
+ #ryOnlineClassesPage .ryal-panel>button:not([data-ryal-home]){padding:12px;border:0;border-radius:10px;background:#5146c8;color:#fff}
+ #ryOnlineClassesPage .ryal-panel [data-ryal-home]{justify-self:start;border:0;background:transparent;color:inherit}
+ #ryOnlineClassesPage #ryalImagePreview img{max-width:100%;max-height:240px;border-radius:12px}
+ #ryOnlineClassesPage .ryal-quiz-question{margin:12px 0;padding:12px;border:1px solid #ddd;border-radius:12px}
+ #ryOnlineClassesPage .ryal-quiz-option{display:flex;gap:8px;padding:7px}
+ #ryOnlineClassesPage .ryal-worksheet-content{white-space:pre-wrap;line-height:2}
+ #ryOnlineClassesPage .ryal-worksheet-actions{display:flex;gap:8px;flex-wrap:wrap}
+ @media(max-width:360px){#ryOnlineClassesPage .ryal-grid{grid-template-columns:1fr}}
+ </style>`);
 const $=id=>root.querySelector('#'+id),panels=[...root.querySelectorAll('[data-ryal-panel]')],home=$('ryAdvancedLearningHome');
 const grade=$('ryAdvancedGrade'),legacyGrade=$('rySchoolGrade'),tutor=$('ryTutorCard'),mount=$('ryalTutorMount');
 if(tutor&&mount)mount.appendChild(tutor);
