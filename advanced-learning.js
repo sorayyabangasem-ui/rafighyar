@@ -13,6 +13,8 @@ root.insertAdjacentHTML('afterbegin', `
    <button type="button" data-ryal-open="topic"><b>📚 آموزش موضوعی</b><small>یادگیری یک مبحث</small></button>
    <button type="button" data-ryal-open="worksheet"><b>📝 ساخت کاربرگ</b><small>تمرین قابل چاپ</small></button>
    <button type="button" data-ryal-open="quiz"><b>🎯 آزمون هوشمند</b><small>آزمون چهارگزینه‌ای</small></button>
+   <button type="button" data-ryal-open="library"><b>📚 کتابخانه درسی</b><small>کتاب‌ها و درس‌های پایه</small></button>
+   <button type="button" data-ryal-open="classroom"><b>🏫 کلاس‌های آموزشی</b><small>کلاس‌ها و تکالیف</small></button>
   </div>
  </div>
  <section data-ryal-panel="tutor" hidden class="ryal-panel"><button type="button" data-ryal-home>← بازگشت</button><h3>از من بپرس</h3><div id="ryalTutorMount"></div></section>
@@ -21,6 +23,8 @@ root.insertAdjacentHTML('afterbegin', `
  <section data-ryal-panel="topic" hidden class="ryal-panel"><button type="button" data-ryal-home>← بازگشت</button><h3>آموزش موضوعی</h3><select id="ryalTopicSubject"><option>ریاضی</option><option>علوم</option><option>فارسی</option><option>مطالعات اجتماعی</option><option>زبان انگلیسی</option></select><textarea id="ryalTopic" placeholder="چه موضوعی را می‌خواهی یاد بگیری؟"></textarea><button type="button" id="ryalTopicSend">شروع آموزش</button><div id="ryalTopicResult" aria-live="polite"></div></section>
  <section data-ryal-panel="worksheet" hidden class="ryal-panel"><button type="button" data-ryal-home>← بازگشت</button><h3>ساخت کاربرگ</h3><select id="ryalWorksheetSubject"><option>ریاضی</option><option>علوم</option><option>فارسی</option><option>مطالعات اجتماعی</option><option>زبان انگلیسی</option></select><input id="ryalWorksheetTopic" placeholder="موضوع کاربرگ (اختیاری)"><label>تعداد سؤال <select id="ryalWorksheetCount"><option value="5">۵</option><option value="10">۱۰</option><option value="15">۱۵</option></select></label><button type="button" id="ryalWorksheetSend">ساخت کاربرگ</button><div id="ryalWorksheetResult" aria-live="polite"></div></section>
  <section data-ryal-panel="quiz" hidden class="ryal-panel"><button type="button" data-ryal-home>← بازگشت</button><h3>آزمون هوشمند</h3><select id="ryalQuizSubject"><option>ریاضی</option><option>علوم</option><option>فارسی</option><option>مطالعات اجتماعی</option><option>زبان انگلیسی</option></select><input id="ryalQuizTopic" placeholder="موضوع آزمون (اختیاری)"><label>تعداد سؤال <select id="ryalQuizCount"><option value="5">۵</option><option value="10">۱۰</option><option value="15">۱۵</option></select></label><button type="button" id="ryalQuizSend">شروع آزمون</button><div id="ryalQuizResult" aria-live="polite"></div></section>
+ <section data-ryal-panel="library" hidden class="ryal-panel"><button type="button" data-ryal-home>← بازگشت</button><h3>کتابخانه درسی</h3><p>پایه را انتخاب کن تا کتاب‌ها و درس‌های همان پایه نمایش داده شوند.</p><div id="ryalLibraryMount"></div></section>
+ <section data-ryal-panel="classroom" hidden class="ryal-panel"><button type="button" data-ryal-home>← بازگشت</button><h3>کلاس‌های آموزشی</h3><div id="ryalClassroomMount"><p>در حال آماده‌سازی کلاس‌ها…</p></div></section>
  <style id="ryal-dynamic-style">
  #ryOnlineClassesPage .ryal-home,#ryOnlineClassesPage .ryal-panel{margin:12px 0;padding:16px;border:1px solid #e4e7f0;border-radius:18px;background:var(--card-bg,#fff);color:var(--text-color,inherit)}
  #ryOnlineClassesPage .ryal-hero{padding:18px;border-radius:15px;background:linear-gradient(135deg,#e8edff,#f1eaff);color:#222}
@@ -45,8 +49,13 @@ root.insertAdjacentHTML('afterbegin', `
 const $=id=>root.querySelector('#'+id),panels=[...root.querySelectorAll('[data-ryal-panel]')],home=$('ryAdvancedLearningHome');
 const grade=$('ryAdvancedGrade'),legacyGrade=$('rySchoolGrade'),tutor=$('ryTutorCard'),mount=$('ryalTutorMount');
 if(tutor&&mount)mount.appendChild(tutor);
+const libraryMount=$('ryalLibraryMount'),classroomMount=$('ryalClassroomMount');
+if(libraryMount){
+ ['.ry-school-hero','.ry-school-picker','#ryGradeModal'].forEach(selector=>{const node=root.querySelector(selector);if(node)libraryMount.appendChild(node);});
+}
+const classroomApp=root.querySelector('#ryClassroomApp');if(classroomApp&&classroomMount)classroomMount.appendChild(classroomApp);
 function show(name){home.hidden=!!name;panels.forEach(p=>p.hidden=p.dataset.ryalPanel!==name);if(!name){window.scrollTo({top:0,behavior:'smooth'});return;}window.scrollTo({top:root.getBoundingClientRect().top+window.scrollY-12,behavior:'smooth'});if(name==='tutor'&&tutor){tutor.dataset.aiMode='tutor';const tg=tutor.querySelector('#ryTutorGrade');if(tg)tg.value=grade.value;}}
-root.querySelectorAll('[data-ryal-open]').forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.ryalOpen;show(n);if(n==='topic')$('ryalTopic').focus();if(n==='homework')$('ryalHomeworkQuestion').focus();}));
+root.querySelectorAll('[data-ryal-open]').forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.ryalOpen;show(n);if(n==='topic')$('ryalTopic').focus();if(n==='homework')$('ryalHomeworkQuestion').focus();if(n==='library'&&legacyGrade){legacyGrade.value=grade.value;legacyGrade.dispatchEvent(new Event('change',{bubbles:true}));}}));
 root.querySelectorAll('[data-ryal-home]').forEach(b=>b.addEventListener('click',()=>show('')));
 grade.addEventListener('change',()=>{if(legacyGrade)legacyGrade.value=grade.value;const tg=tutor?.querySelector('#ryTutorGrade');if(tg)tg.value=grade.value;});
 if(legacyGrade){const saved=localStorage.getItem('ryAdvancedGrade');if(saved&&Number(saved)>=1&&Number(saved)<=9)grade.value=saved;legacyGrade.value=grade.value;grade.addEventListener('change',()=>localStorage.setItem('ryAdvancedGrade',grade.value));}
