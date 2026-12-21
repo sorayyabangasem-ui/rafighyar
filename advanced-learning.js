@@ -39,6 +39,8 @@ root.insertAdjacentHTML('afterbegin', `
  #ryOnlineClassesPage .ryal-worksheet-content{white-space:pre-wrap;line-height:2}
  #ryOnlineClassesPage .ryal-worksheet-actions{display:flex;gap:8px;flex-wrap:wrap}
  @media(max-width:360px){#ryOnlineClassesPage .ryal-grid{grid-template-columns:1fr}}
+ #ryOnlineClassesPage .ryal-home[hidden],#ryOnlineClassesPage .ryal-panel[hidden]{display:none!important}
+ #ryOnlineClassesPage>:not(.ryal-home):not(.ryal-panel):not(style){display:none!important}
  </style>`);
 const $=id=>root.querySelector('#'+id),panels=[...root.querySelectorAll('[data-ryal-panel]')],home=$('ryAdvancedLearningHome');
 const grade=$('ryAdvancedGrade'),legacyGrade=$('rySchoolGrade'),tutor=$('ryTutorCard'),mount=$('ryalTutorMount');
