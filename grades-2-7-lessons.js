@@ -149,7 +149,9 @@ S('en','انگلیسی','🔤','گذشته ساده و مقایسه صفت',[
 L('گذشته ساده','برای بیان کاری که در گذشته تمام شده از گذشته ساده استفاده می‌کنیم. بسیاری از فعل‌ها با افزودن ed ساخته می‌شوند؛ مانند play و played، اما برخی بی‌قاعده‌اند.','سه کار دیروزت را با فعل گذشته انگلیسی بنویس.','گذشته فعل watch کدام است؟',['watching','watches','watched','watch'],2,'برای فعل باقاعده watch، به پایان آن ed اضافه می‌شود.'),
 L('صفت تفضیلی','برای مقایسه دو چیز از صفت تفضیلی استفاده می‌کنیم؛ مانند taller یعنی بلندتر. در بسیاری از صفت‌های کوتاه، er اضافه می‌شود و than برای مقایسه می‌آید.','دو وسیله را با صفت کوتاه انگلیسی مقایسه کن.','کدام جمله درست است؟',['Ali is tall than Reza.','Ali is taller than Reza.','Ali taller Reza.','Ali is tallest than Reza.'],1,'ساختار مقایسه taller than است.')
 ])
-])
+]),
+G(8,[]),
+G(9,[])
 ];
 // Official chapter titles are intentionally empty until matched against the exact 1405-1406 textbook edition.\nconst OFFICIAL_CHAPTERS={};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -166,17 +168,17 @@ const state={grade:2,subject:null,lesson:null,answerMode:'with',selectedOfficial
 const root=document.getElementById('ryOnlineClassesPage');
 if(!root)return;
 const list=root.querySelector('#ryGradeBookList'),modal=root.querySelector('#ryGradeModal');
-function progress(g){const done=read(g).size,total=DATA.find(x=>x.grade===g).subjects.reduce((n,s)=>n+s.lessons.length,0);return {done,total,percent:Math.round(done/total*100)};}
-function open(g){state.grade=g;state.subject=null;state.lesson=null;state.selectedOfficialBook=null;const p=progress(g);list.dataset.grade=String(g);list.innerHTML='<div class="ry-curriculum-home"><div class="ry-curriculum-intro"><span>🎓 آموزش تعاملی تألیفی رفیق‌یار</span><h3>آموزش آنلاین پایه '+['','اول','دوم','سوم','چهارم','پنجم','ششم','هفتم'][g]+'</h3><p>درس کوتاه، تمرین پیشنهادی، آزمون چهارگزینه‌ای و ثبت پیشرفت. این محتوا آموزشی و تألیفی است و جایگزین کتاب رسمی مدرسه نیست.</p><div class="ry-curriculum-progress"><b>پیشرفت تو</b><span>'+p.done+' از '+p.total+' درس · '+p.percent+'٪</span><div><i style="width:'+p.percent+'%"></i></div></div></div><div class="ry-curriculum-subjects">'+DATA.find(x=>x.grade===g).subjects.map(s=>{const d=s.lessons.filter((_,i)=>read(g).has(s.id+':'+i)).length;return '<button type="button" class="ry-curriculum-subject" data-c-subject="'+s.id+'"><span>'+s.icon+'</span><b>'+esc(s.name)+'</b><small>'+d+' از '+s.lessons.length+' درس تکمیل‌شده</small><i>›</i></button>';}).join('')+'</div></div>';modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';loadOfficialBookIndex(g);loadGradeOfflineBooks(g);}
+function progress(g){const done=read(g).size,total=DATA.find(x=>x.grade===g).subjects.reduce((n,s)=>n+s.lessons.length,0);return {done,total,percent:total?Math.round(done/total*100):0};}
+function open(g){state.grade=g;state.subject=null;state.lesson=null;state.selectedOfficialBook=null;const p=progress(g);list.dataset.grade=String(g);list.innerHTML='<div class="ry-curriculum-home"><div class="ry-curriculum-intro"><span>🎓 آموزش تعاملی تألیفی رفیق‌یار</span><h3>آموزش آنلاین پایه '+['','اول','دوم','سوم','چهارم','پنجم','ششم','هفتم','هشتم','نهم'][g]+'</h3><p>درس کوتاه، تمرین پیشنهادی، آزمون چهارگزینه‌ای و ثبت پیشرفت. این محتوا آموزشی و تألیفی است و جایگزین کتاب رسمی مدرسه نیست.</p><div class="ry-curriculum-progress"><b>پیشرفت تو</b><span>'+p.done+' از '+p.total+' درس · '+p.percent+'٪</span><div><i style="width:'+p.percent+'%"></i></div></div></div><div class="ry-curriculum-subjects">'+DATA.find(x=>x.grade===g).subjects.map(s=>{const d=s.lessons.filter((_,i)=>read(g).has(s.id+':'+i)).length;return '<button type="button" class="ry-curriculum-subject" data-c-subject="'+s.id+'"><span>'+s.icon+'</span><b>'+esc(s.name)+'</b><small>'+d+' از '+s.lessons.length+' درس تکمیل‌شده</small><i>›</i></button>';}).join('')+'</div></div>';modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';loadOfficialBookIndex(g);loadGradeOfflineBooks(g);}
 async function loadOfficialBookIndex(g){
  const host=list.querySelector('.ry-curriculum-home');if(!host)return;
  const section=document.createElement('section');section.className='ry-official-book-index';
- const heading=document.createElement('h4');heading.textContent='کتاب‌های رسمی تأییدشده این پایه';
- const note=document.createElement('p');note.textContent='عنوان کتاب‌ها با فهرست رسمی کتاب‌های نونگاشت پایه اول تطبیق داده شده است. نمایش این عنوان به معنی اتصال PDF یا تأیید فصل‌ها و درس‌ها نیست.';
+ const heading=document.createElement('h4');heading.textContent='فهرست کتاب‌های درسی این پایه';
+ const note=document.createElement('p');note.textContent='کتاب‌های ثبت‌شده این پایه نمایش داده می‌شوند. موارد در انتظار بررسی هنوز تأیید نهایی رسمی یا PDF متصل‌شده ندارند.';
  const status=document.createElement('p');status.textContent='در حال دریافت فهرست کتاب‌ها…';
  section.append(heading,note,status);host.appendChild(section);
  try{
-  const {data,error}=await supabaseClient.from('ry_curriculum_books').select('subject_id,official_title,status,is_official_verified,sort_order').eq('grade_id',g).eq('curriculum_year','1405-1406').eq('status','published').eq('is_official_verified',true).order('sort_order');
+  const {data,error}=await supabaseClient.from('ry_curriculum_books').select('subject_id,official_title,status,is_official_verified,sort_order').eq('grade_id',g).eq('curriculum_year','1405-1406').order('sort_order');
   if(error)throw error;
   status.remove();
   if(!data||!data.length){const empty=document.createElement('p');empty.textContent='هنوز کتاب تأییدشده‌ای برای این پایه در رفیق‌یار منتشر نشده است؛ برای دیدن نسخه‌های رسمی به پایگاه کتاب‌های درسی آموزش‌وپرورش مراجعه کن.';const official=document.createElement('a');official.href='https://chap.oerp.ir';official.target='_blank';official.rel='noopener';official.textContent='ورود به پایگاه رسمی کتاب‌های درسی';official.style.cssText='display:inline-block;margin:8px 0;padding:10px 14px;border-radius:10px;background:#5146c8;color:#fff;text-decoration:none';section.append(empty,official);return;}
@@ -185,7 +187,7 @@ async function loadOfficialBookIndex(g){
    const card=document.createElement('button');card.type='button';card.className='ry-official-book-card ry-official-book-select';
    const title=document.createElement('b');title.textContent=book.official_title;
    const stateLabel=document.createElement('small');
-   stateLabel.textContent='لمس برای ورود به پایگاه رسمی همین کتاب · نام کتاب به‌صورت خودکار کپی می‌شود';
+   stateLabel.textContent=(book.is_official_verified&&book.status==='published'?'تأییدشده · ':'در انتظار تطبیق نهایی · ')+'لمس برای ورود به پایگاه رسمی و جست‌وجوی عنوان کتاب';
    card.append(title,stateLabel);
    card.addEventListener('click',()=>{
     const officialUrl='https://chap.oerp.ir/';
