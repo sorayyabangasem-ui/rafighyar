@@ -1089,7 +1089,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.con
  <button type="button" data-ry-go="settings"><span>⚙️</span><small data-ry-label="settings">تنظیمات</small></button>
  <button type="button" data-ry-go="profile"><span id="profileNavAvatar" class="ry-nav-avatar" aria-hidden="true">😎</span><small data-ry-label="profile">پروفایل</small></button>
  </nav>
- <footer>رفیق‌یار؛ هر روز یک قدم بهتر ✨</footer>
+ <footer class="ry-founder-footer" aria-label="بنیان‌گذار رفیق‌یار">
+ <div class="ry-founder-brand"><span class="ry-founder-mark" aria-hidden="true">R</span><span>رفیق‌یار</span></div>
+ <div class="ry-founder-credit"><span class="ry-founder-role">بنیان‌گذار و مالک رفیق‌یار</span><strong>مهندس قاسم ثریابند</strong><small>Founder &amp; Owner</small></div>
+ <div class="ry-founder-tagline">هر روز، یک قدم بهتر ✨</div>
+</footer>
 </main>
 <script>
 (()=> {
@@ -4311,6 +4315,22 @@ body.ry-dark .ry-bottom-nav button.ry-active{
 body.ry-dark .ry-bottom-nav{background:rgba(34,41,64,.97)!important;border-color:#39405a!important}
 body.ry-dark .ry-bottom-nav button{color:#c3c9dc!important}
 body.ry-dark .ry-bottom-nav button.ry-active{color:#fff!important;background:#5146c8!important;border-color:#5146c8!important}
+</style>
+
+<style id="ry-founder-identity-v1">
+.ry-founder-footer{display:flex;flex-direction:column;align-items:center;gap:8px;margin:22px 0 8px;padding:17px 12px 20px;border-top:1px solid #e3e6f2;text-align:center;color:#68708b}
+.ry-founder-brand{display:flex;align-items:center;gap:7px;color:#5146c8;font-size:13px;font-weight:800;letter-spacing:.1px}
+.ry-founder-mark{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:linear-gradient(140deg,#5146c8,#287fd0);color:#fff;font-size:13px;box-shadow:0 3px 8px #5146c825}
+.ry-founder-credit{display:flex;flex-direction:column;align-items:center;gap:3px}
+.ry-founder-role{font-size:11px;font-weight:700;color:#5d5a9e}
+.ry-founder-credit strong{font-size:14px;color:#252b49;letter-spacing:.1px}
+.ry-founder-credit small{font-size:10px;color:#8a90a5;letter-spacing:.3px}
+.ry-founder-tagline{font-size:10px;color:#9298aa}
+body.ry-dark .ry-founder-footer{border-color:#3a425d;color:#aab2c8}
+body.ry-dark .ry-founder-role{color:#b9b2ff}
+body.ry-dark .ry-founder-credit strong{color:#f0f2ff}
+body.ry-dark .ry-founder-credit small,body.ry-dark .ry-founder-tagline{color:#9ba4bc}
+@media(min-width:700px){.ry-founder-footer{margin-top:28px;padding-top:20px}}
 </style>
 </body>
 </html>
