@@ -103,7 +103,7 @@ try{if(studentName)studentName.value=localStorage.getItem(NAME_KEY)||'';}catch(_
 if(studentName)studentName.addEventListener('change',()=>{try{localStorage.setItem(NAME_KEY,studentName.value.trim());}catch(_){}});
 $('ryalHistoryClear').addEventListener('click',async()=>{try{localStorage.removeItem(HISTORY_KEY);}catch(_){}if(studentUserId&&client){const {error}=await client.from('ry_learning_activity').delete().eq('user_id',studentUserId);if(error){const note=document.querySelector('#ryOnlineClassesPage .ryal-student-note');if(note)note.textContent='سابقه این دستگاه پاک شد، اما پاک‌کردن نسخه حساب کاربری انجام نشد.';}}paintStudent();});
 paintStudent();syncStudentHistory();
-const tutorForm=$('ryTutorForm');if(tutorForm)tutorForm.addEventListener('submit',()=>{subjectForActivity=$('ryTutorSubject')?.value||'عمومی';const q=$('ryTutorQuestion')?.value?.trim();if(q)saveStudentActivity('tutor','پرسش درسی؛ '+q.slice(0,65));});
+const tutorForm=$('ryTutorForm');if(tutorForm)tutorForm.addEventListener('submit',()=>{subjectForActivity=$('ryTutorSubject')?.value||'عمومی';const q=$('ryTutorQuestion')?.value?.trim();if(q)saveStudentActivity('tutor','پرسش درسی؛ '+q.slice(0,65));},true);
 function renderInteractiveQuiz(out,raw){
  let quiz;try{const clean=String(raw).replace(/^\`\`\`(?:json)?\s*/i,'').replace(/\s*\`\`\`$/,'').trim();quiz=JSON.parse(clean);}catch(_){out.textContent=raw;return;}
  if(!Array.isArray(quiz.questions)||!quiz.questions.length){out.textContent=raw;return;}
