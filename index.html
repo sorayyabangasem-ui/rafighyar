@@ -691,7 +691,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
  </div>
  <section class="ry-tutor-card" id="ryTutorCard" aria-label="یارآموز هوشمند">
   <div class="ry-tutor-head"><span class="ry-tutor-icon">🤖</span><div><b>یارآموز هوشمند رفیق‌یار</b><small>هر سؤالی داری بپرس؛ قدم‌به‌قدم یاد می‌گیریم.</small></div></div>
-  <div class="ry-tutor-controls"><label class="ry-tutor-grade-hidden" aria-hidden="true">پایه <select id="ryTutorGrade"><option value="1">اول</option><option value="2">دوم</option><option value="3">سوم</option><option value="4">چهارم</option><option value="5">پنجم</option><option value="6">ششم</option><option value="7">هفتم</option><option value="8">هشتم</option><option value="9">نهم</option></select></label><label>موضوع <select id="ryTutorSubject"><option>ریاضی</option><option>علوم</option><option>فارسی</option><option>نگارش</option><option>مطالعات اجتماعی</option><option>زبان انگلیسی</option><option>دانستنی‌ها</option></select></label></div>
+  <div class="ry-tutor-controls"><label class="ry-tutor-grade-hidden" aria-hidden="true">پایه <select id="ryTutorGrade"><option value="1">اول</option><option value="2">دوم</option><option value="3">سوم</option><option value="4">چهارم</option><option value="5">پنجم</option><option value="6">ششم</option><option value="7">هفتم</option><option value="8">هشتم</option><option value="9">نهم</option></select></label><label>درس (اختیاری) <select id="ryTutorSubject"><option value="auto" selected>تشخیص خودکار</option><option>ریاضی</option><option>علوم</option><option>فارسی</option><option>نگارش</option><option>مطالعات اجتماعی</option><option>زبان انگلیسی</option><option>دانستنی‌ها</option></select></label></div>
   <div class="ry-tutor-chat" id="ryTutorChat" aria-live="polite"><div class="ry-tutor-message bot">سلام! من یارآموزم 🌱 هر سؤالی داری بنویس. با هم قدم‌به‌قدم یاد می‌گیریم.</div></div>
   <form class="ry-tutor-form" id="ryTutorForm"><input id="ryTutorQuestion" maxlength="1200" autocomplete="off" placeholder="سؤالت را اینجا بنویس…" aria-label="سؤال برای یارآموز" required><button type="submit">ارسال</button></form>
   <small class="ry-tutor-foot">پاسخ‌ها با هوش مصنوعی آنلاین تولید می‌شوند؛ ممکن است اشتباه باشند. اطلاعات شخصی خودت را در گفتگو ننویس.</small>
@@ -1169,8 +1169,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.con
   }catch(e){}
   return 'home';
  };
- // هر بار باز شدن برنامه از صفحه خانه شروع شود؛ صفحه قبلی بازیابی نشود.
- renderPage('home');
+ // پس از تازه‌سازی، آخرین صفحه اصلی بازگردانی شود.
+ renderPage(readSavedPage());
  // Persist the chosen tab at the moment of the tap, not after navigation handlers.
  document.addEventListener('click',event=>{
   const button=event.target instanceof Element?event.target.closest('[data-ry-go]'):null;
