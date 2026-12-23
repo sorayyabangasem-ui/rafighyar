@@ -691,7 +691,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
  </div>
  <section class="ry-tutor-card" id="ryTutorCard" aria-label="یارآموز هوشمند">
   <div class="ry-tutor-head"><span class="ry-tutor-icon">🤖</span><div><b>یارآموز هوشمند رفیق‌یار</b><small>هر سؤالی داری بپرس؛ قدم‌به‌قدم یاد می‌گیریم.</small></div></div>
-  <div class="ry-tutor-controls"><label class="ry-tutor-grade-hidden" aria-hidden="true">پایه <select id="ryTutorGrade"><option value="1">اول</option><option value="2">دوم</option><option value="3">سوم</option><option value="4">چهارم</option><option value="5">پنجم</option><option value="6">ششم</option><option value="7">هفتم</option><option value="8">هشتم</option><option value="9">نهم</option></select></label><label>درس (اختیاری) <select id="ryTutorSubject"><option value="auto" selected>تشخیص خودکار</option><option>ریاضی</option><option>علوم</option><option>فارسی</option><option>نگارش</option><option>مطالعات اجتماعی</option><option>زبان انگلیسی</option><option>دانستنی‌ها</option></select></label></div>
+  
   <div class="ry-tutor-chat" id="ryTutorChat" aria-live="polite"><div class="ry-tutor-message bot">سلام! من یارآموزم 🌱 هر سؤالی داری بنویس. با هم قدم‌به‌قدم یاد می‌گیریم.</div></div>
   <form class="ry-tutor-form" id="ryTutorForm"><input id="ryTutorQuestion" maxlength="1200" autocomplete="off" placeholder="سؤالت را اینجا بنویس…" aria-label="سؤال برای یارآموز" required><button type="submit">ارسال</button></form>
   <small class="ry-tutor-foot">پاسخ‌ها با هوش مصنوعی آنلاین تولید می‌شوند؛ ممکن است اشتباه باشند. اطلاعات شخصی خودت را در گفتگو ننویس.</small>
@@ -3587,7 +3587,7 @@ update();start().then(async()=>{
  form.addEventListener('submit',async event=>{
   event.preventDefault();const question=input.value.trim();if(!question||send.disabled)return;
   if(Date.now()-lastSent<2500){say('برای جلوگیری از ارسال پشت‌سرهم، چند لحظه صبر کن.');return;}
-  lastSent=Date.now();const grade=Number(card.querySelector('#ryTutorGrade').value),subject=card.querySelector('#ryTutorSubject').value;
+  lastSent=Date.now();const grade=1,subject='عمومی';
   say(question,'user');input.value='';send.disabled=true;send.textContent='در حال پاسخ…';
   try{
    const {data,error}=await supabaseClient.functions.invoke('rafighyar-library-ai',{body:{mode:'tutor',question,grade,subject}});
