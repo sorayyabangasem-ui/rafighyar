@@ -30,7 +30,7 @@
    const map=new Map((players||[]).map(p=>[p.user_id,p]));
    $('ryStudyGroupRoomTitle').textContent='👥 '+g.name+' · '+g.subject;
    $('ryStudyGroupMembers').textContent='اعضا: '+(members||[]).map(m=>(map.get(m.user_id)?.username||'عضو')+(m.role==='owner'?' (سازنده)':'')).join('، ');
-   $('ryStudyGroupInviteBox').hidden=g.owner_id!==currentUser()?.id;$('ryStudyGroupsList').hidden=true;$('ryStudyGroupRoom').hidden=false;
+   $('ryStudyGroupInviteBox').hidden=false;$('ryStudyGroupsList').hidden=true;$('ryStudyGroupRoom').hidden=false;
    await loadMessages();if(channel)await db.removeChannel(channel);
    channel=db.channel('ry-study-group-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'ry_study_group_messages',filter:'group_id=eq.'+id},payload=>{if(payload.new.sender_id!==currentUser()?.id)appendMessage(payload.new,'عضو گروه');}).subscribe();
   }catch(e){status('باز کردن گروه ناموفق بود: '+(e.message||e));}
