@@ -1027,6 +1027,33 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.con
  <p class="lang-muted">پخش صوتی با قابلیت گفتار دستگاه انجام می‌شود؛ در دسترس بودن صدا و کیفیت آن به مرورگر و زبان انتخابی دستگاه بستگی دارد.</p>
 </section>
 
+<section class="card" data-ry-page="study-groups" id="ryStudyGroupsPage">
+ <h2>👥 گروه‌های تمرین درسی</h2>
+ <p class="note">گروه مستقل بساز، دوستانت را اضافه کن و با هم سؤال و جواب کنید.</p>
+ <div class="card" style="padding:14px">
+  <h3>➕ ساخت گروه جدید</h3>
+  <input id="ryStudyGroupName" type="text" maxlength="70" placeholder="نام گروه؛ مثلاً تمرین ریاضی">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+   <select id="ryStudyGroupSubject"><option>عمومی</option><option>ریاضی</option><option>علوم</option><option>فارسی</option><option>زبان انگلیسی</option><option>مطالعات اجتماعی</option></select>
+   <select id="ryStudyGroupGrade"><option value="1">پایه اول</option><option value="2">پایه دوم</option><option value="3">پایه سوم</option><option value="4">پایه چهارم</option><option value="5">پایه پنجم</option><option value="6">پایه ششم</option><option value="7">پایه هفتم</option><option value="8">پایه هشتم</option><option value="9">پایه نهم</option><option value="10">پایه دهم</option><option value="11">پایه یازدهم</option><option value="12">پایه دوازدهم</option></select>
+  </div>
+  <button type="button" id="ryCreateStudyGroup" style="width:100%;margin-top:10px">ساخت گروه</button>
+ </div>
+ <div id="ryStudyGroupsStatus" class="note">برای دیدن گروه‌ها وارد حساب کاربری شو.</div>
+ <div id="ryStudyGroupsList"></div>
+ <div id="ryStudyGroupRoom" hidden class="card" style="padding:14px">
+  <h3 id="ryStudyGroupRoomTitle">گفت‌وگوی گروه</h3>
+  <div id="ryStudyGroupMembers" class="note"></div>
+  <div id="ryStudyGroupInviteBox" hidden>
+   <input id="ryStudyGroupFriendCode" type="text" maxlength="8" placeholder="کد دوستی عضو جدید">
+   <button type="button" id="ryStudyGroupAddMember">افزودن دوست به گروه</button>
+  </div>
+  <div id="ryStudyGroupMessages" style="height:300px;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:10px;margin:12px 0"></div>
+  <textarea id="ryStudyGroupMessageInput" rows="2" maxlength="3000" placeholder="سؤالت را برای گروه بنویس..."></textarea>
+  <button type="button" id="ryStudyGroupSend" style="width:100%">ارسال پیام</button>
+  <button type="button" id="ryStudyGroupBack" style="width:100%;background:#eef0fa;color:#333;margin-top:8px">بازگشت به گروه‌ها</button>
+ </div>
+</section>
 <section class="card" data-ry-page="friends">
  <h2 id="friendsCard">🤝 دوستان من</h2>
  <p class="note">کد اختصاصی‌ات را برای دوستت بفرست. او می‌تواند با وارد کردن این کد، به فهرست دوستانت اضافه شود.</p>
@@ -1084,6 +1111,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.con
  <button type="button" data-ry-go="online-classes"><span>🎓</span><small>یادگیری پیشرفته</small></button>
  <button type="button" data-ry-go="library"><span>📖</span><small data-ry-label="library">کتابخانه</small></button>
  <button type="button" data-ry-go="competitions"><span>🏆</span><small data-ry-label="competitions">مسابقات</small></button>
+ <button type="button" data-ry-go="study-groups"><span>👥</span><small>گروه‌های درسی</small></button>
  
  <button type="button" id="ryAdminNavButton" data-ry-go="admin" aria-label="مرکز مدیریت"><span>👑</span><small>مدیریت</small></button>
  <button type="button" data-ry-go="settings"><span>⚙️</span><small data-ry-label="settings">تنظیمات</small></button>
@@ -1117,7 +1145,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.con
  assign('#languageAcademy','education');assign('#turkishAcademy','education');assign('#friendsCard','friends');
  const firstProfile=sections.find(x=>x.querySelector('#profileCard'));if(firstProfile)firstProfile.dataset.ryPage='profile';
  sections.forEach(el=>{if(el.dataset.ryPage){el.classList.remove('ry-page-active');}});
- const pageNames=['home','education','online-classes','library','competitions','friends','profile','settings','help','dictionary','admin'];
+ const pageNames=['home','education','online-classes','library','competitions','study-groups','friends','profile','settings','help','dictionary','admin'];
  let current='home';
  const pageStack=[];
  const backButton=document.getElementById('ryBackButton');
