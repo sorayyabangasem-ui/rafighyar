@@ -3615,7 +3615,7 @@ update();start().then(async()=>{
  form.addEventListener('submit',async event=>{
   event.preventDefault();const question=input.value.trim();if(!question||send.disabled)return;
   if(Date.now()-lastSent<2500){say('برای جلوگیری از ارسال پشت‌سرهم، چند لحظه صبر کن.');return;}
-  lastSent=Date.now();const grade=1,subject='عمومی';
+  lastSent=Date.now();const gradeSelect=document.getElementById('ryAdvancedGrade');const grade=Math.max(1,Math.min(9,Number(gradeSelect?.value)||Number(localStorage.getItem('ryAdvancedGrade'))||1)),subject='عمومی';
   say(question,'user');input.value='';send.disabled=true;send.textContent='در حال پاسخ…';
   try{
    const {data,error}=await supabaseClient.functions.invoke('rafighyar-library-ai',{body:{mode:'tutor',question,grade,subject}});
