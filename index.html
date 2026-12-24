@@ -4372,19 +4372,20 @@ body.ry-dark .ry-founder-credit small,body.ry-dark .ry-founder-tagline{color:#9b
 /* Samsung-style edge drawer for the main app navigation */
 .ry-bottom-nav{
  position:fixed!important;z-index:1201!important;
- top:50%!important;bottom:auto!important;left:auto!important;
- right:0!important;inset-inline:auto 0!important;
- width:112px!important;max-width:112px!important;height:min(76dvh,590px)!important;
- max-height:calc(100dvh - 40px)!important;min-height:0!important;
+ top:40%!important;bottom:auto!important;left:auto!important;
+ right:8px!important;inset-inline:auto 8px!important;
+ width:112px!important;max-width:112px!important;height:min(70dvh,540px)!important;
+ max-height:72dvh!important;min-height:0!important;
  margin:0!important;padding:10px 7px!important;
  display:flex!important;flex-direction:column!important;align-items:stretch!important;
  gap:5px!important;overflow-x:hidden!important;overflow-y:auto!important;
- border:1px solid #e1e4f1!important;border-right:0!important;
- border-radius:20px 0 0 20px!important;
+ border:1px solid #e1e4f1!important;
+ border-radius:18px!important;
  transform:translate(115%,-50%)!important;transition:transform .28s cubic-bezier(.2,.8,.2,1)!important;
  box-shadow:-8px 8px 30px #1c28502a!important;
 }
-html[dir="ltr"] .ry-bottom-nav{left:0!important;right:auto!important;inset-inline:0 auto!important;border:1px solid #e1e4f1!important;border-left:0!important;border-radius:0 20px 20px 0!important;transform:translate(-115%,-50%)!important;box-shadow:8px 8px 30px #1c28502a!important}
+html[dir="ltr"] .ry-bottom-nav{left:8px!important;right:auto!important;inset-inline:8px auto!important;border:1px solid #e1e4f1!important;border-radius:18px!important;transform:translate(-115%,-50%)!important;box-shadow:8px 8px 30px #1c28502a!important}
+.ry-bottom-nav::-webkit-scrollbar{display:none!important}.ry-bottom-nav{scrollbar-width:none!important;overscroll-behavior:contain!important}
 .ry-bottom-nav.ry-edge-open{transform:translate(0,-50%)!important}
 html[dir="ltr"] .ry-bottom-nav.ry-edge-open{transform:translate(0,-50%)!important}
 .ry-bottom-nav button,.ry-bottom-nav #ryAdminNavButton,.ry-bottom-nav #ryAdminNavButton[hidden]{
@@ -4395,24 +4396,24 @@ html[dir="ltr"] .ry-bottom-nav.ry-edge-open{transform:translate(0,-50%)!importan
 .ry-bottom-nav button>span{font-size:20px!important;min-height:22px!important}
 .ry-bottom-nav button>small{font-size:10px!important;white-space:normal!important;line-height:1.35!important;overflow-wrap:anywhere!important}
 .ry-edge-handle{
- position:fixed!important;z-index:1202!important;right:0!important;left:auto!important;
- top:50%!important;transform:translateY(-50%)!important;
+ position:fixed!important;z-index:1202!important;right:8px!important;left:auto!important;
+ top:40%!important;transform:translateY(-50%)!important;
  width:19px!important;height:76px!important;min-height:76px!important;
  padding:0!important;margin:0!important;border:1px solid #ffffffa8!important;
- border-right:0!important;border-radius:13px 0 0 13px!important;
+ border-radius:13px!important;
  background:linear-gradient(180deg,#7668ec,#5146c8)!important;
  box-shadow:0 3px 14px #5146c855!important;color:#fff!important;
  display:grid!important;place-items:center!important;font-size:15px!important;
  touch-action:pan-y!important;cursor:grab!important
 }
 .ry-edge-handle:after{content:"";width:3px;height:28px;border-radius:4px;background:#ffffffd9}
-html[dir="ltr"] .ry-edge-handle{left:0!important;right:auto!important;border:1px solid #ffffffa8!important;border-left:0!important;border-radius:0 13px 13px 0!important}
+html[dir="ltr"] .ry-edge-handle{left:8px!important;right:auto!important;border:1px solid #ffffffa8!important;border-radius:13px!important}
 .ry-edge-scrim{position:fixed;inset:0;z-index:1200;background:#11182d55;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
 .ry-edge-scrim.ry-edge-visible{opacity:1;visibility:visible}
 .ry-main{padding-bottom:32px!important}
 body.ry-edge-menu-open{overflow:hidden!important}
 body.ry-dark .ry-bottom-nav{background:rgba(34,41,64,.98)!important;border-color:#414966!important}
-@media(min-width:760px){.ry-bottom-nav{position:fixed!important;top:50%!important;bottom:auto!important;margin:0!important}.ry-main{padding-bottom:35px!important}}
+@media(min-width:760px){.ry-bottom-nav{position:fixed!important;top:40%!important;bottom:auto!important;margin:0!important}.ry-main{padding-bottom:35px!important}}
 @media(prefers-reduced-motion:reduce){.ry-bottom-nav,.ry-edge-scrim{transition:none!important}}
 </style>
 <div class="ry-edge-scrim" id="ryEdgeScrim" aria-hidden="true"></div>
