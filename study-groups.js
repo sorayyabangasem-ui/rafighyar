@@ -63,6 +63,25 @@
  document.addEventListener('click',e=>{const b=e.target.closest('.ry-study-group-open');if(b)openGroup(b.dataset.group);});
  $('ryCreateStudyGroup')?.addEventListener('click',createGroup);$('ryStudyGroupSend')?.addEventListener('click',sendMessage);$('ryStudyGroupAddMember')?.addEventListener('click',addMember);$('ryStudyGroupBack')?.addEventListener('click',back);
  $('ryStudyGroupMessageInput')?.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
- document.querySelector('.ry-bottom-nav [data-ry-go="study-groups"]')?.addEventListener('click',()=>loadGroups());
+ // بارگذاری خودکار هنگام ورود به صفحه؛ این حالت پس از رفرش هم اجرا می‌شود.
+ const groupsPage=$('ryStudyGroupsPage');
+ const isGroupsPageActive=()=>!!groupsPage?.classList.contains('ry-page-active');
+ let authWaitAttempts=0,authWaitTimer=null;
+ function loadGroupsWhenReady(){
+  if(!isGroupsPageActive())return;
+  if(currentUser()&&client()){authWaitAttempts=0;loadGroups();return;}
+  if(authWaitAttempts++<40)authWaitTimer=setTimeout(loadGroupsWhenReady,250);
+  else status('نشست حساب هنوز آماده نیست؛ یک‌بار دیگر وارد بخش گروه شو.');
+ }
+ const groupsPageObserver=groupsPage?new MutationObserver(()=>{
+  if(isGroupsPageActive()){authWaitAttempts=0;clearTimeout(authWaitTimer);loadGroupsWhenReady();}
+ }):null;
+ if(groupsPageObserver)groupsPageObserver.observe(groupsPage,{attributes:true,attributeFilter:['class']});
+ if(isGroupsPageActive())loadGroupsWhenReady();
+ document.querySelector('.ry-bottom-nav [data-ry-go="study-groups"]')?.addEventListener('click',()=>{authWaitAttempts=0;clearTimeout(authWaitTimer);loadGroupsWhenReady();});
+ const authClient=client();
+ authClient?.auth.onAuthStateChange((_event,session)=>{
+  if(session?.user&&isGroupsPageActive())setTimeout(()=>{if(currentUser())loadGroups();else loadGroupsWhenReady();},0);
+ });
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&activeGroup)loadMessages().catch(()=>{});});
 })();
