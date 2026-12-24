@@ -4444,7 +4444,7 @@ body.ry-dark .ry-bottom-nav{background:rgba(34,41,64,.98)!important;border-color
   let x;
   if(drag.isOpen){x=Math.max(0,Math.min(drag.width*1.15,dx*drag.sign));x=drag.sign*x;}
   else{x=drag.sign*drag.width*1.15+dx;x=drag.sign===1?Math.max(0,x):Math.min(0,x);}
-  nav.style.transform='translate('+x+'px,-50%)';
+  nav.style.setProperty('transform','translate('+x+'px,-50%)','important');
   drag.moved=true;
   e.preventDefault();
  });
