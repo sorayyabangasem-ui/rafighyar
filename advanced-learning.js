@@ -30,7 +30,7 @@ root.insertAdjacentHTML('afterbegin', `
  <section data-ryal-panel="image" hidden class="ryal-panel"><button type="button" data-ryal-home>← بازگشت</button><h3>حل سؤال با عکس</h3><p>یک عکس واضح از سؤال انتخاب کن.</p><textarea id="ryalImageNote" placeholder="اگر توضیحی داری اینجا بنویس…"></textarea><input id="ryalQuestionImage" type="file" accept="image/*"><div id="ryalImagePreview"></div><button type="button" id="ryalImageSend" disabled>بررسی عکس و توضیح سؤال</button><div id="ryalImageResult" aria-live="polite"></div></section>
  <section data-ryal-panel="homework" hidden class="ryal-panel"><button type="button" data-ryal-home>← بازگشت</button><h3>کمک به تکالیف</h3><select id="ryalHomeworkSubject"><option>ریاضی</option><option>علوم</option><option>فارسی</option><option>مطالعات اجتماعی</option><option>زبان انگلیسی</option></select><textarea id="ryalHomeworkQuestion" placeholder="صورت تکلیف را بنویس…"></textarea><button type="button" id="ryalHomeworkSend">راهنمایی کن</button><div id="ryalHomeworkResult" aria-live="polite"></div></section>
  <section data-ryal-panel="topic" hidden class="ryal-panel"><button type="button" data-ryal-home>← بازگشت</button><h3>آموزش موضوعی</h3><select id="ryalTopicSubject"><option>ریاضی</option><option>علوم</option><option>فارسی</option><option>مطالعات اجتماعی</option><option>زبان انگلیسی</option></select><textarea id="ryalTopic" placeholder="چه موضوعی را می‌خواهی یاد بگیری؟"></textarea><button type="button" id="ryalTopicSend">شروع آموزش</button><div id="ryalTopicResult" aria-live="polite"></div></section>
- <section data-ryal-panel="worksheet" hidden class="ryal-panel"><button type="button" data-ryal-home>← بازگشت</button><h3>ساخت کاربرگ</h3><select id="ryalWorksheetSubject"><option>ریاضی</option><option>علوم</option><option>فارسی</option><option>مطالعات اجتماعی</option><option>زبان انگلیسی</option></select><input id="ryalWorksheetTopic" placeholder="موضوع کاربرگ (اختیاری)"><label>تعداد سؤال <select id="ryalWorksheetCount"><option value="5">۵</option><option value="10">۱۰</option><option value="15">۱۵</option></select></label><button type="button" id="ryalWorksheetSend">ساخت کاربرگ</button><div id="ryalWorksheetResult" aria-live="polite"></div></section>
+ <section data-ryal-panel="worksheet" hidden class="ryal-panel"><button type="button" data-ryal-home>← بازگشت</button><h3>کاربرگ‌های آماده هر پایه</h3><p>پایه را از بالای صفحه انتخاب کن؛ سپس کاربرگ درس موردنظرت را انتخاب کن تا نسخه تمرینی با پاسخ‌نامه ساخته شود.</p><label>فیلتر درس <select id="ryalWorksheetFilter"><option value="">همه درس‌ها</option></select></label><div id="ryalWorksheetCatalog" aria-live="polite">در حال بارگذاری کاربرگ‌ها…</div><h4>ساخت کاربرگ دلخواه</h4><select id="ryalWorksheetSubject"><option>ریاضی</option><option>علوم</option><option>فارسی</option><option>مطالعات اجتماعی</option><option>زبان انگلیسی</option></select><input id="ryalWorksheetTopic" placeholder="موضوع کاربرگ (اختیاری)"><label>تعداد سؤال <select id="ryalWorksheetCount"><option value="5">۵</option><option value="10">۱۰</option><option value="15">۱۵</option></select></label><button type="button" id="ryalWorksheetSend">ساخت کاربرگ</button><div id="ryalWorksheetResult" aria-live="polite"></div></section>
  <section data-ryal-panel="quiz" hidden class="ryal-panel"><button type="button" data-ryal-home>← بازگشت</button><h3>آزمون هوشمند</h3><select id="ryalQuizSubject"><option>ریاضی</option><option>علوم</option><option>فارسی</option><option>مطالعات اجتماعی</option><option>زبان انگلیسی</option></select><input id="ryalQuizTopic" placeholder="موضوع آزمون (اختیاری)"><label>تعداد سؤال <select id="ryalQuizCount"><option value="5">۵</option><option value="10">۱۰</option><option value="15">۱۵</option></select></label><button type="button" id="ryalQuizSend">شروع آزمون</button><div id="ryalQuizResult" aria-live="polite"></div></section>
  <section data-ryal-panel="library" hidden class="ryal-panel"><button type="button" data-ryal-home>← بازگشت</button><h3>کتابخانه درسی</h3><p>پایه را انتخاب کن تا کتاب‌ها و درس‌های همان پایه نمایش داده شوند.</p><div id="ryalLibraryMount"></div></section>
  <section data-ryal-panel="classroom" hidden class="ryal-panel"><button type="button" data-ryal-home>← بازگشت</button><h3>کلاس‌های آموزشی</h3><div id="ryalClassroomMount"><p>در حال آماده‌سازی کلاس‌ها…</p></div></section>
@@ -49,7 +49,7 @@ root.insertAdjacentHTML('afterbegin', `
  #ryOnlineClassesPage #ryalImagePreview img{max-width:100%;max-height:240px;border-radius:12px}
  #ryOnlineClassesPage .ryal-quiz-question{margin:12px 0;padding:12px;border:1px solid #ddd;border-radius:12px}
  #ryOnlineClassesPage .ryal-quiz-option{display:flex;gap:8px;padding:7px}
- #ryOnlineClassesPage .ryal-worksheet-content{white-space:pre-wrap;line-height:2}
+ #ryOnlineClassesPage .ryal-worksheet-catalog{display:grid;gap:9px} #ryOnlineClassesPage .ryal-worksheet-card{display:flex;flex-direction:column;gap:5px;width:100%;padding:12px;text-align:right;border:1px solid #dfe4f0;border-radius:12px;background:var(--card-bg,#fff);color:inherit} #ryOnlineClassesPage .ryal-worksheet-card b{font-size:13px} #ryOnlineClassesPage .ryal-worksheet-card small{opacity:.72;font-size:11px} #ryOnlineClassesPage #ryalWorksheetCatalog{display:grid;gap:8px}\n #ryOnlineClassesPage .ryal-worksheet-content{white-space:pre-wrap;line-height:2}
  #ryOnlineClassesPage .ryal-worksheet-actions{display:flex;gap:8px;flex-wrap:wrap}
  @media(max-width:360px){#ryOnlineClassesPage .ryal-grid{grid-template-columns:1fr}}
  #ryOnlineClassesPage .ryal-student-card{margin:14px 0;padding:16px;border:1px solid #e1e5f4;border-radius:17px;background:linear-gradient(145deg,#fbfbff,#f0f7ff)}
@@ -83,13 +83,47 @@ if(libraryMount){
  ['.ry-school-hero','.ry-school-picker','#ryGradeModal'].forEach(selector=>{const node=root.querySelector(selector);if(node)libraryMount.appendChild(node);});
 }
 const classroomApp=root.querySelector('#ryClassroomApp');if(classroomApp&&classroomMount)classroomMount.appendChild(classroomApp);
-function show(name){home.hidden=!!name;panels.forEach(p=>p.hidden=p.dataset.ryalPanel!==name);try{if(name)localStorage.setItem('ryalLastPanelV1',name);else localStorage.removeItem('ryalLastPanelV1');}catch(_){}if(!name){window.scrollTo({top:0,behavior:'smooth'});return;}window.scrollTo({top:root.getBoundingClientRect().top+window.scrollY-12,behavior:'smooth'});if(name==='tutor'&&tutor){tutor.dataset.aiMode='tutor';const tg=tutor.querySelector('#ryTutorGrade');if(tg)tg.value=grade.value;}}
+function show(name){home.hidden=!!name;panels.forEach(p=>p.hidden=p.dataset.ryalPanel!==name);try{if(name)localStorage.setItem('ryalLastPanelV1',name);else localStorage.removeItem('ryalLastPanelV1');}catch(_){}if(!name){window.scrollTo({top:0,behavior:'smooth'});return;}window.scrollTo({top:root.getBoundingClientRect().top+window.scrollY-12,behavior:'smooth'});if(name==='tutor'&&tutor){tutor.dataset.aiMode='tutor';const tg=tutor.querySelector('#ryTutorGrade');if(tg)tg.value=grade.value;}if(name==='worksheet')loadWorksheetCatalog();}
 root.querySelectorAll('[data-ryal-open]').forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.ryalOpen;show(n);if(n==='topic')$('ryalTopic').focus();if(n==='homework')$('ryalHomeworkQuestion').focus();if(n==='library'&&legacyGrade){legacyGrade.value=grade.value;legacyGrade.dispatchEvent(new Event('change',{bubbles:true}));}}));
 root.querySelectorAll('[data-ryal-home]').forEach(b=>b.addEventListener('click',()=>show('')));
 try{localStorage.removeItem('ryalLastPanelV1');}catch(_){}show('');
 grade.addEventListener('change',()=>{if(legacyGrade)legacyGrade.value=grade.value;const tg=tutor?.querySelector('#ryTutorGrade');if(tg)tg.value=grade.value;});
-try{const saved=localStorage.getItem('ryAdvancedGrade');if(saved&&Number(saved)>=1&&Number(saved)<=9)grade.value=saved;}catch(_){}if(legacyGrade)legacyGrade.value=grade.value;grade.addEventListener('change',()=>{try{localStorage.setItem('ryAdvancedGrade',grade.value);}catch(_){} });
+try{const saved=localStorage.getItem('ryAdvancedGrade');if(saved&&Number(saved)>=1&&Number(saved)<=9)grade.value=saved;}catch(_){}if(legacyGrade)legacyGrade.value=grade.value;grade.addEventListener('change',()=>{try{localStorage.setItem('ryAdvancedGrade',grade.value);}catch(_){}if(!panels.find(p=>p.dataset.ryalPanel==='worksheet')?.hidden)loadWorksheetCatalog(); });
 const client=window.supabaseClient||(typeof supabaseClient!=='undefined'?supabaseClient:null);
+async function loadWorksheetCatalog(){
+ const host=$('ryalWorksheetCatalog'),filter=$('ryalWorksheetFilter');if(!host||!client)return;
+ host.textContent='در حال دریافت فهرست کاربرگ‌های این پایه…';
+ try{
+  const [{data:rows,error},{data:subjects, error:subjectError}]=await Promise.all([
+   client.from('ry_worksheet_catalog').select('id,grade_id,subject_id,title,focus,difficulty,question_count,generation_prompt').eq('grade_id',Number(grade.value)).eq('is_published',true).order('sort_order'),
+   client.from('ry_curriculum_subjects').select('id,title').order('sort_order')
+  ]);
+  if(error)throw error;if(subjectError)throw subjectError;
+  const names=new Map((subjects||[]).map(x=>[x.id,x.title]));
+  const subjectIds=[...new Set((rows||[]).map(x=>x.subject_id))];
+  const current=filter.value;filter.textContent='';const all=document.createElement('option');all.value='';all.textContent='همه درس‌ها';filter.appendChild(all);
+  subjectIds.forEach(id=>{const o=document.createElement('option');o.value=id;o.textContent=names.get(id)||id;filter.appendChild(o);});
+  if(subjectIds.includes(current))filter.value=current;
+  const paint=()=>{
+   host.textContent='';const list=document.createElement('div');list.className='ryal-worksheet-catalog';
+   const visible=(rows||[]).filter(x=>!filter.value||x.subject_id===filter.value);
+   if(!visible.length){host.textContent='برای این درس هنوز کاربرگی ثبت نشده است.';return;}
+   visible.forEach(item=>{
+    const button=document.createElement('button');button.type='button';button.className='ryal-worksheet-card';
+    const title=document.createElement('b');title.textContent=item.title;
+    const meta=document.createElement('small');meta.textContent=(names.get(item.subject_id)||item.subject_id)+' · '+item.difficulty+' · '+item.question_count+' سؤال';
+    const focus=document.createElement('small');focus.textContent=item.focus;
+    button.append(title,meta,focus);
+    button.addEventListener('click',()=>{subjectForActivity=names.get(item.subject_id)||item.subject_id;callAI('worksheet',item.generation_prompt,subjectForActivity,'ryWorksheetResult',{button});});
+    list.appendChild(button);
+   });
+   host.appendChild(list);
+  };
+  if(!filter.dataset.bound){filter.addEventListener('change',paint);filter.dataset.bound='1';}
+  paint();
+ }catch(e){host.textContent='بارگذاری کاربرگ‌ها انجام نشد: '+(e?.message||'خطای ارتباط با پایگاه داده');}
+}
+
 const studentName=$('ryalStudentName'),historyBox=$('ryalStudentHistory');
 const HISTORY_KEY='ryAdvancedStudentHistoryV1',NAME_KEY='ryAdvancedStudentNameV1';
 let studentUserId=null,studentCloudReady=false,studentSyncInFlight=false;
