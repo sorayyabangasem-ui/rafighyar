@@ -86,7 +86,7 @@ const classroomApp=root.querySelector('#ryClassroomApp');if(classroomApp&&classr
 function show(name){home.hidden=!!name;panels.forEach(p=>p.hidden=p.dataset.ryalPanel!==name);try{if(name)localStorage.setItem('ryalLastPanelV1',name);else localStorage.removeItem('ryalLastPanelV1');}catch(_){}if(!name){window.scrollTo({top:0,behavior:'smooth'});return;}window.scrollTo({top:root.getBoundingClientRect().top+window.scrollY-12,behavior:'smooth'});if(name==='tutor'&&tutor){tutor.dataset.aiMode='tutor';const tg=tutor.querySelector('#ryTutorGrade');if(tg)tg.value=grade.value;}}
 root.querySelectorAll('[data-ryal-open]').forEach(b=>b.addEventListener('click',()=>{const n=b.dataset.ryalOpen;show(n);if(n==='topic')$('ryalTopic').focus();if(n==='homework')$('ryalHomeworkQuestion').focus();if(n==='library'&&legacyGrade){legacyGrade.value=grade.value;legacyGrade.dispatchEvent(new Event('change',{bubbles:true}));}}));
 root.querySelectorAll('[data-ryal-home]').forEach(b=>b.addEventListener('click',()=>show('')));
-try{const savedPanel=localStorage.getItem('ryalLastPanelV1');if(panels.some(p=>p.dataset.ryalPanel===savedPanel))show(savedPanel);}catch(_){}
+try{localStorage.removeItem('ryalLastPanelV1');}catch(_){}show('');
 grade.addEventListener('change',()=>{if(legacyGrade)legacyGrade.value=grade.value;const tg=tutor?.querySelector('#ryTutorGrade');if(tg)tg.value=grade.value;});
 try{const saved=localStorage.getItem('ryAdvancedGrade');if(saved&&Number(saved)>=1&&Number(saved)<=9)grade.value=saved;}catch(_){}if(legacyGrade)legacyGrade.value=grade.value;grade.addEventListener('change',()=>{try{localStorage.setItem('ryAdvancedGrade',grade.value);}catch(_){} });
 const client=window.supabaseClient||(typeof supabaseClient!=='undefined'?supabaseClient:null);
