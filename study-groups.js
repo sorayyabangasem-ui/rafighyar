@@ -1,6 +1,6 @@
 (()=> {
  const $=id=>document.getElementById(id);
- let activeGroup=null, channel=null, loading=false;
+ let activeGroup=null, channel=null, loading=false, activeProfiles=new Map();
  const status=s=>{if($('ryStudyGroupsStatus'))$('ryStudyGroupsStatus').textContent=s;};
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const client=()=>typeof supabaseClient!=='undefined'?supabaseClient:null;
@@ -26,13 +26,14 @@
   try{
    const {data:g,error}=await db.from('ry_study_groups').select('*').eq('id',id).single();if(error)throw error;activeGroup=g;
    const {data:members,error:me}=await db.from('ry_study_group_members').select('user_id,role').eq('group_id',id);if(me)throw me;
-   const ids=(members||[]).map(m=>m.user_id);const {data:players,error:pe}=await db.from('players').select('user_id,username').in('user_id',ids);if(pe)throw pe;
-   const map=new Map((players||[]).map(p=>[p.user_id,p]));
+   const ids=(members||[]).map(m=>m.user_id);const {data:profiles,error:pe}=await db.rpc('ry_study_group_member_profiles',{p_group_id:id});if(pe)throw pe;
+   activeProfiles=new Map((profiles||[]).map(p=>[p.user_id,p]));
+   const map=activeProfiles;
    $('ryStudyGroupRoomTitle').textContent='👥 '+g.name+' · '+g.subject;
    $('ryStudyGroupMembers').textContent='اعضا: '+(members||[]).map(m=>(map.get(m.user_id)?.username||'عضو')+(m.role==='owner'?' (سازنده)':'')).join('، ');
    $('ryStudyGroupInviteBox').hidden=false;$('ryStudyGroupsList').hidden=true;$('ryStudyGroupRoom').hidden=false;
    await loadMessages();if(channel)await db.removeChannel(channel);
-   channel=db.channel('ry-study-group-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'ry_study_group_messages',filter:'group_id=eq.'+id},payload=>{if(payload.new.sender_id!==currentUser()?.id)appendMessage(payload.new,'عضو گروه');}).subscribe();
+   channel=db.channel('ry-study-group-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'ry_study_group_messages',filter:'group_id=eq.'+id},payload=>{if(payload.new.sender_id!==currentUser()?.id)appendMessage(payload.new,activeProfiles.get(payload.new.sender_id)?.username||'عضو گروه');}).subscribe();
   }catch(e){status('باز کردن گروه ناموفق بود: '+(e.message||e));}
  }
  function appendMessage(row,name){
@@ -45,8 +46,8 @@
  async function loadMessages(){
   const db=client(),id=activeGroup?.id;if(!db||!id)return;
   const {data,error}=await db.from('ry_study_group_messages').select('id,sender_id,body,created_at').eq('group_id',id).order('created_at',{ascending:true}).limit(150);if(error)throw error;
-  const ids=[...new Set((data||[]).map(x=>x.sender_id))];const {data:people}=await db.from('players').select('user_id,username').in('user_id',ids);
-  const names=new Map((people||[]).map(p=>[p.user_id,p.username]));$('ryStudyGroupMessages').innerHTML='';(data||[]).forEach(m=>appendMessage(m,names.get(m.sender_id)||'عضو گروه'));
+  const {data:people,error:peopleError}=await db.rpc('ry_study_group_member_profiles',{p_group_id:id});if(peopleError)throw peopleError;
+  activeProfiles=new Map((people||[]).map(p=>[p.user_id,p]));const names=new Map((people||[]).map(p=>[p.user_id,p.username]));$('ryStudyGroupMessages').innerHTML='';(data||[]).forEach(m=>appendMessage(m,names.get(m.sender_id)||'عضو گروه'));
  }
  async function sendMessage(){
   const db=client(),body=$('ryStudyGroupMessageInput').value.trim();if(!db||!activeGroup||!body)return;const btn=$('ryStudyGroupSend');btn.disabled=true;
@@ -58,7 +59,7 @@
   try{const {data,error}=await db.rpc('ry_add_study_group_member',{p_group_id:activeGroup.id,p_friend_code:code});if(error)throw error;$('ryStudyGroupFriendCode').value='';status(data||'دوست به گروه اضافه شد.');await openGroup(activeGroup.id);}
   catch(e){status('افزودن عضو ناموفق بود: '+(e.message||e));}finally{btn.disabled=false;}
  }
- async function back(){const db=client();if(channel&&db){await db.removeChannel(channel);channel=null;}activeGroup=null;$('ryStudyGroupRoom').hidden=true;$('ryStudyGroupsList').hidden=false;loadGroups();}
+ async function back(){const db=client();if(channel&&db){await db.removeChannel(channel);channel=null;}activeGroup=null;activeProfiles=new Map();$('ryStudyGroupRoom').hidden=true;$('ryStudyGroupsList').hidden=false;loadGroups();}
  document.addEventListener('click',e=>{const b=e.target.closest('.ry-study-group-open');if(b)openGroup(b.dataset.group);});
  $('ryCreateStudyGroup')?.addEventListener('click',createGroup);$('ryStudyGroupSend')?.addEventListener('click',sendMessage);$('ryStudyGroupAddMember')?.addEventListener('click',addMember);$('ryStudyGroupBack')?.addEventListener('click',back);
  $('ryStudyGroupMessageInput')?.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
