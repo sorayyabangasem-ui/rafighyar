@@ -51,6 +51,17 @@ root.insertAdjacentHTML('afterbegin', `
  #ryOnlineClassesPage .ryal-quiz-option{display:flex;gap:8px;padding:7px}
  #ryOnlineClassesPage .ryal-worksheet-catalog{display:grid;gap:9px} #ryOnlineClassesPage .ryal-worksheet-card{display:flex;flex-direction:column;gap:5px;width:100%;padding:12px;text-align:right;border:1px solid #dfe4f0;border-radius:12px;background:var(--card-bg,#fff);color:inherit} #ryOnlineClassesPage .ryal-worksheet-card b{font-size:13px} #ryOnlineClassesPage .ryal-worksheet-card small{opacity:.72;font-size:11px} #ryOnlineClassesPage #ryalWorksheetCatalog{display:grid;gap:8px}\n #ryOnlineClassesPage .ryal-worksheet-content{white-space:pre-wrap;line-height:2}
  #ryOnlineClassesPage .ryal-worksheet-actions{display:flex;gap:8px;flex-wrap:wrap}
+ #ryOnlineClassesPage .ryal-ready-worksheet{padding:16px;border:1px solid #dfe4f0;border-radius:14px;background:#fff;color:#222;line-height:2}
+ #ryOnlineClassesPage .ryal-ready-worksheet h3{text-align:center;margin:4px 0 10px}
+ #ryOnlineClassesPage .ryal-ready-meta{font-size:12px;border-bottom:1px solid #ddd;padding-bottom:8px}
+ #ryOnlineClassesPage .ryal-ready-question{padding:10px 0;border-bottom:1px solid #eee;break-inside:avoid}
+ #ryOnlineClassesPage .ryal-ready-question p{margin:0 0 8px;font-weight:600}
+ #ryOnlineClassesPage .ryal-ready-options{display:flex;gap:18px;flex-wrap:wrap;padding:4px 12px}
+ #ryOnlineClassesPage .ryal-answer-lines{color:#999;min-height:32px}
+ #ryOnlineClassesPage .ryal-draw-space{height:92px;border:1px dashed #bbb;border-radius:8px;margin:8px 0;padding:4px;color:#999}
+ #ryOnlineClassesPage .ryal-ready-solutions{margin-top:12px;padding:10px;border:1px solid #e1e5ef;border-radius:10px;background:#f8f9fc}
+ #ryOnlineClassesPage .ryal-ready-solutions summary{font-weight:700;cursor:pointer}
+ @media print{body *{visibility:hidden!important}#ryWorksheetResult,#ryWorksheetResult *{visibility:visible!important}#ryWorksheetResult{position:absolute;inset:0;width:100%;margin:0!important;padding:0!important}#ryWorksheetResult .ryal-ready-solutions,#ryWorksheetResult .ryal-worksheet-actions{display:none!important}.ryal-ready-worksheet{border:0!important}}
  @media(max-width:360px){#ryOnlineClassesPage .ryal-grid{grid-template-columns:1fr}}
  #ryOnlineClassesPage .ryal-student-card{margin:14px 0;padding:16px;border:1px solid #e1e5f4;border-radius:17px;background:linear-gradient(145deg,#fbfbff,#f0f7ff)}
  #ryOnlineClassesPage .ryal-student-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -90,6 +101,30 @@ try{localStorage.removeItem('ryalLastPanelV1');}catch(_){}show('');
 grade.addEventListener('change',()=>{if(legacyGrade)legacyGrade.value=grade.value;const tg=tutor?.querySelector('#ryTutorGrade');if(tg)tg.value=grade.value;});
 try{const saved=localStorage.getItem('ryAdvancedGrade');if(saved&&Number(saved)>=1&&Number(saved)<=9)grade.value=saved;}catch(_){}if(legacyGrade)legacyGrade.value=grade.value;grade.addEventListener('change',()=>{try{localStorage.setItem('ryAdvancedGrade',grade.value);}catch(_){}if(!panels.find(p=>p.dataset.ryalPanel==='worksheet')?.hidden)loadWorksheetCatalog(); });
 const client=window.supabaseClient||(typeof supabaseClient!=='undefined'?supabaseClient:null);
+function renderReadyWorksheet(doc,item){
+ const out=$('ryWorksheetResult');if(!out)return;out.textContent='';
+ const data=doc.worksheet_content||{};
+ const wrap=document.createElement('article');wrap.className='ryal-ready-worksheet';
+ const heading=document.createElement('h3');heading.textContent=data.title||item.title;wrap.appendChild(heading);
+ const meta=document.createElement('p');meta.className='ryal-ready-meta';meta.textContent='پایه اول · '+(data.subject||'')+' · '+(data.chapter||'')+' · نام دانش‌آموز: ........................ · تاریخ: ................';wrap.appendChild(meta);
+ const questions=Array.isArray(data.questions)?data.questions:[];
+ questions.forEach((q,i)=>{
+  const block=document.createElement('section');block.className='ryal-ready-question';
+  const p=document.createElement('p');p.textContent=(q.n||i+1)+') '+String(q.q||'');block.appendChild(p);
+  if(Array.isArray(q.options)){const opts=document.createElement('div');opts.className='ryal-ready-options';q.options.forEach((v,k)=>{const span=document.createElement('span');span.textContent='□ '+String(v);opts.appendChild(span);});block.appendChild(opts);}
+  if(q.type==='draw'){const space=document.createElement('div');space.className='ryal-draw-space';space.textContent='جای پاسخ / نقاشی';block.appendChild(space);}
+  else{const line=document.createElement('div');line.className='ryal-answer-lines';line.textContent='........................................................................';block.appendChild(line);}
+  wrap.appendChild(block);
+ });
+ const actions=document.createElement('div');actions.className='ryal-worksheet-actions';
+ const print=document.createElement('button');print.type='button';print.textContent='چاپ کاربرگ';print.addEventListener('click',()=>window.print());actions.appendChild(print);
+ wrap.appendChild(actions);
+ const answers=document.createElement('details');answers.className='ryal-ready-solutions';const summary=document.createElement('summary');summary.textContent='پاسخ‌نامه تشریحی';answers.appendChild(summary);
+ const answer=document.createElement('p');answer.textContent=doc.answer_key||'پاسخ‌نامه ثبت نشده است.';answers.appendChild(answer);wrap.appendChild(answers);
+ const guide=document.createElement('details');guide.className='ryal-ready-solutions';const gs=document.createElement('summary');gs.textContent='اگر دانش‌آموز یاد نگرفت: آموزش قدم‌به‌قدم';guide.appendChild(gs);
+ const gp=document.createElement('p');gp.textContent=doc.teaching_guide||'راهنمای آموزشی ثبت نشده است.';guide.appendChild(gp);wrap.appendChild(guide);
+ out.appendChild(wrap);out.scrollIntoView({behavior:'smooth',block:'start'});
+}
 async function loadWorksheetCatalog(){
  const host=$('ryalWorksheetCatalog'),filter=$('ryalWorksheetFilter'),chapterFilter=$('ryalWorksheetChapterFilter');if(!host||!client)return;
  host.textContent='در حال دریافت فهرست کاربرگ‌های این پایه…';
@@ -101,6 +136,14 @@ async function loadWorksheetCatalog(){
   ]);
   if(error)throw error;if(subjectError)throw subjectError;if(chapterError)throw chapterError;
   const names=new Map((subjects||[]).map(x=>[x.id,x.title]));
+  const catalogIds=(rows||[]).map(x=>x.id);
+  let readyDocs=[];
+  if(catalogIds.length){
+   const {data:docs,error:docsError}=await client.from('ry_worksheet_documents').select('catalog_id,worksheet_content,answer_key,teaching_guide').eq('status','published').in('catalog_id',catalogIds);
+   if(docsError)throw docsError;
+   readyDocs=docs||[];
+  }
+  const readyMap=new Map(readyDocs.map(x=>[x.catalog_id,x]));
   const bookIds=[...new Set((rows||[]).map(x=>x.book_id))];
   const relevantChapters=(chapters||[]).filter(x=>bookIds.includes(x.book_id));
   const chapterNames=new Map(relevantChapters.map(x=>[x.id,'فصل '+x.chapter_no+' · '+x.title]));
@@ -122,7 +165,12 @@ async function loadWorksheetCatalog(){
     const meta=document.createElement('small');meta.textContent=(names.get(item.subject_id)||item.subject_id)+(chapter?' · '+chapter:'')+' · '+item.difficulty+' · '+item.question_count+' سؤال';
     const focus=document.createElement('small');focus.textContent=item.focus;
     button.append(title,meta,focus);
-    button.addEventListener('click',()=>{subjectForActivity=names.get(item.subject_id)||item.subject_id;callAI('worksheet',item.generation_prompt,subjectForActivity,'ryWorksheetResult',{button});});
+    button.addEventListener('click',()=>{
+     subjectForActivity=names.get(item.subject_id)||item.subject_id;
+     const ready=readyMap.get(item.id);
+     if(ready){renderReadyWorksheet(ready,item);return;}
+     callAI('worksheet',item.generation_prompt,subjectForActivity,'ryWorksheetResult',{button});
+    });
     list.appendChild(button);
    });
    host.appendChild(list);
