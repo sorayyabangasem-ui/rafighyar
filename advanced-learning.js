@@ -226,39 +226,47 @@ $('ryalQuizSend').addEventListener('click',()=>{subjectForActivity=$('ryalQuizSu
 const imageInput=$('ryalQuestionImage'),preview=$('ryalImagePreview'),imageSend=$('ryalImageSend');let imageData='';
 async function compress(file){
  const imageLike=(file.type||'').startsWith('image/')||/\\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(file.name||'');
- if(!imageLike)throw new Error('فقط یک فایل عکس با فرمت JPG، PNG یا WEBP انتخاب کن.');
+ if(!imageLike)throw new Error('فقط فایل عکس انتخاب کن؛ فرمت‌های رایج JPG، PNG و WEBP پشتیبانی می‌شوند.');
  if(!file.size)throw new Error('فایل عکس خالی است؛ دوباره عکس را انتخاب کن.');
+ if(file.size>25*1024*1024)throw new Error('حجم فایل اصلی بیشتر از ۲۵ مگابایت است. لطفاً عکس را از گالری با کیفیت بالا ولی حجم کمتر ذخیره کن.');
  let source=null,bitmap=null,objectUrl='';
  try{
   if(typeof createImageBitmap==='function'){
-   try{bitmap=await createImageBitmap(file);source=bitmap;}catch(_){}
+   try{bitmap=await createImageBitmap(file,{imageOrientation:'from-image'});source=bitmap;}
+   catch(_){try{bitmap=await createImageBitmap(file);source=bitmap;}catch(__){}}
   }
   if(!source){
    objectUrl=URL.createObjectURL(file);
-   const img=new Image();
-   img.decoding='async';
-   img.src=objectUrl;
+   const img=new Image();img.decoding='async';img.src=objectUrl;
    try{if(img.decode)await img.decode();else await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('decode'));});}
-   catch(_){throw new Error('مرورگر نتوانست این عکس را باز کند. لطفاً آن را در گالری به JPG یا PNG تبدیل کن و دوباره بفرست.');}
+   catch(_){throw new Error('مرورگر نتوانست عکس را باز کند. لطفاً آن را به JPG یا PNG تبدیل و دوباره انتخاب کن.');}
    source=img;
   }
   const width=Number(source.width||source.naturalWidth),height=Number(source.height||source.naturalHeight);
   if(!width||!height)throw new Error('ابعاد عکس قابل تشخیص نیست؛ یک عکس دیگر انتخاب کن.');
-  const scale=Math.min(1,1600/Math.max(width,height));
-  const canvas=document.createElement('canvas');
-  canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
-  const ctx=canvas.getContext('2d');
-  if(!ctx)throw new Error('آماده‌سازی تصویر در این مرورگر ممکن نشد.');
-  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.drawImage(source,0,0,canvas.width,canvas.height);
-  const data=canvas.toDataURL('image/jpeg',0.82);
-  if(!data||data==='data:,')throw new Error('تبدیل عکس ناموفق بود؛ لطفاً عکس دیگری انتخاب کن.');
-  return data;
+  let maxEdge=Math.min(2560,Math.max(width,height));
+  const maxDataUrlLength=6200000;
+  for(let pass=0;pass<6;pass++){
+   const scale=Math.min(1,maxEdge/Math.max(width,height));
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+   const ctx=canvas.getContext('2d',{alpha:false});
+   if(!ctx)throw new Error('آماده‌سازی تصویر در این مرورگر ممکن نشد.');
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   ctx.drawImage(source,0,0,canvas.width,canvas.height);
+   for(const quality of [0.92,0.88,0.84,0.80]){
+    const data=canvas.toDataURL('image/jpeg',quality);
+    if(data&&data!=='data:,'&&data.length<=maxDataUrlLength)return data;
+   }
+   maxEdge=Math.floor(maxEdge*0.86);
+  }
+  throw new Error('این عکس حتی پس از بهینه‌سازی هنوز بسیار حجیم است. لطفاً عکس را کمی نزدیک‌تر و در یک قاب جداگانه بگیر.');
  }finally{
   if(bitmap&&typeof bitmap.close==='function')bitmap.close();
   if(objectUrl)URL.revokeObjectURL(objectUrl);
  }
 }
-imageInput.addEventListener('change',async()=>{imageData='';preview.textContent='';imageSend.disabled=true;const f=imageInput.files?.[0];if(!f)return;try{if(f.size>15*1024*1024)throw new Error('حجم عکس باید کمتر از ۱۵ مگابایت باشد.');imageData=await compress(f);const img=document.createElement('img');img.src=imageData;img.alt='پیش‌نمایش سؤال';preview.appendChild(img);imageSend.disabled=false;}catch(e){preview.textContent=e.message||'خواندن عکس ممکن نشد.';}});
+imageInput.addEventListener('change',async()=>{imageData='';preview.textContent='';imageSend.disabled=true;const f=imageInput.files?.[0];if(!f)return;try{if(f.size>25*1024*1024)throw new Error('حجم عکس اصلی باید کمتر از ۲۵ مگابایت باشد.');imageData=await compress(f);const img=document.createElement('img');img.src=imageData;img.alt='پیش‌نمایش سؤال';preview.appendChild(img);const info=document.createElement('small');info.textContent='عکس با وضوح مناسب برای خواندن نوشته‌ها آماده شد.';preview.appendChild(info);imageSend.disabled=false;}catch(e){preview.textContent=e.message||'خواندن عکس ممکن نشد.';}});
 imageSend.addEventListener('click',async()=>{subjectForActivity='درسی';if(!imageData)return;imageSend.disabled=true;imageSend.textContent='در حال بررسی عکس…';const out=$('ryalImageResult');out.textContent='در حال ارسال عکس و بررسی سؤال…';try{if(!client)throw new Error('اتصال به سرویس رفیق‌یار برقرار نیست.');const {data,error}=await client.functions.invoke('rafighyar-library-ai',{body:{mode:'image',question:$('ryalImageNote').value.trim()||'متن سؤال داخل تصویر را بخوان و آن را متناسب با پایه دانش‌آموز، مرحله‌به‌مرحله توضیح بده. اگر چند سؤال هست، از اولین سؤال شروع کن.',grade:Number(grade.value),subject:'درسی',imageData}});if(error)throw error;if(!data?.answer)throw new Error(data?.error||'پاسخی دریافت نشد.');renderFormattedAnswer(out,data.answer);saveStudentActivity('image','حل سؤال با عکس؛ پایه '+grade.value);}catch(e){let msg=e?.message||'خطا در پردازش تصویر.';try{if(e?.context?.json){const d=await e.context.json();msg=d?.error||msg;}}catch(_){}out.textContent='عکس بررسی نشد: '+msg;}finally{imageSend.disabled=false;imageSend.textContent='بررسی عکس و توضیح سؤال';}});
 })();
