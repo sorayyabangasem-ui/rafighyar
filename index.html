@@ -380,7 +380,23 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
 #ryOnlineClassesPage>.ry-school-hero,#ryOnlineClassesPage>.ry-school-picker,#ryOnlineClassesPage>#ryGradeModal,#ryOnlineClassesPage>.ry-class-features,#ryOnlineClassesPage>.ry-language-back{display:none!important}
 #ryAdvancedLearningHome[hidden]{display:none!important}
 </style>
-</head>
+<style id="ry-home-redesign">
+.ry-home-hero{position:relative;isolation:isolate;overflow:hidden;margin:12px 0 18px;padding:24px 20px 18px;border-radius:26px;background:linear-gradient(125deg,#30258f 0%,#5141c5 48%,#138eb8 100%);color:#fff;box-shadow:0 16px 36px rgba(56,48,150,.22)}
+.ry-home-hero-glow{position:absolute;z-index:-1;width:240px;height:240px;left:-80px;top:-130px;border-radius:50%;background:rgba(255,255,255,.13);filter:blur(2px)}
+.ry-home-hero-copy{position:relative;max-width:85%}
+.ry-home-eyebrow{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid rgba(255,255,255,.25);border-radius:30px;background:rgba(255,255,255,.12);font-size:.78rem;color:#f0efff}
+.ry-home-hero-copy h2{margin:13px 0 7px;color:#fff;font-size:clamp(1.45rem,5vw,2rem);font-weight:900;line-height:1.45}
+.ry-home-hero-copy p{margin:0;color:rgba(255,255,255,.86);font-size:.94rem;line-height:1.9}
+.ry-home-hero-mark{position:absolute;inset-inline-end:18px;top:24px;width:62px;height:62px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.28);border-radius:21px;background:rgba(255,255,255,.14);font-size:2rem;color:#fff;transform:rotate(8deg)}
+.ry-home-shortcuts{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+.ry-home-shortcuts button{min-width:0;display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:10px;text-align:start;padding:12px;border:1px solid rgba(255,255,255,.2);border-radius:17px;background:rgba(255,255,255,.13);color:#fff;backdrop-filter:blur(8px);cursor:pointer;transition:transform .18s ease,background .18s ease}
+.ry-home-shortcuts button:active{transform:scale(.97);background:rgba(255,255,255,.22)}
+.ry-home-shortcuts button>span{grid-row:1/3;width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:rgba(255,255,255,.18);font-size:1.35rem}
+.ry-home-shortcuts button>b{font-size:.88rem;font-weight:800;line-height:1.5}
+.ry-home-shortcuts button>small{font-size:.72rem;color:rgba(255,255,255,.78);line-height:1.5}
+@media(min-width:700px){.ry-home-hero{padding:30px}.ry-home-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:360px){.ry-home-hero-mark{width:48px;height:48px;font-size:1.5rem}.ry-home-hero-copy{max-width:82%}.ry-home-shortcuts button{padding:9px;column-gap:7px}.ry-home-shortcuts button>span{width:36px;height:36px}}
+</style></head>
 <body>
 <div id="ryWelcomeScreen" class="ry-welcome-screen" role="dialog" aria-modal="true" aria-labelledby="ryWelcomeTitle">
  <div class="ry-welcome-glow one" aria-hidden="true"></div><div class="ry-welcome-glow two" aria-hidden="true"></div>
@@ -399,6 +415,17 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
 </script>
 <header class="ry-header"><div class="ry-brand"><h1 class="ry-brand-title"><span class="ry-logo-mark" aria-hidden="true"><span>✦</span><i></i></span><span>رفیق‌یار</span></h1><p>هر روز یک قدم بهتر؛ برنامه‌ریزی، یادگیری و سرگرمی</p></div><button type="button" id="ryBackButton" class="ry-back-button" aria-label="بازگشت به صفحه قبل" title="بازگشت به صفحه قبل" hidden><span aria-hidden="true">←</span></button><div class="ry-overflow-wrap"></div></header>
 <main class="ry-main">
+<section class="ry-home-hero" data-ry-page="home" aria-label="خوش‌آمدگویی رفیق‌یار">
+ <div class="ry-home-hero-glow" aria-hidden="true"></div>
+ <div class="ry-home-hero-copy"><span class="ry-home-eyebrow">✦ همراه مسیر رشد تو</span><h2>هر روز، یک قدم جلوتر!</h2><p>یاد بگیر، تمرین کن، با دوستانت رقابت کن و پیشرفتت را ببین.</p></div>
+ <div class="ry-home-hero-mark" aria-hidden="true">✦</div>
+ <div class="ry-home-shortcuts" aria-label="دسترسی سریع">
+  <button type="button" data-ry-go="education"><span>📚</span><b>یادگیری</b><small>درس و تمرین</small></button>
+  <button type="button" data-ry-go="online-classes"><span>🎓</span><b>کلاس آنلاین</b><small>آموزش و همراهی</small></button>
+  <button type="button" data-ry-go="competitions"><span>🏆</span><b>مسابقات</b><small>چالش و رقابت</small></button>
+  <button type="button" data-ry-go="study-groups"><span>👥</span><b>گروه‌های مطالعه</b><small>یادگیری گروهی</small></button>
+ </div>
+</section>
 <section class="card" data-ry-page="profile">
  <h2 id="profileCard">👤 پروفایل من</h2>
  <div class="profile-top"><div class="avatar" id="avatar">😎</div><div class="profile-info"><div class="ry-profile-name-row"><b id="welcome">سلام رفیق!</b></div><div><span class="mini-label" id="level">سطح: تازه‌کار</span></div></div><div class="profile-wallet" aria-label="کیف پول کاربر"><div class="profile-wallet-balance"><span>🪙</span><strong id="profileCoinBalance">۰</strong></div><button type="button" class="profile-wallet-buy" id="profileBuyCoins" aria-label="خرید سکه" title="خرید سکه" data-i18n-title="profileCoinBuy">＋</button></div></div>
@@ -1187,34 +1214,19 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.con
   event.stopImmediatePropagation();
   if(current!=='home')goBack();
  },true);
- const readSavedPage=()=>{
-  try{
-   const localPage=localStorage.getItem('ryLastPageV1');
-   const sessionPage=sessionStorage.getItem('ryLastPageV1');
-   const hashPage=new URLSearchParams(location.hash.replace(/^#/,'')).get('ry-page');
-   const statePage=history.state?.ryPage;
-   for(const candidate of [localPage,sessionPage,hashPage,statePage])if(pageNames.includes(candidate))return candidate;
-  }catch(e){}
-  return 'home';
- };
- // پس از تازه‌سازی، آخرین صفحه اصلی بازگردانی شود.
- renderPage(readSavedPage());
- // Persist the chosen tab at the moment of the tap, not after navigation handlers.
+ const readSavedPage=()=> 'home';
+ // هر بار بارگذاری تازه برنامه از خانه شروع می‌شود؛ پیشرفت و اطلاعات کاربر دست‌نخورده می‌ماند.
+ try{history.replaceState({ryPage:'home'},'',location.pathname+location.search);}catch(e){}
+ renderPage('home');
+ // مسیر فعلی فقط برای ناوبری همین نشست نگهداری می‌شود، نه برای بازیابی پس از اجرای دوباره.
  document.addEventListener('click',event=>{
   const button=event.target instanceof Element?event.target.closest('[data-ry-go]'):null;
   if(!button)return;
   const page=button.dataset.ryGo;
   if(!pageNames.includes(page))return;
-  try{
-   localStorage.setItem('ryLastPageV1',page);
-   sessionStorage.setItem('ryLastPageV1',page);
-   history.replaceState({ryPage:page},'',location.pathname+location.search+'#ry-page='+page);
-  }catch(e){}
+  try{sessionStorage.setItem('ryLastPageV1',page);}catch(e){}
  },true);
- const restoreSavedPage=()=>{const savedPage=readSavedPage();if(savedPage!==current)renderPage(savedPage);};
- // بازگشت از حالت تعلیق یا بازشدن دوباره برنامه نباید صفحه قبلی را تحمیل کند.
- window.addEventListener('pagehide',()=>{try{localStorage.setItem('ryLastPageV1',current);sessionStorage.setItem('ryLastPageV1',current);}catch(e){}});
- window.addEventListener('beforeunload',()=>{try{localStorage.setItem('ryLastPageV1',current);sessionStorage.setItem('ryLastPageV1',current);}catch(e){}});
+ const restoreSavedPage=()=>{if(current!=='home')renderPage('home');};
  window.addEventListener('popstate',restoreSavedPage);
  document.querySelectorAll('[data-ry-go]').forEach(b=>b.addEventListener('click',()=>{
   const target=b.dataset.ryTarget;
