@@ -225,7 +225,7 @@ $('ryalHomeworkSend').addEventListener('click',()=>{subjectForActivity=$('ryalHo
 $('ryalQuizSend').addEventListener('click',()=>{subjectForActivity=$('ryalQuizSubject').value;const topic=$('ryalQuizTopic').value.trim();callAI('quiz','یک آزمون چهارگزینه‌ای درباره «'+(topic||'مباحث اصلی درس')+'» بساز. دقیقاً '+$('ryalQuizCount').value+' سؤال. گزینه‌ها را بنویس اما پاسخ صحیح را تا انتهای آزمون مخفی نگه دار؛ سپس پاسخ‌نامه تشریحی جداگانه بده.',''+$('ryalQuizSubject').value,'ryalQuizResult',{button:$('ryalQuizSend')});});
 const imageInput=$('ryalQuestionImage'),preview=$('ryalImagePreview'),imageSend=$('ryalImageSend');let imageData='';
 async function compress(file){
- const imageLike=(file.type||'').startsWith('image/')||/\\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(file.name||'');
+ const imageLike=(file.type||'').startsWith('image/')||/\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(file.name||'');
  if(!imageLike)throw new Error('فقط فایل عکس انتخاب کن؛ فرمت‌های رایج JPG، PNG و WEBP پشتیبانی می‌شوند.');
  if(!file.size)throw new Error('فایل عکس خالی است؛ دوباره عکس را انتخاب کن.');
  if(file.size>25*1024*1024)throw new Error('حجم فایل اصلی بیشتر از ۲۵ مگابایت است. لطفاً عکس را از گالری با کیفیت بالا ولی حجم کمتر ذخیره کن.');
