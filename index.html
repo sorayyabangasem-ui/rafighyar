@@ -1120,7 +1120,25 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.con
  <button type="button" id="rySavePersonalization" style="width:100%;margin-top:12px">ذخیره شخصی‌سازی</button>
  <p id="ryPersonalizationStatus" class="note" role="status" aria-live="polite">تنظیمات ظاهری را انتخاب و ذخیره کن.</p>
  </section>
- <section class="card" data-ry-page="competitions" id="ryCompetitionPreview"><h2>🏆 مسابقات</h2><p class="note">بخش مسابقات در نقشه راه رفیق‌یار قرار دارد و پس از تکمیل ساختار صفحات، طراحی و پیاده‌سازی خواهد شد.</p></section>
+ <section class="card ry-competition-page" data-ry-page="competitions" id="ryCompetitionPreview">
+ <div class="ry-competition-heading"><div><span class="ry-competition-kicker">🏆 میدان دانش رفیق‌یار</span><h2>مسابقات و چالش‌ها</h2><p>دانشت را محک بزن، امتیاز بگیر و در جدول رتبه‌بندی بالا برو.</p></div><button type="button" id="ryCompetitionRefresh" class="secondary">↻ تازه‌سازی</button></div>
+ <div class="ry-competition-rules"><span>🎯 ۱۰ پرسش</span><span>🪙 ورود رایگان</span><span>🛡️ ثبت امتیاز امن</span></div>
+ <div id="ryCompetitionStatus" class="note" role="status" aria-live="polite">در حال بارگذاری مسابقات...</div>
+ <div id="ryCompetitionList" class="ry-competition-list"></div>
+ <section id="ryCompetitionGame" class="ry-competition-game" hidden>
+  <div class="ry-competition-game-top"><span id="ryCompetitionProgress">پرسش ۱</span><b id="ryCompetitionScore">امتیاز: ۰</b></div>
+  <div class="ry-competition-progress"><span id="ryCompetitionProgressBar"></span></div>
+  <h3 id="ryCompetitionQuestion">پرسش مسابقه</h3>
+  <div id="ryCompetitionOptions" class="ry-competition-options"></div>
+  <div id="ryCompetitionFeedback" class="ry-competition-feedback" role="status" aria-live="polite" hidden></div>
+  <button type="button" id="ryCompetitionNext" hidden>پرسش بعدی</button>
+ </section>
+ <section id="ryCompetitionResult" class="ry-competition-result" hidden>
+  <h3>🎉 مسابقه تمام شد!</h3><p id="ryCompetitionFinalScore"></p>
+  <h3>🏅 جدول رتبه‌بندی</h3><div id="ryCompetitionLeaderboard"></div>
+  <button type="button" id="ryCompetitionBack">بازگشت به مسابقات</button>
+ </section>
+</section>
  
 <section class="card" id="ryHelpPage" hidden>
  <h2>💬 راهنما، قوانین و درباره رفیق‌یار</h2>
@@ -4440,6 +4458,10 @@ body.ry-dark .ry-bottom-nav{background:rgba(34,41,64,.98)!important;border-color
 </style>
 <div class="ry-edge-scrim" id="ryEdgeScrim" aria-hidden="true"></div>
 <button type="button" class="ry-edge-handle" id="ryEdgeHandle" aria-label="باز کردن منوی کناری" aria-controls="ryEdgeNav" aria-expanded="false"></button>
+<style>
+.ry-competition-page{overflow:hidden}.ry-competition-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}.ry-competition-heading h2{margin:8px 0}.ry-competition-heading p{color:var(--muted);font-size:13px;line-height:1.9;margin:0}.ry-competition-kicker{display:inline-block;color:#5146c8;background:#f0efff;border-radius:20px;padding:6px 10px;font-size:12px;font-weight:bold}.ry-competition-rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:17px 0}.ry-competition-rules span{background:#f6f7ff;border:1px solid #e8eaf7;border-radius:12px;padding:10px 5px;text-align:center;font-size:11px;font-weight:bold}.ry-competition-list{display:grid;gap:12px}.ry-competition-card{border:1px solid #e7e9f5;border-radius:17px;padding:15px;background:linear-gradient(135deg,#fff,#f8f9ff)}.ry-competition-card h3{margin:0 0 7px;font-size:16px}.ry-competition-card p{font-size:12px;line-height:1.9;color:var(--muted);margin:0 0 12px}.ry-competition-meta{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 13px}.ry-competition-meta span{font-size:11px;background:#f0efff;color:#5146c8;padding:5px 8px;border-radius:20px}.ry-competition-card button{width:100%}.ry-competition-game{margin-top:16px;padding:16px;border:1px solid #e3e7f5;border-radius:18px;background:#fbfcff}.ry-competition-game-top{display:flex;justify-content:space-between;gap:8px;font-size:12px}.ry-competition-progress{height:8px;background:#e8eaf5;border-radius:20px;margin:12px 0 18px;overflow:hidden}.ry-competition-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#20b7ad,#5146c8);transition:width .2s}.ry-competition-game h3{font-size:17px;line-height:2;margin:12px 0}.ry-competition-options{display:grid;gap:9px}.ry-competition-options button{background:#fff;color:var(--ink);border:1px solid #e0e4f2;text-align:start;box-shadow:none}.ry-competition-options button:disabled{opacity:.75}.ry-competition-feedback{margin:12px 0;padding:12px;border-radius:13px;background:#eef8f5;line-height:1.9;font-size:13px}.ry-competition-result{margin-top:16px;padding:15px;border-radius:17px;background:#f7f6ff}.ry-competition-result h3{font-size:16px}.ry-competition-rank{display:flex;justify-content:space-between;gap:8px;padding:10px;border-bottom:1px solid #e8eaf5;font-size:12px}.ry-competition-rank.me{background:#eeedff;border-radius:10px;font-weight:bold}.ry-competition-rank:last-child{border:0}@media(max-width:390px){.ry-competition-rules{grid-template-columns:1fr}.ry-competition-heading #ryCompetitionRefresh{width:100%}}
+</style>
+<script src="./competitions.js"></script>
 <script id="ry-edge-drawer-script">
 (()=>{
  const nav=document.querySelector('.ry-bottom-nav'),handle=document.getElementById('ryEdgeHandle'),scrim=document.getElementById('ryEdgeScrim');
