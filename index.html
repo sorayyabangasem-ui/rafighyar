@@ -1191,7 +1191,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.con
  assign('#languageAcademy','education');assign('#turkishAcademy','education');assign('#friendsCard','friends');
  const firstProfile=sections.find(x=>x.querySelector('#profileCard'));if(firstProfile)firstProfile.dataset.ryPage='profile';
  sections.forEach(el=>{if(el.dataset.ryPage){el.classList.remove('ry-page-active');}});
- const pageNames=['home','education','online-classes','library','competitions','study-groups','friends','profile','settings','help','dictionary','admin'];
+ const pageNames=['home','education','online-classes','library','competitions','study-groups','friends','profile','settings','dictionary','admin'];
  let current='home';
  const pageStack=[];
  const backButton=document.getElementById('ryBackButton');
