@@ -561,7 +561,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
   </section>
   <section class="ry-admin-panel" data-admin-panel="competitions" hidden>
    <h3>مدیریت مسابقات</h3>
-   <p class="note">از اینجا مسابقه بساز و وضعیت آن را کنترل کن. هر مسابقه جدید با ۱۰ پرسش نمونه آماده می‌شود؛ پس از بررسی، وضعیت آن را روی «ثبت‌نام باز» بگذار.</p>
+   <p class="note">از اینجا مسابقه بساز و وضعیت آن را کنترل کن. هر مسابقه جدید با ۱۰ پرسش نمونه آماده می‌شود. فعلاً ورود و شرکت رایگان است؛ پرداخت و جایزه سکه را تا تکمیل کیف پول رقابتی فعال نمی‌کنیم.</p>
    <div id="ryAdminCompetitionResults" class="ry-admin-table-wrap"><p class="lang-muted">مسابقات بارگذاری نشده‌اند.</p></div>
    <div class="ry-admin-form" data-admin-requires="competitions_write">
     <h4>ساخت مسابقه جدید</h4>
@@ -571,8 +571,8 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
     <div class="ry-admin-option-grid">
      <div><label for="ryAdminCompetitionDifficulty">سختی (۱ تا ۵)</label><input id="ryAdminCompetitionDifficulty" type="number" min="1" max="5" value="1"></div>
      <div><label for="ryAdminCompetitionMax">ظرفیت</label><input id="ryAdminCompetitionMax" type="number" min="2" max="10000" value="100"></div>
-     <div><label for="ryAdminCompetitionEntry">هزینه ورود سکه</label><input id="ryAdminCompetitionEntry" type="number" min="0" value="0"></div>
-     <div><label for="ryAdminCompetitionPrize">جایزه سکه</label><input id="ryAdminCompetitionPrize" type="number" min="0" value="0"></div>
+     <div><label for="ryAdminCompetitionEntry">هزینه ورود سکه (فعلاً غیرفعال)</label><input id="ryAdminCompetitionEntry" type="number" min="0" value="0" disabled></div>
+     <div><label for="ryAdminCompetitionPrize">جایزه سکه (فعلاً غیرفعال)</label><input id="ryAdminCompetitionPrize" type="number" min="0" value="0" disabled></div>
     </div>
     <div class="ry-admin-option-grid">
      <div><label for="ryAdminCompetitionStart">شروع</label><input id="ryAdminCompetitionStart" type="datetime-local"></div>
