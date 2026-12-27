@@ -107,10 +107,10 @@
   }catch(e){say('ورود به صف نبرد انجام نشد: '+e.message,true);}
   finally{btn.disabled=false;btn.textContent='پیدا کردن حریف 🔎';}
  };
- const back=()=>{stopPoll();result.hidden=true;game.hidden=true;soloSetup.hidden=false;duelSetup.hidden=true;duelId=null;runId=null;game.dataset.duelStarted='';say('یک چالش تازه انتخاب کن.');refreshLeague();};
+ const back=async()=>{stopPoll();if(duelId){try{await rpc('ry_game_duel_cancel',{p_duel_id:duelId});}catch(e){}}result.hidden=true;game.hidden=true;soloSetup.hidden=false;duelSetup.hidden=true;duelId=null;runId=null;game.dataset.duelStarted='';say('یک چالش تازه انتخاب کن.');refreshLeague();};
  $('ryGameStart')?.addEventListener('click',startSolo);
  $('ryDuelOpen')?.addEventListener('click',()=>{soloSetup.hidden=true;duelSetup.hidden=false;result.hidden=true;game.hidden=true;});
- $('ryDuelBack')?.addEventListener('click',()=>{duelSetup.hidden=true;soloSetup.hidden=false;stopPoll();});
+ $('ryDuelBack')?.addEventListener('click',async()=>{stopPoll();if(duelId){try{await rpc('ry_game_duel_cancel',{p_duel_id:duelId});}catch(e){}}duelId=null;duelSetup.hidden=true;soloSetup.hidden=false;});
  $('ryDuelFind')?.addEventListener('click',findDuel);
  $('ryCompetitionBack')?.addEventListener('click',back);
  $('ryCompetitionRefresh')?.addEventListener('click',()=>refreshLeague());
