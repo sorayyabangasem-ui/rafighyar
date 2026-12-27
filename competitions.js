@@ -5,7 +5,7 @@
  const list=$('ryCompetitionList'),status=$('ryCompetitionStatus'),game=$('ryCompetitionGame'),result=$('ryCompetitionResult');
  let activeEntry=null,activeCompetition=null,activeQuestion=null,locked=false;
  const say=(message,isError=false)=>{status.textContent=message;status.style.background=isError?'#fff0ef':'#fff8e9';status.style.color=isError?'#a23b35':'#85631b';};
- const rpc=async(name,args={})=>{if(!window.supabaseClient)throw new Error('اتصال پایگاه داده آماده نیست.');const {data,error}=await window.supabaseClient.rpc(name,args);if(error)throw error;return data;};
+ const rpc=async(name,args={})=>{const client=typeof supabaseClient!=='undefined'?supabaseClient:window.supabaseClient;if(!client)throw new Error('اتصال پایگاه داده آماده نیست.');const {data,error}=await client.rpc(name,args);if(error)throw error;return data;};
  const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
  const showLeaderboard=async()=>{
   game.hidden=true;result.hidden=false;
@@ -73,7 +73,7 @@
     const b=el('button','',comp.my_finished_at?'مشاهده جدول رتبه‌بندی':comp.my_entry_id?'ادامه مسابقه':'شرکت در مسابقه');b.type='button';
     b.addEventListener('click',async()=>{
      activeCompetition=comp;
-     if(comp.my_finished_at){activeEntry=comp.my_entry_id;await showLeaderboard();return;}
+     if(comp.my_finished_at){activeEntry=comp.my_entry_id;$('ryCompetitionScore').dataset.score=String(comp.my_score||0);await showLeaderboard();return;}
      await start(comp);
     });
     card.append(b);list.append(card);
