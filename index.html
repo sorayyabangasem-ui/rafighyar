@@ -396,6 +396,25 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
 .ry-home-shortcuts button>small{font-size:.72rem;color:rgba(255,255,255,.78);line-height:1.5}
 @media(min-width:700px){.ry-home-hero{padding:30px}.ry-home-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:360px){.ry-home-hero-mark{width:48px;height:48px;font-size:1.5rem}.ry-home-hero-copy{max-width:82%}.ry-home-shortcuts button{padding:9px;column-gap:7px}.ry-home-shortcuts button>span{width:36px;height:36px}}
+
+/* Refined home dashboard cards */
+.ry-main>section.card[data-ry-page="home"]{position:relative;overflow:hidden;margin:14px 0;padding:20px;border:1px solid rgba(111,101,190,.13);border-radius:23px;background:linear-gradient(155deg,var(--card,#fff) 0%,rgba(246,247,255,.96) 100%);box-shadow:0 9px 26px rgba(37,39,86,.065)}
+.ry-main>section.card[data-ry-page="home"]>h2{display:flex;align-items:center;gap:9px;margin:0 0 17px;font-size:1.08rem;font-weight:900;line-height:1.6;color:var(--text,#25233c)}
+.ry-main>section.card[data-ry-page="home"] .points{padding:15px 16px;border-radius:17px;background:linear-gradient(120deg,rgba(81,65,197,.10),rgba(19,142,184,.09))}
+.ry-main>section.card[data-ry-page="home"] .score-number{font-size:1.8rem;font-weight:950;color:#5141c5}
+.ry-main>section.card[data-ry-page="home"] .level-line{margin:14px 2px 9px}
+.ry-main>section.card[data-ry-page="home"] .progress,.ry-main>section.card[data-ry-page="home"] .lang-progress{height:10px;overflow:hidden;border-radius:20px;background:rgba(95,91,145,.13)}
+.ry-main>section.card[data-ry-page="home"] .progress>div,.ry-main>section.card[data-ry-page="home"] .lang-progress>div{border-radius:20px}
+.ry-main>section.card[data-ry-page="home"] .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px}
+.ry-main>section.card[data-ry-page="home"] .stat{padding:13px;border:1px solid rgba(110,104,175,.12);border-radius:16px;background:rgba(255,255,255,.72)}
+.ry-main>section.card.mission-card[data-ry-page="home"]{background:linear-gradient(145deg,#fff 0%,#f7f5ff 100%)}
+.ry-main>section.card.mission-card .mission-row{padding:13px 10px;border-bottom:1px solid rgba(105,98,165,.10)}
+.ry-main>section.card.mission-card .mission-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;background:rgba(81,65,197,.09);font-size:1.2rem}
+.ry-main>section.card.mission-card .mission-total{margin-top:13px;padding:13px;border-radius:15px;background:linear-gradient(110deg,rgba(81,65,197,.10),rgba(19,142,184,.08))}
+.ry-main>section.card#dailyQuizCard[data-ry-page="home"]{border-top:4px solid #5141c5}
+.ry-main>section.card#dailyWordCard[data-ry-page="home"]{border-top:4px solid #1597b5}
+@media(prefers-reduced-motion:no-preference){.ry-main>section.card[data-ry-page="home"]{transition:box-shadow .2s ease,transform .2s ease}.ry-main>section.card[data-ry-page="home"]:hover{box-shadow:0 13px 30px rgba(37,39,86,.10)}}
+@media(max-width:390px){.ry-main>section.card[data-ry-page="home"]{padding:16px;border-radius:20px}.ry-main>section.card[data-ry-page="home"] .stats{gap:8px}.ry-main>section.card[data-ry-page="home"] .stat{padding:10px}}
 </style></head>
 <body>
 <div id="ryWelcomeScreen" class="ry-welcome-screen" role="dialog" aria-modal="true" aria-labelledby="ryWelcomeTitle">
