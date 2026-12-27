@@ -1237,16 +1237,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.con
  // هر بار بارگذاری تازه برنامه از خانه شروع می‌شود؛ پیشرفت و اطلاعات کاربر دست‌نخورده می‌ماند.
  try{history.replaceState({ryPage:'home'},'',location.pathname+location.search);}catch(e){}
  renderPage('home');
- // مسیر فعلی فقط برای ناوبری همین نشست نگهداری می‌شود، نه برای بازیابی پس از اجرای دوباره.
- document.addEventListener('click',event=>{
-  const button=event.target instanceof Element?event.target.closest('[data-ry-go]'):null;
-  if(!button)return;
-  const page=button.dataset.ryGo;
-  if(!pageNames.includes(page))return;
-  try{sessionStorage.setItem('ryLastPageV1',page);}catch(e){}
- },true);
- const restoreSavedPage=()=>{if(current!=='home')renderPage('home');};
- window.addEventListener('popstate',restoreSavedPage);
+ // برنامه پس از بارگذاری تازه از خانه شروع می‌شود؛ دکمه بازگشت مرورگر همچنان مسیر عادی خود را دارد.
  document.querySelectorAll('[data-ry-go]').forEach(b=>b.addEventListener('click',()=>{
   const target=b.dataset.ryTarget;
   go(b.dataset.ryGo);
