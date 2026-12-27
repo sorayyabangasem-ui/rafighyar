@@ -561,7 +561,7 @@ body.ry-dark .ry-dictionary-page input[type=search]{background:#1b2236;color:var
   </section>
   <section class="ry-admin-panel" data-admin-panel="competitions" hidden>
    <h3>مدیریت مسابقات</h3>
-   <p class="note">از اینجا وضعیت مسابقه‌های موجود را کنترل می‌کنی. ساخت و ویرایش کامل مسابقه در گام بعدی به همین بخش اضافه می‌شود.</p>
+   <p class="note">از اینجا مسابقه بساز و وضعیت آن را کنترل کن. هر مسابقه جدید با ۱۰ پرسش نمونه آماده می‌شود؛ پس از بررسی، وضعیت آن را روی «ثبت‌نام باز» بگذار.</p>
    <div id="ryAdminCompetitionResults" class="ry-admin-table-wrap"><p class="lang-muted">مسابقات بارگذاری نشده‌اند.</p></div>
    <div class="ry-admin-form" data-admin-requires="competitions_write">
     <h4>ساخت مسابقه جدید</h4>
@@ -4203,6 +4203,7 @@ document.querySelectorAll('[data-ry-level-language]').forEach(button=>{
    });
    $('ryAdminCreateCompetition')?.addEventListener('click',async()=>{
     const start=$('ryAdminCompetitionStart').value,end=$('ryAdminCompetitionEnd').value;
+    if(!start||!end||new Date(end)<=new Date(start)){status('زمان شروع و پایان را درست وارد کن؛ پایان باید بعد از شروع باشد.');return;}
     const args={p_title:$('ryAdminCompetitionTitle').value.trim(),p_description:$('ryAdminCompetitionDescription').value.trim(),p_category_key:$('ryAdminCompetitionCategory').value.trim()||'general',p_difficulty:Number($('ryAdminCompetitionDifficulty').value),p_entry_fee:Number($('ryAdminCompetitionEntry').value),p_prize_pool:Number($('ryAdminCompetitionPrize').value),p_max_players:Number($('ryAdminCompetitionMax').value),p_starts_at:start?new Date(start).toISOString():null,p_ends_at:end?new Date(end).toISOString():null};
     try{await rpc('ry_admin_create_competition',args);$('ryAdminCompetitionTitle').value='';$('ryAdminCompetitionDescription').value='';await loadCompetitions();status('مسابقه به‌صورت پیش‌نویس ساخته شد. پس از بررسی، وضعیت آن را باز کن.');}catch(err){status('ساخت مسابقه انجام نشد: '+err.message);}
    });
